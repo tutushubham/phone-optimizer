@@ -2,7 +2,20 @@
 
 An offline Android device-care app: battery health, shortcuts to the settings that save power, a guided cache helper, memory info, brightness presets, a home-screen widget, and an advanced layer (batch cache clear, stop apps, junk scan, photo finder, large files). It reports what the phone actually measures and never makes "boost" claims.
 
-Built by the AI factory as its first pilot, on top of standalone reusable libraries.
+Built by the AI factory as its first pilot, on top of standalone reusable libraries, with a `full` and a `play` flavor so Play-problematic features can be left out.
+
+## Progress
+Live Kanban board (all tasks, status, owner): https://github.com/users/tutushubham/projects/2
+Issues: https://github.com/tutushubham/phone-optimizer/issues
+
+## Docs
+| File | Content |
+|---|---|
+| `docs/vision.md`, `docs/prd.md`, `docs/requirements.md` | What and why; testable requirements |
+| `docs/architecture.md`, `docs/modules.md`, `docs/tech-stack.md` | Structure, libraries, versions, build plan |
+| `docs/design-system.md`, `docs/ux-flows.md`, `docs/design-decisions.md`, `docs/screens/` | Design language, flows, screen specs |
+| `docs/research/` | Feasibility and policy research |
+| `docs/brief.md` | The owner's original brief |
 
 ## Status
-Planning. No code yet.
+Planning complete; no code yet. The first build tasks are on the board.
