@@ -151,18 +151,8 @@ New library module `ads-admob` (no existing module changes) -> app `build.gradle
 
 Verified versions on Google Maven (2026-11-27): `androidx.window:window` 1.5.1 stable (1.6.0-alpha05 exists), Compose Material 3 Adaptive 1.3.0 stable (1.4.0-alpha03 exists), `material3-window-size-class` 1.5.0 stable.
 
-### 7.2 Verification plan by tier
-| Tier | Technique | Covers | Cannot cover |
-|---|---|---|---|
-| T0 | Pure unit tests of `layoutFor(adaptiveInfo)` over a size x posture matrix | Layout choice, ad-slot policy per posture | Rendering |
-| T1 | Multi-preview annotations (`@PreviewAdaptive`: compact 360 dp, medium, expanded, book, tabletop via fake `AdaptiveInfo`; `@Preview(device=...)` for window size only). `android preview list/render` renders `@Preview` to PNG without a device or IDE (command exists in the installed CLI) | Visual review in the agent loop | Real posture events |
-| T2 | Screenshot tests: official Compose Preview Screenshot Testing (AGP test suites, supported on AGP >= 9.5.0-alpha03 per the `testing-setup` skill; template is on 9.5.3), fallback Roborazzi, then Paparazzi (max 3 attempts total). Matrix: 3 widths x 3 postures x dark x font scale 1.3 for key screens | Clipping, overlap, ad-slot geometry, hinge avoidance (simulated bounds) | Real hinge behavior, device cutouts |
-| T3 | Robolectric + Compose tests with `@Config` size qualifiers; `androidx.window:window-testing` publisher rule and `FoldingFeature` test factories to drive the real `WindowInfoTracker` path | Posture changes recompose correctly, state restoration across recreation | Manufacturer behavior |
-| T4 | A063 (not foldable, API 35): instrumented activity-recreation test (FD3); `adb shell wm size` / `wm density` to widen dp width toward medium/expanded; always restore afterwards | Real rendering at larger dp widths, performance | Hinge, posture |
-| T5 (later, **owner approval**) | Emulator with a foldable/resizable image and fold-posture controls. Needs the `emulator` package and a system image, about 1-2 GB, through `android sdk` / `android emulator` (both gated by `skills/android-cli.md`); the current machine deliberately has neither (`knowledge/dev-machine.md`) | Live fold/unfold, posture transitions, multi-window, resize | Real hardware quirks |
-| T6 (later) | Real foldable (borrowed or bought by the owner) | Everything above on hardware, hinge, cutouts, thermal and performance | n/a |
-
-Tiers T0 to T4 are in use now. Acceptance mapping: FD1/FD2/FD4/FD5 -> T0-T3; FD3 -> T3, T4, then T5/T6; FD6 -> `testing-strategy.md`. Residual risk is accepted until T5/T6 are done.
+### 7.2 Verification
+The tiers T0 to T6 (what each covers and cannot cover), the screenshot matrix and the per-module, per-feature and per-flavor test plans are in `testing-strategy.md`. The adaptive layer is built so every tier can inject any size and posture through `ProvideAdaptiveInfo`.
 
 ## 8. CI guards (small Gradle tasks and scripts; no new tooling unless a rule outgrows them)
 | Repo | Check | Covers |

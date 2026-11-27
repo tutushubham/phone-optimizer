@@ -13,6 +13,7 @@ Issues: https://github.com/tutushubham/phone-optimizer/issues
 |---|---|
 | `docs/brief.md`, `docs/prd.md`, `docs/requirements.md` | The owner's brief; product requirements; testable requirements |
 | `docs/architecture.md`, `docs/modules.md`, `docs/tech-stack.md` | Structure, libraries, flavors, versions (the build plan is on the board) |
+| `docs/testing-strategy.md` | Test tiers, matrix, and plans per module, feature and flavor |
 | `docs/design-system.md`, `docs/ux-flows.md`, `docs/design-decisions.md`, `docs/screens/` | Design language, flows, design decisions, one spec per screen |
 | `docs/research/` | Feasibility and policy research |
 
