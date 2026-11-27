@@ -1,0 +1,93 @@
+# Phone Optimizer: testing strategy
+
+Owner: QA Director with the Android Architect. Inputs: `requirements.md` (X, D, L, FD, AD), `architecture.md` (sections 7 and 8), `modules.md`, the official `testing-setup` and `adaptive` skills. Satisfies FD6.
+
+## 1. Principles
+- Verify at the cheapest tier that can catch the defect; move up a tier only for what the lower one cannot see (section 3).
+- Libraries are tested standalone, in their own repo and CI, before the app uses them (L2). A defect found through the app is fixed in the library with a regression test there (L4).
+- Every CI guard has a deliberate-violation test proving it fails when it should.
+- Fakes first, mocks only where a fake is impossible (`mockk` is not installed unless clearly needed). Platform access sits behind small interfaces (`BatteryReader`, `SystemScreens`, `ElevatedShell`, `FileSource`) so logic runs on the JVM.
+- Unit tests cover business logic only (view models, readers, scanners, policies, mappers). Composables, DI wiring and activities get no unit tests.
+- A spike records its result (works / works with limits / failed) as an issue comment. A failed spike drops or reduces the feature; no test or screen fakes it.
+- No number without a source is ever shown (X9). Tests assert "Not reported by this phone" when a reader returns nothing.
+
+## 2. Test types
+| Code | Type | Runs | Notes |
+|---|---|---|---|
+| U | JVM unit | `./gradlew test` | JUnit4, fakes, `Flow` assertions on injected dispatchers |
+| UI | Compose behavior | JVM (Robolectric, `test` source set) | Semantic matchers first, `testTag` only if more than three matchers are needed; always verify state restoration |
+| S | Screenshot | JVM | Official Compose Preview Screenshot Testing through AGP test suites (AGP 9.5.0-alpha03 or later; the template is on 9.5.3); fallbacks Roborazzi, then Paparazzi (3 attempts in total). Reference images are updated only after the owner has viewed the diffs |
+| C | Contract suite | JVM | One reusable suite per contract (`AccessProvider`, `AdsProvider`, `ConsentProvider`, `FeatureEntry` registry) run against every implementation, fakes included |
+| I | Instrumented | A063 | `androidTest`; real platform APIs, activity recreation, Room in-memory when a database exists |
+| M | Manual | A063, `catalog` app for libraries | Checklist in the PR; used where no automated check exists (haptics, widget placement, system screens) |
+| E2E | End to end | A063 | About 5% of all tests: a few whole journeys; UI Automator only where system UI is involved (permission screens, notification shade); Dropshots only for edge-to-edge or other system-UI screenshots |
+
+JaCoCo runs in every module that has tests; coverage is reported, not gated.
+
+## 3. Verification tiers for layout, posture and fold (FD6)
+| Tier | Technique | Covers | Cannot cover |
+|---|---|---|---|
+| T0 | Pure unit tests of `layoutFor(adaptiveInfo)` over a size x posture matrix | Layout choice, ad-slot policy per posture | Rendering |
+| T1 | Multi-preview annotations (`@PreviewAdaptive`: compact, medium, expanded, book, tabletop via fake `AdaptiveInfo`; `@Preview(device=...)` for window size only). `android preview list/render` renders `@Preview` to PNG without a device | Visual review in the agent loop | Real posture events |
+| T2 | Screenshot tests (S) with the matrix in section 4 | Clipping, overlap, ad-slot geometry, hinge avoidance with simulated bounds | Real hinge behavior, device cutouts |
+| T3 | Robolectric + Compose tests with `@Config` size qualifiers and `DeviceConfigurationOverride`; `androidx.window:window-testing` publisher rule and `FoldingFeature` factories drive the real `WindowInfoTracker` path | Posture changes recompose correctly, state restoration across recreation | Manufacturer behavior |
+| T4 | A063 (not foldable, API 35): instrumented activity-recreation test (FD3); `adb shell wm size` / `wm density` to widen the dp width toward medium and expanded, always restored afterwards | Real rendering at larger dp widths, performance | Hinge, posture |
+| T5 (later, **owner approval**) | Emulator with a foldable or resizable image and fold-posture controls; needs the `emulator` package and a system image (about 1 to 2 GB) through `android sdk` / `android emulator`, which this machine deliberately does not have | Live fold and unfold, posture transitions, multi-window, resize | Real hardware quirks |
+| T6 (later) | A real foldable, borrowed or bought by the owner | All of the above on hardware: hinge, cutouts, thermal, performance | n/a |
+
+T0 to T4 are in use now. Acceptance mapping: FD1, FD2, FD4, FD5 need T0 to T3; FD3 needs T3 and T4, then T5 and T6; FD6 is this document. Residual risk is accepted until T5 and T6 are done.
+
+## 4. Screenshot matrix
+Key screens and every `designsystem` component are covered; the posture lab in the `catalog` app is the injection harness.
+- Screen level, Standard posture: widths 400, 610, 900 dp x heights 400, 500, 1000 dp (the `testing-setup` matrix).
+- Posture: book and tabletop at 610 and 900 dp wide, with simulated fold bounds and occlusion.
+- Variations at 400 x 500: dark theme, font scale 1.5, RTL, and the `play` ad-slot states (fake creative, no creative, long label).
+- Component level: each component in every state (default, disabled, locked, error, long text), in light and dark and at font scale 1.5 (design-system.md section 12, screens 3 to 8).
+- Honest-claims and accessibility checks: the string lint (X9) over resources; touch targets of 48 dp; contrast table in the catalog (A1 to A6).
+
+## 5. Plan per library module
+Test types per module are in the Tests column of `modules.md`. Rules beyond that column:
+| Module | Must be proven |
+|---|---|
+| `model`, `scan`, `feature-api` | U: value semantics, cancellation of a `Scanner`, `PathPolicy` never allows other apps' private data, registry requires a `distributionClass` |
+| `designsystem` | S and UI for every component state; T0 matrix for `layoutFor`; brand-swap catalog screen proves no app branding; manifest has no permissions |
+| `prefs`, `device` | U with fakes; `device` readers also I on A063; "not available" instead of a crash for unresolved settings intents |
+| `haptics` | U for settings and system-haptic gating; M for feel |
+| `access`, `onboarding` | C for `AccessProvider`; UI for skip and re-prompt at first use; consent step slot present only when supplied; I for WRITE_SETTINGS and usage-access state on A063 |
+| `safety` | U: nothing executes without a confirmation, protected items never planned, history written once per action; UI and S for the preview and confirm sheet |
+| `settings` | UI and S; Help content comes from registered entries; privacy-options entry hidden when no consent provider is present |
+| `widgetkit` | U for state mapping; S where Glance previews allow; M for placement and the update-limit check |
+| `ads-api`, `ads-ui`, `ads-fake` | C: every provider honors init-after-consent and never requests before consent allows (AD5); U and S: allowed-slot registry rejects the banned contexts (AD3); swapping NoOp and Fake needs no feature change (AD1) |
+| `ads-admob` (later) | C with test ad units only; manifest diff shows `INTERNET` and `AD_ID` only here |
+| `build-logic` | Each guard task has a passing and a deliberately violating fixture project |
+
+## 6. Plan per app feature
+| Feature | Required |
+|---|---|
+| F1 battery | U: no invented number, estimate hidden without design capacity and labelled when shown, cycle count only when reported (API 34 guard); S; M on A063 (spike F1.2) |
+| F2 shortcuts, F6 memory | U with a null resolver and fake readers; UI |
+| F3 widget | U state mapping; M on A063; update-limit check recorded |
+| F4 cache helper | U for queue order; I for the launcher-intent list; UI at medium and wider widths for list-detail; spike F4.2 result recorded |
+| F5 brightness | U for the 20% mapping and restore; M with the real WRITE_SETTINGS grant |
+| F7 to F9 (spike first) | U: commands outside the typed allow-list do not compile or are rejected, `pm clear`-style data deletion impossible, protected apps never offered, path policy; I and M on A063 with Shizuku; spike result comment before any feature test |
+| F10 photo finder | U for hashing and grouping, "similar" labelling; M on A063 for picker mode; Room I test only if Room is adopted |
+| F11 large files | U, I with a seeded directory |
+| Cross-cutting | UI for navigation (back goes to Home then exits, per-tab back stacks, no external deep links); E2E journeys: first launch to Home with every access skipped, battery, shortcut to a system screen, a cache-helper queue |
+
+## 7. Plan per flavor
+CI builds and tests both flavors on every change; a merged-manifest check per flavor runs after the Gradle merge.
+| Check | `full` | `play` |
+|---|---|---|
+| `./gradlew build test lint ktlintCheck` | yes | yes |
+| Manifest | no `INTERNET`, no `AD_ID`, no restricted permission outside `advanced/*` | none of the banned list; `INTERNET` and `AD_ID` only if `ads-admob` is present (later) |
+| Runtime classpath | `advanced/*` present, NoOp ads | no `advanced/*`, no `ads-admob` until added, no ad SDK now |
+| Feature registry test | every entry has a `distributionClass` | no PP entry; no PC entry until promoted |
+| Resources | n/a | no mention of removed features (Shizuku, All-files, junk) |
+| Ads and consent | none (NoOp) | fake provider and fake consent in `playDebug`: consent before any request, banned contexts reject slots, no shift of controls on posture change (FD5) |
+| Device run on A063 | `fullDebug`: Wave A and Wave B journeys | `playDebug`: the Play-safe journeys and the consent step |
+Each guard has a violation test (section 1).
+
+## Open questions
+- Whether the official Compose Preview Screenshot Testing is stable enough on AGP 9.5.3 in this setup (fallbacks are listed in section 2); the first library spike records the result.
+- `android preview render` fidelity versus the screenshot tool, to be recorded by the first spike.
+- Whether JaCoCo coverage should become a gate once the first modules exist.
