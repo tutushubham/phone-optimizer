@@ -143,8 +143,9 @@ New library module `ads-admob` (no existing module changes) -> app `build.gradle
 | `rememberAdaptiveInfo()` | Builds it from Compose Material 3 Adaptive (`currentWindowAdaptiveInfo`, `collectFoldingFeaturesAsState()`, which read Jetpack WindowManager `WindowInfoTracker`). Verified in official docs 2026-11-27: `FoldingFeature` gives state (FLAT, HALF_OPENED), orientation, occlusion type, `isSeparating`, bounds; it does **not** give the hinge angle. Tabletop = HALF_OPENED + HORIZONTAL; book = HALF_OPENED + VERTICAL; dual-screen devices count as separating even when FLAT |
 | `LocalAdaptiveInfo` + `ProvideAdaptiveInfo(fake)` | Screens read it; tests, previews and screenshot tests inject any combination without hardware. This is what makes foldable behavior verifiable without a foldable |
 | `AdaptiveScaffold` | Nav bar (compact) -> rail (medium and up) (`NavigationSuiteScaffold`); ad areas (6.2); insets |
-| `ListDetailLayout` | Wraps the official `ListDetailPaneScaffold` (hinge-aware pane directive); single pane on compact; two panes on medium and up and in book posture (one pane each side of the hinge) |
-| `TabletopLayout(content, controls)` | Content above the hinge, controls below, **placed by hinge bounds, never a 50/50 split** (per the official tabletop guidance); falls back to the standard layout otherwise |
+| `HingeSafe` | Exposes the fold bounds and safe zone (bounds plus 16dp) in local coordinates and keeps children out of the zone when the fold is separating or occluding |
+| `TwoPane(first, second)` | Splits at the fold in book posture and by width otherwise, no pane under 320dp, own gutters and scroll per pane. List-detail routing is not in the library: the app uses Navigation 3 scene strategies (`ListDetailSceneStrategy`, per the `adaptive` skill, which excludes `ListDetailPaneScaffold`) and `TwoPane` supplies the geometry |
+| `TabletopLayout(top, bottom)` | Content above the hinge, controls below, **placed by hinge bounds, never a 50/50 split** (per the official tabletop guidance); falls back to the standard layout otherwise |
 | Rules | Nothing important across `hinge.bounds` when separating; essential controls reachable in every posture; state in ViewModel or `rememberSaveable` so rotation, fold and unfold keep selection, scroll position, running scan and open dialog (FD3); manifest keeps the activity resizable and adds no orientation lock |
 | Not used | The new `mediaQuery`/`UiMediaScope` posture API is behind an experimental flag (`ComposeUiFlags.isMediaQueryIntegrationEnabled`) in the docs read; do not depend on it. The wrapper isolates this: switching later touches only `designsystem` |
 
@@ -190,7 +191,7 @@ When a library matures (tests green, published, used by the app on A063) it gets
 - Owner: PC items stay out of `play` until a Play declaration is decided.
 - Owner approval needed to install the emulator (about 1-2 GB) when foldable verification (T5) starts; a real foldable (T6) is the owner's call.
 - Which stable WindowManager / Material 3 Adaptive release contains `collectFoldingFeaturesAsState` and `currentWindowAdaptiveInfoV2`.
-- `android preview render` and official screenshot testing on AGP 9.5.3 in practice; `window-testing` APIs; hinge-aware behavior of `ListDetailPaneScaffold`; `adb shell wm size` widening on A063.
+- `android preview render` and official screenshot testing on AGP 9.5.3 in practice; `window-testing` APIs; hinge-aware behavior of the Navigation 3 list-detail scene strategy; `adb shell wm size` widening on A063.
 - GitHub Packages: Free plan quota (500 MB storage, 1 GB transfer per month), the package Actions-access setting for app CI, authenticated reads of private packages.
 - ABI validator suitability for Android libraries.
 - Large-screen orientation-lock behavior at targetSdk 36.
