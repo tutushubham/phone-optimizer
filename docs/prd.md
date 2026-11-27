@@ -1,9 +1,19 @@
 # Phone Optimizer: PRD
 
-Author: Product & Research. Date: 2026-11-27. Inputs: `brief.md`, `vision.md` (scope decision), `research/`. Detailed testable requirements: `requirements.md`. Status: revised 2026-11-27 for the owner decisions in `vision.md`; needs owner sign-off.
+Author: Product & Research. Inputs: `brief.md`, `research/`. Detailed testable requirements: `requirements.md`. Status: scope and principles approved by the owner.
 
 ## Product
 A personal, offline-first Android device-care app for the owner's Nothing Phone (1) (Android 15, API 35), sideloaded first. Google Play is a later decision, but the structure must allow a Play flavor (without Play-problematic features, with ads) at no rewrite cost. Working title: Phone Optimizer. It shows what the phone really reports, shortcuts to the system settings that save power, and does cleanup actions that are technically possible, using elevated access (Shizuku or adb) where the OS requires it.
+
+## Positioning
+An honest, offline, ad-light "device care" app: it shows what the phone actually reports and shortcuts you to the system screens that matter. It does not pretend to speed up or clean the phone. Honesty is the differentiator in a category full of fake boosters, and it is what Play review requires.
+
+## What the research established
+- Third-party apps cannot clear other apps' caches or stop other apps on Android 14+ without elevated access; a one-tap "RAM boost" or "clear all caches" cannot be honest on the Play build.
+- Battery health: the public API gives level, temperature, voltage, health class, charge counter and (API 34+) cycle count; there is no state-of-health percentage. `dumpsys` on the owner's phone showed no cycle count.
+- Whole-storage junk scans and installed-app inventories need Play restricted permissions (All files access, `QUERY_ALL_PACKAGES`) that cleaner apps are not listed for.
+- AdMob, not AdSense, is the in-app ad product.
+Sources and unverified items: `research/feasibility.md`, `research/monetization-and-policy.md`.
 
 ## User
 One user (the owner). Technical, wants control, wants every possible feature, accepts setup steps (such as starting Shizuku). Success is the app being useful on this phone every week, not store metrics.
@@ -73,10 +83,9 @@ Wave B mechanisms are not proven on this phone yet. Each Wave B feature starts w
 | Ads change the calm, honest feel of the app | Placement and honest-claims rules apply to ad screens; ads only in `play` |
 | Foldable behavior unverified until an emulator and a real foldable exist | Posture-aware design now, previews/screenshot tests now, device tests later |
 
-## Open items carried from research (resolve in spikes, not blockers for PRD sign-off)
-Cycle-count availability on A063; design battery capacity; package visibility and cache-size access; `getRunningAppProcesses` behavior; widget update limits.
+## Open questions
+Resolve in spikes: cycle-count availability on A063; design battery capacity; package visibility and cache-size access; `getRunningAppProcesses` behavior; widget update limits. Owner input: final app name (working title kept) and About details; whether a one-off read-only cycle-count check in a debug build is allowed (default: allowed).
 
-## Owner approvals needed
-1. Sign off this PRD and `requirements.md` (merge the PR).
-2. Repo layout and creating the library and app repos (in ai-factory#59, later).
-3. Emulator install when foldable verification starts (about 1-2 GB).
+## Owner approvals still needed
+1. Creating the library and app repos (names and Maven group still open).
+2. Emulator install when foldable verification starts (about 1-2 GB).

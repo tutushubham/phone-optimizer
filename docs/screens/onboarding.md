@@ -22,7 +22,7 @@ Explain each optional access (what, why, what stops working if skipped), request
 | Default | Card "Not allowed yet", primary `Allow` |
 | Granted (on return) | Card "On" with check icon and text; auto-advance after 600 ms (no auto-advance with reduced motion or TalkBack: user taps Next) |
 | Denied / back out | Card "Not allowed" (neutral, not red), "You can allow it later in Settings", Next enabled |
-| Shizuku not running/installed | `AccessStateCard` with Show steps (ux-flows section 4) |
+| Shizuku not running/installed | `AccessStateCard` with Show steps (`ux-flows.md` section 4) |
 | Limited photo access (Android 14+) | "Some photos allowed" with `Allow all` |
 | Rotate / process death | Page and states restored; states re-read from system on resume |
 | OEM has no settings screen for the access | "This phone has no screen for this. Feature stays off." Next enabled; no crash |
@@ -30,8 +30,11 @@ Explain each optional access (what, why, what stops working if skipped), request
 Shared-axis slide (fade only with reduced motion). Haptic `Confirm` once when an access becomes granted. Denial is not an error: no `Reject`.
 ## Copy
 Neutral, no exaggeration, no scarcity. Buttons: `Allow`, `Not now`, `Skip all`, `Next`, `Done`.
-## A11y checks (baseline A1-A6 plus)
-Pager operable by buttons, not swipe only. Page heading announced. `Allow` description "Allow display settings access, opens system settings". State change announced via live region ("Display settings access is now on"). Focus returns to page heading after returning from the system screen. Skip always focusable.
+## Posture, flavor and ads
+- Posture: book: step list ("Step 2 of 5") left of the fold, current page right; tabletop: heading and why on top, state card and Allow / Not now in the bottom half. Kept: current page (also after process death); states re-read from the system.
+- **Flavor `play`:** pages are Welcome, Display settings, Usage access, About ads (consent, `ad-consent.md`), Summary ("Step n of 5"). Welcome primary is `Continue` (to the consent page, then Home; D10's straight-to-Home `Start` is `full` only); it adds one line "Free, with ads. You choose how in a later step." and its "Never does" list drops "no data leaves the phone" in favor of "never sends your battery, app or file data". No Shizuku, photos or all-files page.
+- Ads: never on any onboarding page.
+- A11y: pager operable by buttons, not swipe only. Page heading announced. `Allow` description "Allow display settings access, opens system settings". State change announced via live region ("Display settings access is now on"). Focus returns to page heading after returning from the system screen. Skip always focusable. Fold rules: `ux-flows.md` 6.3 (H5, H6) and 6.5.
 ## Events
 None (X8). Local flag `onboarding_done`.
 ## Acceptance
@@ -39,12 +42,6 @@ None (X8). Local flag `onboarding_done`.
 - Skip then open dependent feature -> rationale appears (X1) (I, M).
 - Every access page lists what/why/if skipped (copy review).
 - States match system after returning (M on A063).
-## Assumptions / questions
+- `play` onboarding contains no removed-feature wording (U); consent page reachable by TalkBack with labelled buttons (M).
+## Open questions
 Page order and the "Never does" wording need owner OK.
-
-## Posture, flavor and ads (ai-factory#60)
-- Posture: book: step list ("Step 2 of 5") left of the fold, current page right; tabletop: heading and why on top, state card and Allow / Not now in the bottom half. Kept: current page (also after process death); states re-read from the system.
-- **Flavor `play`:** pages are Welcome, Display settings, Usage access, About ads (consent, `ad-consent.md`), Summary ("Step n of 5"). Welcome primary is `Continue` (to the consent page, then Home); it adds one line "Free, with ads. You choose how in a later step." and its "Never does" list drops "no data leaves the phone" in favor of "never sends your battery, app or file data" (honest wording). No Shizuku, photos or all-files page. **Superseded for `play`:** the `Start` straight-to-Home behavior (D10 stays for `full`).
-- Ads: never on any onboarding page.
-- A11y: targets 48dp and 8dp apart also beside the fold; TalkBack order pane 1 then pane 2; focus kept on the same element after a layout change; at 200% font tabletop falls back to the normal layout.
-- Acceptance: `play` onboarding contains no removed-feature wording (U); consent page reachable by TalkBack with labelled buttons (M).

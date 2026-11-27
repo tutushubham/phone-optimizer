@@ -11,11 +11,10 @@ Issues: https://github.com/tutushubham/phone-optimizer/issues
 ## Docs
 | File | Content |
 |---|---|
-| `docs/vision.md`, `docs/prd.md`, `docs/requirements.md` | What and why; testable requirements |
-| `docs/architecture.md`, `docs/modules.md`, `docs/tech-stack.md` | Structure, libraries, versions, build plan |
-| `docs/design-system.md`, `docs/ux-flows.md`, `docs/design-decisions.md`, `docs/screens/` | Design language, flows, screen specs |
+| `docs/brief.md`, `docs/prd.md`, `docs/requirements.md` | The owner's brief; product requirements; testable requirements |
+| `docs/architecture.md`, `docs/modules.md`, `docs/tech-stack.md` | Structure, libraries, flavors, versions (the build plan is on the board) |
+| `docs/design-system.md`, `docs/ux-flows.md`, `docs/design-decisions.md`, `docs/screens/` | Design language, flows, design decisions, one spec per screen |
 | `docs/research/` | Feasibility and policy research |
-| `docs/brief.md` | The owner's original brief |
 
 ## Status
 Planning complete; no code yet. The first build tasks are on the board.

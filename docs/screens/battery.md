@@ -6,7 +6,7 @@ Show exactly what the phone reports about the battery; explain limits.
 - Header: level (large), status ("Charging", "Discharging", "Full", "Not charging"), plug type (AC/USB/wireless) with icon and text.
 - Rows (label, value, `ProvenanceLabel` "Reported by phone"): Temperature (°C), Voltage (mV), Health (Good, Overheat, Dead, Over voltage, Failure, Cold, Unknown), Technology, Charge counter (mAh), Cycle count.
 - Section "Capacity estimate" (see states). Section "About these numbers" (expandable, 3 lines).
-- Medium: rows left, explainer right. Expanded: header + two columns. Tabletop: header above hinge, rows below.
+- Medium: rows left, explainer right. Expanded: header + two columns.
 ## Components
 `MediumTopAppBar`, `ListItem`, `ProvenanceLabel`, `Card`, expandable section (`ListItem` + `AnimatedVisibility`).
 ## States
@@ -23,18 +23,13 @@ Show exactly what the phone reports about the battery; explain limits.
 Value changes crossfade. Level ring is static (level is real); no sweep animation.
 ## Copy
 Units always. "Charge counter: 2,962 mAh (reported). This is the charge left, not the battery's capacity." Never "battery health 66%".
-## A11y checks (A1-A6 plus)
-Each row one focus item ("Temperature, 38 degrees Celsius, reported by phone"). Ring has text equivalent. Status never by color alone. Announce only level steps of 5% or status changes, at most every 5 s.
+## Posture, flavor and ads
+- Posture: book: header + rows left, explainer right. Tabletop: level/status header above the fold, rows below. Kept on fold: scroll, expanded "About these numbers".
+- Flavor and ads: identical in both flavors; no ad (measured values).
+- A11y: each row one focus item ("Temperature, 38 degrees Celsius, reported by phone"). Ring has text equivalent. Status never by color alone. Announce only level steps of 5% or status changes, at most every 5 s. Fold rules: `ux-flows.md` 6.3 (H5, H6) and 6.5.
 ## Events
 None.
 ## Acceptance
-Values match `dumpsys battery` within drift (M, F1.1); no number when the API returns none (U, M); no health percentage without labelled method (U); updates in 5 s after plug/unplug (I).
-## Questions
-Owner to confirm A063 design capacity (brief says 4500 mAh, unverified) and whether an estimate is wanted. Default: hidden.
-
-## Posture, flavor and ads (ai-factory#60)
-- Posture: book: header + rows left, explainer right. Tabletop: level/status header above the fold, rows below. Replaces the one-line "Tabletop" note in Layout.
-- Kept on fold: scroll, expanded "About these numbers".
-- Flavor and ads: identical in both flavors; no ad (measured values).
-- A11y: targets 48dp and 8dp apart also beside the fold; TalkBack order pane 1 then pane 2; focus kept on the same element after a layout change; at 200% font tabletop falls back to the normal layout.
-- Acceptance: simulated tabletop screenshot has nothing across the fold (U).
+Values match `dumpsys battery` within drift (M, F1.1); no number when the API returns none (U, M); no health percentage without labelled method (U); updates in 5 s after plug/unplug (I); simulated tabletop screenshot has nothing across the fold (U).
+## Open questions
+Owner to confirm the A063 design capacity (the brief says 4500 mAh, unverified) and whether an estimate is wanted. Default: hidden.

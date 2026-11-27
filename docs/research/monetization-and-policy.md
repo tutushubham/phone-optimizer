@@ -31,7 +31,7 @@ Recommendation: AdMob only for v1 monetization. Add Meta only via AdMob mediatio
 | **RevenueCat** (helper over Play Billing, still uses Play Billing underneath) | Whole feature suite free to start; no charge below $2.5K monthly tracked revenue (MTR, measured before platform cut); 1% of MTR at or above $2.5K (Pro). Credit card optional at sign-up, but parts of the product lock at $2.5K MTR without one. Enterprise negotiated. | https://www.revenuecat.com/pricing/ |
 | Trade-off | RevenueCat = less billing code and server-side entitlement, but a third-party SDK that sees purchase and app-user IDs (Data safety and privacy policy entries, SDK vetting per factory rule) and a vendor dependency. Play Billing Library direct = no extra vendor, more code (receipt validation, entitlement logic). Both fit behind a `Billing` abstraction. | derived |
 
-Recommendation for the Architect: define a billing interface; implement with Play Billing directly first (offline-first app, small SKU set) and treat RevenueCat as a drop-in alternative when server-side entitlements or experiments are wanted. The decision belongs to the Architect, not this note.
+Recommendation: define a billing interface; implement with Play Billing directly first (offline-first app, small SKU set) and treat RevenueCat as a drop-in alternative when server-side entitlements or experiments are wanted. No billing module exists until a paywall does (see `architecture.md`).
 
 ## 4. Data safety form and privacy policy
 
@@ -98,7 +98,7 @@ No Play page found that names "cleaner/booster" apps specifically; the rules com
 | `READ_MEDIA_IMAGES` / `READ_MEDIA_VIDEO` | For API 33+, allowed only if the Photo Picker or system pickers cannot support core functionality; declaration required. | **High** for a duplicate-photo scanner (scanning a whole library is not picker-based). May need user-selected sets via the picker, or an approved declaration. | https://support.google.com/googleplay/android-developer/answer/9888170 and https://developer.android.com/training/data-storage/shared/photo-picker |
 | Accessibility API | Cannot change settings without permission, bypass platform privacy/security controls or deceptively alter UI; `isAccessibilityTool=true` only for disability-support apps; others need prominent disclosure, consent and listing documentation; use narrower APIs where possible. | **Very high.** Automating clear-cache/force-stop through accessibility is the classic rejected pattern. Avoid on Play. | https://support.google.com/googleplay/android-developer/answer/9888170 |
 | Usage access (`PACKAGE_USAGE_STATS`) | No dedicated Play policy page found. Android reference: user grants it in Settings. Treat as sensitive app-inventory-adjacent data; justification and disclosure expected. **UNVERIFIED** policy status. | **Medium to high.** Needed to see which apps ran in background; must be core, disclosed, never fed to ads or analytics. | https://developer.android.com/reference/android/Manifest.permission |
-| Modify system settings (`WRITE_SETTINGS`), battery/refresh-rate deep links | Not examined in this pass: **UNVERIFIED**. Feasibility belongs to the sibling feasibility issue. | Probably low if used as user-initiated shortcuts. | n/a |
+| Modify system settings (`WRITE_SETTINGS`), battery/refresh-rate deep links | Not examined in this pass: **UNVERIFIED**. Feasibility is covered in `feasibility.md`. | Probably low if used as user-initiated shortcuts. | n/a |
 
 ## 9. Implications for the app design
 

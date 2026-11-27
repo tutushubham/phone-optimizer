@@ -1,9 +1,9 @@
 # Phone Optimizer: UX Flows
 
-Owner: UX/UI Designer. Issue ai-factory#22, revised in ai-factory#60 (2026-11-27) for foldable postures (requirements FD), ad slots (AD), flavors (D) and the library-ready design system (L). Text replaced by ai-factory#60 is marked **Superseded**. Inputs: `prd.md`, `requirements.md` (F1-F11, X1-X13), `vision.md`, `research/feasibility.md`. Design tokens and components: `design-system.md`. Screen specs: `screens/`. Labels: **[A]** assumption, **[U]** unverified. Single user (the owner), so no persona set; one persona below.
+Owner: UX/UI Designer. Inputs: `prd.md`, `requirements.md` (F1-F11, X1-X13, FD, AD, D, L), `research/feasibility.md`. Design tokens and components: `design-system.md`. Screen specs: `screens/`. Single user (the owner), so one persona. This document owns the rules for foldable postures (6), ad slots (10) and flavors (11); `design-system.md` specifies the components that implement them.
 
 ## 1. Persona, jobs, principles
-- **Owner (Shubham), Nothing Phone (1), Android 15.** Technical, wants control and every feature, tolerates setup (Shizuku), distrusts "booster" apps. [A, from PRD]
+- **Owner (Shubham), Nothing Phone (1), Android 15.** Technical, wants control and every feature, tolerates setup (Shizuku), distrusts "booster" apps.
 - Jobs: (1) see what the phone really reports; (2) reach the right system screen fast; (3) clear space safely; (4) know exactly what an action did.
 - Principles: Honest (source on every number), Tiered (feature works at its level, shows the next level), Safe (preview, confirm, protect, undo, history), Calm (no urgency, little motion), Modular (one pattern reused across features).
 
@@ -20,9 +20,9 @@ Onboarding (first run only, re-openable from Settings)
 Widget (outside the app)
 ```
 - Compact: `NavigationBar` with 3 destinations (Home, Tools, Settings). Medium: `NavigationRail`. Expanded: rail plus two panes where useful (section 6).
-- Back: system back pops within a destination, then returns to Home, then exits (Home is the start). Each tab keeps its own back stack and scroll state. Predictive back supported. [A]
-- Deep links (internal): widget buttons and notifications open `Home`, `Battery`, `Shortcuts`; no external deep links accepted (no INTERNET, no exported intent that performs actions). [A]
-- Tools shows Wave B items under an "Advanced" header with an `AccessStateCard` reflecting elevated mode; they are always visible (so the owner sees what exists) but show their state; if the build excludes the advanced layer (`play` flavor, requirements D2) the section is absent, not disabled (**Superseded** reference to X11; see section 11).
+- Back: system back pops within a destination, then returns to Home, then exits (Home is the start). Each tab keeps its own back stack and scroll state. Predictive back supported.
+- Deep links (internal): widget buttons and notifications open `Home`, `Battery`, `Shortcuts`; no external deep links accepted (no INTERNET, no exported intent that performs actions).
+- Tools shows Wave B items under an "Advanced" header with an `AccessStateCard` reflecting elevated mode; they are always visible (so the owner sees what exists) but show their state. If the build excludes the advanced layer (`play` flavor, requirement D2) the section is absent, not disabled (section 11).
 
 ## 3. First run and onboarding
 ```mermaid
@@ -37,12 +37,12 @@ flowchart TD
   C1 & C2 & C3 & C4 & C5 --> D[Summary: what is on, what is off, what will ask later]
   D --> E[Home]
 ```
-- Wave A needs nothing: the welcome has a prominent "Start" that goes straight to Home; the access cards are a second, optional step "Set up extra features" (skippable as a whole). Rationale: honest, low pressure; matches X1. [A]
-- Each card states: what it enables, why Android requires it, what keeps working if skipped, how to undo it (Section "Permission manager"). Text is the Play prominent-disclosure draft.
+- Wave A needs nothing: the welcome has a prominent "Start" that goes straight to Home (decision D10); the access cards are a second, optional step "Set up extra features" (skippable as a whole). Honest, low pressure; matches X1.
+- Each card states: what it enables, why Android requires it, what keeps working if skipped, how to undo it (Permission manager). Text is the Play prominent-disclosure draft.
 - Onboarding never requests all at once; each Allow opens exactly one system screen/dialog and returns to the card with the new state.
 - Re-openable from Settings > Permission manager. Completing or skipping sets `onboarding_done`; features still prompt at first use if their access is missing (X1).
 
-### Play flavor onboarding (new, ai-factory#60)
+### Play flavor onboarding
 In `play`, a consent page is inserted before Home; `full` has no such page and no ad mention anywhere. Details: `screens/ad-consent.md`.
 ```mermaid
 flowchart TD
@@ -53,7 +53,7 @@ flowchart TD
   K -->|Not now| D
   K -->|Consent not required in region| D
 ```
-- `play` welcome primary is `Continue` (goes to the consent page, then Home). It replaces `Start (straight to Home)` for `play` only. The decision D10 holds for `full`.
+- The `play` welcome primary is `Continue` (goes to the consent page, then Home); `Start` straight to Home applies to `full` only.
 - The consent page is never skipped silently, but "Not now" is always available and keeps the whole app usable (ads simply stay off). No ad request exists before consent state allows it (AD5).
 
 ## 4. Permission and access flows (every access in `requirements.md`)
@@ -87,12 +87,12 @@ Rules: (1) State is always re-read on `ON_RESUME`, never trusted from memory. (2
 ### Elevated mode (Shizuku) states, as the user sees them
 | State | Card title and body | Primary action | Wave B screen behavior |
 |---|---|---|---|
-| Not installed | "Elevated mode is off. Needs the Shizuku app." | "How to set up" (opens Help guide; link to Shizuku's official page, verified at build [U]) | Fallback path shown (guided queue / App Info link / folder picker) |
+| Not installed | "Elevated mode is off. Needs the Shizuku app." | "How to set up" (opens Help guide; link to Shizuku's official page, verified at build) | Fallback path shown (guided queue / App Info link / folder picker) |
 | Installed, **not running** | "Shizuku is installed but not running. Start it again, for example after a restart." | "Open Shizuku" and "Show steps" (sheet: 1 Turn on Developer options and Wireless debugging; 2 Open Shizuku, start via wireless debugging; 3 Return here; "Check again") | Same fallback; screen does not hang; no spinner longer than 3 s, then this card |
 | Running, permission not granted | "Shizuku is running. Allow this app to use it." | "Allow" (Shizuku dialog) | Fallback until granted |
 | Running and granted (L2 On) | "Elevated mode is on." plus the exact capabilities shown | "Manage", "Learn what it can do" | Full Wave B feature |
-- Step text for Nothing OS and A063 specifics is **[U]**: Wireless-debugging steps and the restart-needs-restart behavior must be confirmed by the owner in the first spike; Help copy is updated from that result.
-- Elevated state is re-checked on resume, every time a Wave B screen opens, and when Shizuku's binder dies. The screen switches to the "not running" card without crash and keeps any previewed selection. [A]
+- Help copy for the setup steps follows the steps confirmed on the A063 in the first spike (see Open questions).
+- Elevated state is re-checked on resume, every time a Wave B screen opens, and when Shizuku's binder dies. The screen switches to the "not running" card without crash and keeps any previewed selection.
 - If Shizuku stops during an action: stop the queue, report partial result honestly ("Cleared 3 of 8 before Shizuku stopped"), history entry says "Interrupted".
 
 ## 5. Destructive and stopping actions (F7, F8, F9, F10, F11; X10)
@@ -113,17 +113,17 @@ flowchart LR
 ```
 - **Preview:** nothing selected by default for deletions (explicit opt-in); for cache clear, "selected = largest N" is a convenience button, not preselected. Sizes shown with `ProvenanceLabel`. Items grouped by category; each group collapsible with select-all.
 - **Protected items:** system UI, launcher, keyboard, dialer, this app, user-defined list (F8.1); allow-list of paths (F9.4); user media is never in junk scan. Shown as locked rows with `ProtectedBadge` and the reason, so the user sees why something is absent.
-- **Confirm:** a `ConfirmSheet` states verb + count + size ("Delete 12 files, 48 MB"), what is not affected, and whether undo exists. The confirm button repeats the verb. No pre-ticked "don't ask again". No countdown. The action button is not at the same spot as the cancel button's previous position (avoids accidental double tap). [A]
+- **Confirm:** a `ConfirmSheet` states verb + count + size ("Delete 12 files, 48 MB"), what is not affected, and whether undo exists. The confirm button repeats the verb. No pre-ticked "don't ask again". No countdown. The action button is not at the same spot as the cancel button's previous position (avoids accidental double tap).
 - **Progress:** determinate where counts are known, with Cancel; screen stays usable; no fake sweep.
-- **Undo:** Photos/videos use trash where available (`createTrashRequest`, Android 11+) with Snackbar "Moved 4 items to trash. Undo" and the system's trash retention stated as "about 30 days [U, depends on device]". Cache clear and force stop cannot be undone: the sheet says so and force stop says "Apps may restart on their own".
+- **Undo:** Photos/videos use trash where available (`createTrashRequest`, Android 11+) with Snackbar "Moved 4 items to trash. Undo" and the system's trash retention stated as "about 30 days" (device-dependent). Cache clear and force stop cannot be undone: the sheet says so and force stop says "Apps may restart on their own".
 - **Result:** "Freed 312 MB (measured)" = measured before/after free space for that storage volume; if the measured number is 0 or negative (other writes occurred), the screen says "No measurable change" rather than the sum of estimates. Partial failures listed.
-- **History (X10):** every action logs what, when, how many, result, locally only. Keep last 200 entries or 90 days [A, owner can change]. Clear history is a Settings action with confirm. Screen: `screens/history.md`.
+- **History (X10):** every action logs what, when, how many, result, locally only. Keep last 200 entries or 90 days. Clear history is a Settings action with confirm. Screen: `screens/history.md`.
 
-## 6. Adaptive layouts, foldable postures and hinge rules (rewritten in ai-factory#60)
-**Superseded** by this section: the earlier posture table (API names were unverified), the assumption "no foldable and no emulator" and the "verification without an emulator" list (now the tiers in 6.6). Mechanism notes follow the official `adaptive` skill and the Android docs "Make your app fold aware" (read 2026-11-27) [V]; exact Compose symbols and versions are for the Engineer to confirm [U]. The spec is mechanism-neutral: what the user sees and what state survives. Foldable behavior stays **unverified on a device** until an emulator or a real foldable is used (owner approval needed for the emulator).
+## 6. Adaptive layouts, foldable postures and hinge rules
+Mechanism notes follow the official `adaptive` skill and the Android docs "Make your app fold aware"; exact Compose symbols and versions are for the Engineer to confirm. The spec is mechanism-neutral: what the user sees and what state survives. Foldable behavior is not verified on a device until an emulator or a real foldable is used (the emulator needs owner approval); see 6.6.
 
 ### 6.1 Terms
-Width class: Compact < 600dp, Medium 600-839dp, Expanded >= 840dp. Height class: Compact < 480dp, Medium 480-899dp, Expanded >= 900dp [V, standard breakpoints]. Posture comes from the window's `FoldingFeature` (state FLAT or HALF_OPENED, orientation HORIZONTAL or VERTICAL, occlusionType NONE or FULL, `isSeparating`, `bounds`); the hinge angle is not exposed [V docs].
+Width class: Compact < 600dp, Medium 600-839dp, Expanded >= 840dp. Height class: Compact < 480dp, Medium 480-899dp, Expanded >= 900dp. Posture comes from the window's `FoldingFeature` (state FLAT or HALF_OPENED, orientation HORIZONTAL or VERTICAL, occlusionType NONE or FULL, `isSeparating`, `bounds`); the hinge angle is not exposed.
 | Posture | Detected as | Typical window | Layout intent |
 |---|---|---|---|
 | Closed / cover | no folding feature in the window (cover display) | Compact | phone layout |
@@ -132,7 +132,7 @@ Width class: Compact < 600dp, Medium 600-839dp, Expanded >= 840dp. Height class:
 | Tabletop | HALF_OPENED + HORIZONTAL hinge | any width, including Compact (flip-style phones) | top half = visual/summary, bottom half = scrolling content and controls |
 | Flat, non-separating fold | FLAT, `isSeparating` false | Medium/Expanded | treated as Flat large; controls still avoid the fold bounds |
 | Tablet, phone landscape, split-screen, desktop window | no folding feature | by size class | same as the size class row; no posture logic |
-Do not lock orientation and do not opt out of activity recreation in the manifest [V adaptive skill]; state continuity is designed for recreation (6.5).
+Do not lock orientation and do not opt out of activity recreation in the manifest; state continuity is designed for recreation (6.5).
 
 ### 6.2 Navigation and panes by size class
 | Context | Navigation | Content |
@@ -141,20 +141,20 @@ Do not lock orientation and do not opt out of activity recreation in the manifes
 | Compact height (phone landscape) | rail if width >= 600dp, else bar | single column; Home cards 2 columns if width >= 480dp |
 | Medium | `NavigationRail` | list-detail (canonical layout) for list screens, otherwise 2-column grid |
 | Expanded | rail (wide rail optional) | list-detail or 3-column Home; reading panels max 840dp |
-List-detail is used for the screens named in requirements FD2 (cache helper, junk scan, photo finder, large files, history) and also Tools, Settings and Help. Rules: the detail pane shows a placeholder when nothing is selected; the detail pane has no back arrow when both panes are visible; a detail that is full-screen on a phone (for example photo compare) leaves full-screen mode when two panes fit [V adaptive skill]. **Superseded:** earlier specs named `ListDetailPaneScaffold`; the adaptive skill says to implement multi-pane with Navigation 3 scene strategies, which needs the app to use Navigation 3. The Architect decides (open item O2).
+List-detail is used for the screens named in requirements FD2 (cache helper, junk scan, photo finder, large files, history) and also Tools, Settings and Help. Rules: the detail pane shows a placeholder when nothing is selected; the detail pane has no back arrow when both panes are visible; a detail that is full-screen on a phone (for example photo compare) leaves full-screen mode when two panes fit. List-detail is a layout spec, not a component name: the adaptive skill implements multi-pane with Navigation 3 scene strategies, which needs the app to use Navigation 3 (decision D12; adoption is the Architect's call, see Open questions).
 
 ### 6.3 Hinge-aware spacing (nothing across the fold)
 - **H1** Fold zone = `FoldingFeature.bounds`; safe zone = fold zone plus 16dp (`space.m`) on each side along the axis across the fold.
 - **H2** When the fold `isSeparating` or occludes (FULL): no control, text, list row, sheet, ad slot or focus target intersects the safe zone. Image-only content (photos in compare) never spans an occluding fold; it is split by pane.
-- **H3** Book: pane boundary = fold bounds, not 50/50 (use the real bounds). Each pane has its own gutters (24dp) and its own scroll. A pane narrower than 320dp is not allowed: fall back to the single-pane stacked layout [A].
-- **H4** Tabletop: scrolling content lives entirely in one half (the bottom half, nearest the hands); the top half holds non-scrolling context (title, key value, instruction, photos). Primary actions are in the bottom half. [A]
+- **H3** Book: pane boundary = fold bounds, not 50/50 (use the real bounds). Each pane has its own gutters (24dp) and its own scroll. A pane narrower than 320dp is not allowed: fall back to the single-pane stacked layout.
+- **H4** Tabletop: scrolling content lives entirely in one half (the bottom half, nearest the hands); the top half holds non-scrolling context (title, key value, instruction, photos). Primary actions are in the bottom half.
 - **H5** If the top-half content does not fit at the current font scale (up to 200%), do not shrink or clip: use the normal single-region layout for that screen (tabletop customization off) and keep scrolling working.
 - **H6** Edge-to-edge insets (system bars, cutouts) apply in addition to the safe zone. Targets remain 48dp with at least 8dp between adjacent targets, also next to the fold.
-- **H7** No custom animation tied to the hinge angle. Layout changes on fold/unfold are a short crossfade (instant with reduced motion). [A]
+- **H7** No custom animation tied to the hinge angle. Layout changes on fold/unfold are a short crossfade (instant with reduced motion).
 - **H8** Ad slots obey H2 and section 10.
 
 ### 6.4 Key screens by posture and size class
-Each cell is a design intent [A]; per-screen details are in `screens/<name>.md` under "Posture, flavor and ads".
+Each cell is a design intent; per-screen details are in `screens/<name>.md` under "Posture, flavor and ads".
 | Screen | Closed / Compact | Flat, Medium and Expanded | Book | Tabletop |
 |---|---|---|---|---|
 | Home | one column of cards | Medium 2 columns, Expanded 3; Battery detail opens in a side pane | left pane Battery + Memory, right pane Shortcuts + Latest action (one column per pane, split at the fold) | top: Battery card (level, status); bottom: scroll of Memory, Shortcuts, Latest action |
@@ -181,21 +181,21 @@ Rule: anything the user did or is waiting on survives a fold/unfold, a cover/inn
 | Battery, Memory | scroll, "About these numbers" expanded | scroll |
 | Cache helper | selection, search text, sort, scroll, queue running flag, queue position, which apps were done or skipped | selection, queue position and done set (the user leaves for system screens during the queue) |
 | Brightness | slider drag in progress | previous brightness and mode (F5.2 already persists) |
-| Photo finder (`full`) | mode, scan progress (scan continues, not restarted), open group, compare index, keep/remove choices, open ConfirmSheet | mode, choices; an interrupted scan restarts with a note [A] |
+| Photo finder (`full`) | mode, scan progress (scan continues, not restarted), open group, compare index, keep/remove choices, open ConfirmSheet | mode, choices; an interrupted scan restarts with a note |
 | Large files, Junk scan, Batch cache clear, Stop apps (`full`) | selection, expanded categories, scroll, scan progress, open ConfirmSheet; an action in flight keeps running and the result screen is restored | selection; the result is in History (X10) |
 | History | scroll, filter chips, selected entry | filter, selected entry |
 | Settings, Permission manager, Help | open section or entry, scroll | open section or entry |
 | Onboarding | current page, per-card state shown (re-read from system) | current page |
-| Ad consent page (`play`) | current page; if the consent form is open, the form's own state is the consent provider's duty [U]; no ad request starts until consent is resolved | page |
-| Ad slot (`play`) | slot keeps its ad if its size is unchanged; a size change may reload it at most once per posture or size change (no reload storms) [A] | none (ads are not state) |
+| Ad consent page (`play`) | current page; if the consent form is open, the form's own state is the consent provider's duty; no ad request starts until consent is resolved | page |
+| Ad slot (`play`) | slot keeps its ad if its size is unchanged; a size change may reload it at most once per posture or size change (no reload storms) | none (ads are not state) |
 A11y on continuity: TalkBack focus returns to the same logical element after a layout change; a layout change is not announced; selection state is announced as before.
 
-### 6.6 Verification tiers (supersedes the earlier "verification without an emulator" list)
+### 6.6 Verification tiers
 | Tier | Now (A063, no foldable) | Later (emulator, needs owner approval) | Later (real foldable, owner has none yet) |
 |---|---|---|---|
 | Layout per posture and size | Compose previews and screenshot tests at 360, 411, 600, 840dp wide, font scale 1.0/1.3/2.0, light/dark; posture and fold bounds injected through a fake folding-feature provider; the catalog app's fold simulator (design-system.md 12) | foldable AVD with posture and hinge controls: book, tabletop, flat, cover/inner switch | real hinge, crease, cover display, ergonomics |
 | State continuity | instrumented test that recreates the activity per screen (FD3) | fold/unfold with the app running, mid-queue and mid-scan | same, plus real use |
-| Small windows | A063 Developer options "Smallest width" 600 and 840, split-screen, freeform window; Font size and Display size maximum [U menu names on Nothing OS] | resizable AVD | n/a |
+| Small windows | A063 Developer options "Smallest width" 600 and 840, split-screen, freeform window; Font size and Display size maximum | resizable AVD | n/a |
 | Ads and flavors | fake ad provider screenshots, `play` and `full` manifests and string checks | `play` build on the AVD with the fake provider | real ad provider only after vetting (later) |
 Cannot be covered now: real hinge occlusion and crease, the cover-to-inner switch timing, device-specific posture reporting. QA marks foldable acceptance criteria "not verified on device" until then.
 
@@ -206,7 +206,7 @@ Cannot be covered now: real hinge occlusion and crease, the cover-to-inner switc
 - No fake urgency, no notification nags, no badges on unused features.
 - Limits stated where they matter: "Android decides which apps stay in memory" on Memory; "Opens the system screen. You tap Clear cache" on Cache helper.
 - Every number: `ProvenanceLabel` (Reported / Measured / Estimate / Not reported).
-- Requirement flags (nothing needs a deceptive pattern). Gaps sent to Product: see `design-decisions.md` section 3.
+- No requirement needs a deceptive pattern. Requirement gaps: `design-decisions.md` section 2.
 
 ## 8. Core flow summaries (happy path plus edge states; details in screen specs)
 | Flow | Steps | Edge states covered |
@@ -221,11 +221,11 @@ Cannot be covered now: real hinge occlusion and crease, the cover-to-inner switc
 | Photo finder | permission/picker -> scan (cancellable) -> groups -> compare -> choose keeps -> system dialog | limited access; no duplicates; 5k+ library; user declines dialog |
 | Large files | list -> open or delete -> confirm | media only; file vanished |
 
-## 9. Success measures (heuristic, local only; no analytics per X8) [A]
-Task success and time on task are measured in the owner's usability sessions (`design-decisions.md` section 4). In-app "events" are only local history entries; no telemetry. Per-screen "Events" fields therefore read "none (X8)" or name the local history entry.
+## 9. Success measures (heuristic, local only; no analytics per X8)
+Task success and time on task are measured in the owner's usability sessions (`design-decisions.md` section 3). In-app "events" are only local history entries; no telemetry. Per-screen "Events" fields therefore read "none (X8)" or name the local history entry.
 
-## 10. Ad slots (`play` flavor only; added in ai-factory#60)
-`full` has no ad code path and no ad UI (AD scope). Policy basis: Play Ads policy as summarized in `research/monetization-and-policy.md` section 7 (no ads where users normally tap controls, no look-alike of app or system UI, no unexpected interstitials) [V per research]; Play review outcomes are not guaranteed. Banner type only in v1 (a native placeholder type is reserved with the same positions). **No interstitial, app-open or rewarded ads in v1** (decision D13, owner to confirm).
+## 10. Ad slots (`play` flavor only)
+`full` has no ad code path and no ad UI (AD scope). Policy basis: Play Ads policy as summarized in `research/monetization-and-policy.md` section 7 (no ads where users normally tap controls, no look-alike of app or system UI, no unexpected interstitials); Play review outcomes are not guaranteed. Banner type only in v1 (a native placeholder type is reserved with the same positions). **No interstitial, app-open or rewarded ads in v1** (decision D13).
 
 ### 10.1 Allowed slots (this table is the registry the AD3 test uses)
 | Slot ID | Screen | Position | Compact | Medium / Expanded | Book | Tabletop |
@@ -243,7 +243,7 @@ Rules for the whole table: at most one slot visible per screen at a time; never 
 | Destructive or stopping confirmations (ConfirmSheet, delete or stop dialogs, system delete request) | accidental taps on a destructive moment |
 | Result and progress screens (MeasuredResult, queue done, scan in progress, History entry detail) | AD7: nothing next to a measured result |
 | App launch, splash, cold start, returning from background | no unexpected full-screen or launch ads |
-| Home, Battery, Memory, Shortcuts, Brightness | they show measured values or are control-dense (decision D13; owner may reopen Home) |
+| Home, Battery, Memory, Shortcuts, Brightness | they show measured values or are control-dense (decision D13) |
 | Screens with selection checkboxes or action bars: Cache helper, Photo finder, Large files, Junk scan, Batch cache clear, Stop apps | ads would sit where people tap controls |
 | Permission manager, access and rationale cards, Settings rows and the privacy options | trust and consent surfaces |
 | Error states, empty states that carry a call to action | looks like part of the message |
@@ -251,21 +251,21 @@ Rules for the whole table: at most one slot visible per screen at a time; never 
 
 ### 10.3 Look and spacing rules
 - **AS1 Label:** the word "Ad" is always visible, top-start inside the frame, `labelLarge`, at least 12sp, contrast 4.5:1, localized; never hidden, never merged into other text. TalkBack reads "Advertisement" before the content.
-- **AS2 Frame:** 1dp outline (`outlineVariant`), shape M, transparent or lowest container; visibly different from app cards (filled `surfaceContainer`). Never uses `statusCaution`, `statusBlocked`, error colors, warning icons, switches, button-like or navigation-like chrome. The frame, not the ad creative, carries the identification, because creatives are not ours to control. [A]
+- **AS2 Frame:** 1dp outline (`outlineVariant`), shape M, transparent or lowest container; visibly different from app cards (filled `surfaceContainer`). Never uses `statusCaution`, `statusBlocked`, error colors, warning icons, switches, button-like or navigation-like chrome. The frame, not the ad creative, carries the identification, because creatives are not ours to control.
 - **AS3 Spacing:** at least 24dp (`space.l`) vertical clearance from any tappable control or list row, at least 16dp from screen gutters, safe zone from the fold (H2). Never between a control and its helper text; never inside a list between rows.
 - **AS4 Size and reflow:** width = pane content width (full width Compact; pane width otherwise); height set by the ad, reserved only when an ad is loaded. No empty frame and no lone "Ad" label: with no ad or no consent the slot has zero height. Because slots are at the end of content, a late-loading ad never moves controls above it (FD5).
 - **AS5 Consent gate:** the slot renders nothing and requests nothing until the consent state allows (AD5).
 - **AS6 No custom close or "X" buttons, no countdowns, no reward prompts.** Only the creative's own controls exist.
 - **AS7 Posture and size change:** the slot follows 10.1 for the new layout; at most one reload per change.
 - **AS8 Copy separation:** app result figures and ads never share a card or a line (AD7). Ads are not described in the app's text beyond the "Ad" label and the Settings explanation.
-- **AS9 Accessibility:** the slot is one focus target, skippable with heading navigation; an ad never traps focus; ad text scales with the creative's own rules (not controllable) [A]; with 200% font the label and frame still fit; no information in the app depends on an ad.
+- **AS9 Accessibility:** the slot is one focus target, skippable with heading navigation; an ad never traps focus; ad text scales with the creative's own rules (not controllable); with 200% font the label and frame still fit; no information in the app depends on an ad.
 - **AS10 `full` flavor:** the slot composable, label strings and spacing do not exist.
 
-## 11. Flavor differences: `full` vs `play` (added in ai-factory#60)
+## 11. Flavor differences: `full` vs `play`
 Principles (requirements D2, D4):
 - The shell builds Tools items, Home chips, Help entries, Permission cards, onboarding pages and history filters from the feature registry. A feature that is absent produces **no** UI: no disabled button, no "not included" note, no locked row, no mention in Help, onboarding, widget or strings.
 - Copy that differs by flavor is flavor-specific text, not text with a switch inside. Privacy statements are the main case (honesty: `play` talks to the internet for ads).
-- Baseline `play` content (working view, requirements section D): Play-safe features only. Photo finder is picker mode only; Large files, Batch cache clear, Stop apps and Junk scan are absent; Brightness presets are present pending the Play declaration check (removable). Owner decisions O1 and O3.
+- Baseline `play` content (requirements section D): Play-safe features only. Photo finder is picker mode only; Large files, Batch cache clear, Stop apps and Junk scan are absent; Brightness presets are present pending the Play declaration check (removable). The owner has not yet confirmed this baseline (`design-decisions.md` Open questions).
 | Screen | `full` | `play` |
 |---|---|---|
 | Shell | Home, Tools, Settings | same |
@@ -273,23 +273,27 @@ Principles (requirements D2, D4):
 | Tools | Cache helper, Brightness, then "Advanced": Batch cache clear, Stop apps, Junk scan, Photo finder, Large files | Cache helper, Brightness, Photo compare (picker); no "Advanced" header; ad slot `tools_end` |
 | Cache helper | banner "Batch clear is available" when elevated mode is on | no such banner; otherwise identical |
 | Brightness | as specified | same. If removed after the Play declaration check: the Tools item and Help entry disappear; Shortcuts "Display settings" stays |
-| Photo finder | modes Duplicates, Large, Similar; library scan; access states; picker fallback | titled "Compare photos"; primary `Pick photos to compare`; modes Duplicates and Similar over the picked set only; no Large mode, no library scan, no access card. If removing picked photos is not possible without media access [U, needs a spike]: compare is read-only and the Remove toggle and Review are absent (no dead buttons) |
+| Photo finder | modes Duplicates, Large, Similar; library scan; access states; picker fallback | titled "Compare photos"; primary `Pick photos to compare`; modes Duplicates and Similar over the picked set only; no Large mode, no library scan, no access card. If removing picked photos is not possible without media access (spike pending): compare is read-only and the Remove toggle and Review are absent (no dead buttons) |
 | Large files, Junk scan, Batch cache clear, Stop apps | present (spikes pending) | absent: no route, no Help entry, no history filter, no strings |
 | History | filters for all features | filters only for present features |
 | Settings | Appearance, Feedback, Access (5 cards), Data, Info | adds group "Privacy and ads" (Ad choices, About ads); Access has 2 cards |
 | Permission manager | Display, Usage, Elevated mode, Photos and videos, All files ("3 of 5 on") | Display, Usage only ("1 of 2 on") |
 | Onboarding | Welcome (`Start` to Home), 5 access pages, summary: "Step n of 7" | Welcome (`Continue`), Display settings, Usage access, About ads (consent), summary: "Step n of 5"; no Shizuku, photos or all-files page |
 | Help | 14 groups incl. Elevated mode setup, All-files and Photos guides | Battery, Shortcuts, Widget, Cache helper, Brightness, Memory, Compare photos, History, Privacy and ads; no removed-feature entries or guides |
-| About | privacy card "no internet permission, nothing leaves this phone, no analytics"; line "Advanced tools: included" | privacy card ads-aware (see `screens/about.md`); no "advanced tools" line; "Privacy policy" button (opens the browser; user-initiated) [A, policy URL pending] |
+| About | privacy card "no internet permission, nothing leaves this phone, no analytics"; line "Advanced tools: included" | privacy card ads-aware (see `screens/about.md`); no "advanced tools" line; "Privacy policy" button (opens the browser; user-initiated; policy URL pending) |
 | Widget | status + shortcuts; Wave B buttons only if elevated mode is on | same (Wave B buttons never exist in `play`); never an ad, never consent UI |
 | Ads and consent | none | consent step, ad slots (section 10), privacy options |
 Privacy wording by flavor (honest claims, no false statement of "offline" in `play`):
 - `full`: "No internet permission. Nothing leaves this phone. No analytics."
-- `play`: "This version connects to the internet only to show ads. The app does not send your battery readings, app list, files or photos. The ad service may receive technical device information and an advertising ID, depending on your ad choices." [U wording needs legal and Data safety alignment before release]
-Checks: a string-resource check per flavor for removed-feature words (D4); a registry-driven screenshot of Tools, Help, Onboarding and Permission manager per flavor (U); a walk-through of every visible button in `play` (usability test P6).
+- `play`: "This version connects to the internet only to show ads. The app does not send your battery readings, app list, files or photos. The ad service may receive technical device information and an advertising ID, depending on your ad choices." The wording needs legal and Data safety alignment before release.
+Checks: a string-resource check per flavor for removed-feature words (D4); a registry-driven screenshot of Tools, Help, Onboarding and Permission manager per flavor; a walk-through of every visible button in `play` (usability test P6).
 
-## 12. Open items from ai-factory#60
-- O1 Owner: Photo finder and Large files in `play` (picker-only and absent are the design baseline).
-- O2 Architect: Navigation 3 scene strategies vs scaffolds for list-detail (the adaptive skill requires Navigation 3).
-- O3 Owner: whether Brightness (WRITE_SETTINGS) ships in `play` after the declaration check.
-- [U] Deleting photos chosen through the Photo Picker without media access; Play review of the ad placements; consent form behavior while a fold change is in progress.
+## Open questions
+- Architect: Navigation 3 scene strategies vs scaffolds for list-detail (the adaptive skill requires Navigation 3). Engineer: exact Compose posture symbols and versions.
+- Shizuku setup steps on Nothing OS (Wireless debugging, behavior after restart): the owner confirms them in the first spike; Help copy follows.
+- Trash retention ("about 30 days") depends on the device.
+- Deleting photos chosen through the Photo Picker without media access: needs a spike.
+- Play review of the ad placements; consent form behavior while a fold change is in progress.
+- `play` privacy wording and the privacy policy URL: legal and Data safety alignment pending.
+- Menu names for Smallest width, Font size and Display size in Nothing OS Developer options.
+- Foldable behavior is not verified on a device (6.6).

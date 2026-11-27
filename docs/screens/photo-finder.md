@@ -19,21 +19,20 @@ Find exact duplicates and large media, optionally similar shots, and let the use
 | Scanning | Determinate "Checked 1,200 of 5,000", Cancel, UI responsive (F10.4) |
 | No duplicates | "No exact duplicates in 5,000 photos." (honest; not "all clear") |
 | Similar group | Labelled "Similar" never "identical" (F10.2) |
-| Confirm | "Move 8 photos to trash? You can restore them from the trash for about 30 days [U, system dependent]" |
+| Confirm | "Move 8 photos to trash? You can restore them from the trash for about 30 days" (the period is set by the system) |
 | System dialog declined | "Nothing deleted" |
 | Done | "Moved 8 photos, 22 MB" (size known from files; labelled "Reported size"), Undo snackbar where trash |
 | Photo disappeared | Skipped with note |
-## A11y checks (A1-A6 plus)
-Thumbnails have descriptions like "Photo, 3 MB, taken 12 Mar, group of 2 duplicates" (no content analysis); compare view operable without gestures (Next/Previous buttons); keep/remove has text not only color; reduced motion disables shared-element transitions.
+## Posture, flavor and ads
+- Posture: flat Medium+ and book: groups left, compare right (2-4 photos side by side; no photo crosses the fold). Tabletop: photos in the top half; Keep/Remove, Previous/Next and Review in the bottom half (no gesture-only control).
+- Kept on fold: mode, scan progress (not restarted), open group, compare index, keep/remove choices, open ConfirmSheet. After process death: mode and choices; an interrupted scan restarts with a note.
+- **Flavor `play`:** title "Compare photos"; primary `Pick photos to compare`; modes Duplicates and Similar over the picked set; no Large mode, no library scan, no access card, no "scan" wording.
+- Ads: none (selection and destructive action).
+- A11y: thumbnails have descriptions like "Photo, 3 MB, taken 12 Mar, group of 2 duplicates" (no content analysis); compare view operable without gestures (Next/Previous buttons); keep/remove has text not only color; reduced motion disables shared-element transitions. Fold rules: `ux-flows.md` 6.3 (H5, H6) and 6.5.
 ## Events
 Local history: counts and size; never thumbnails or names beyond what the user selected.
 ## Acceptance
-Seeded duplicates found (M); no deletion without system dialog (I); 5,000-image scan keeps UI responsive (M).
-
-## Posture, flavor and ads (ai-factory#60)
-- Posture: flat Medium+ and book: groups left, compare right (2-4 photos side by side; no photo crosses the fold). Tabletop: photos in the top half; Keep/Remove, Previous/Next and Review in the bottom half (replaces the earlier one-line tabletop note; no gesture-only control).
-- Kept on fold: mode, scan progress (not restarted), open group, compare index, keep/remove choices, open ConfirmSheet. After process death: mode and choices; interrupted scan restarts with a note [A].
-- **Flavor `play`:** title "Compare photos"; primary `Pick photos to compare`; modes Duplicates and Similar over the picked set; no Large mode, no library scan, no access card, no "scan" wording. If deleting picked photos needs media access [U, spike]: read-only compare, no Remove toggle, no Review.
-- Ads: none (selection and destructive action).
-- A11y: targets 48dp and 8dp apart also beside the fold; TalkBack order pane 1 then pane 2; focus kept on the same element after a layout change; at 200% font tabletop falls back to the normal layout.
-- Acceptance: simulated book and tabletop screenshots (U); `play` screen has no reference to library scan or permissions (U string check).
+Seeded duplicates found (M); no deletion without system dialog (I); 5,000-image scan keeps UI responsive (M); simulated book and tabletop screenshots (U); `play` screen has no reference to library scan or permissions (U string check).
+## Open questions
+- Trash retention ("about 30 days") is system dependent and unverified.
+- `play`: if deleting picked photos needs media access, the screen is read-only compare (no Remove toggle, no Review); to be settled in the spike.
