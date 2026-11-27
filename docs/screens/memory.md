@@ -7,18 +7,15 @@ Header "2.9 GB available of 7.4 GB (reported)" with a plain `LinearProgressIndic
 ## States
 | State | Behavior |
 |---|---|
-| Normal | Refresh on resume and every 10 s while visible [A] |
+| Normal | Refresh on resume and every 10 s while visible |
 | Low-memory flag true | "Low memory: Yes (reported)" with `statusCaution` + icon + text; no action button |
 | Value unavailable | "Not reported" |
 No kill/boost/clean button on this screen (F6.2).
-## A11y checks (A1-A6 plus)
-Progress bar text equivalent "Used 4.5 GB of 7.4 GB". No live announcements for the 10 s refresh; announce only low-memory changes.
+## Posture, flavor and ads
+- Posture: book: values left, explainer right; tabletop: header above the fold, rows and explainer below.
+- Flavor and ads: identical; no ad.
+- A11y: progress bar text equivalent "Used 4.5 GB of 7.4 GB". No live announcements for the 10 s refresh; announce only low-memory changes. Fold rules: `ux-flows.md` 6.3 (H5, H6) and 6.5.
 ## Events
 None.
 ## Acceptance
 Plausible vs `/proc/meminfo` via adb (M); copy review F6.2.
-
-## Posture, flavor and ads (ai-factory#60)
-- Posture: book: values left, explainer right; tabletop: header above the fold, rows and explainer below.
-- Flavor and ads: identical; no ad.
-- A11y: targets 48dp and 8dp apart also beside the fold; TalkBack order pane 1 then pane 2; focus kept on the same element after a layout change; at 200% font tabletop falls back to the normal layout.

@@ -1,7 +1,7 @@
 # Phone Optimizer: Requirements
 
-Issue ai-factory#20, revised in ai-factory#58 (2026-11-27) for libraries-first, flavors, ads-ready and foldable (new sections D, L, FD, AD; X6, X8, X11, X12 revised). Companion to `prd.md`. IDs are stable; each requirement is testable. "Denied" = the user declined or has not granted the access. Test types: U = unit, I = instrumented/on-device, M = manual on A063.
-Sources and unverified items: `research/feasibility.md` and `research/monetization-and-policy.md`. Mechanisms tagged **[spike]** are unproven on A063.
+Companion to `prd.md`. IDs are stable; each requirement is testable. "Denied" = the user declined or has not granted the access. Test types: U = unit, I = instrumented/on-device, M = manual on A063.
+Evidence and sources: `research/feasibility.md` and `research/monetization-and-policy.md`. Mechanisms tagged **[spike]** are unproven on A063 and are proven by a spike before the feature is built.
 
 ## Access levels
 | Level | Meaning |
@@ -53,7 +53,7 @@ Story: reduce the tapping when clearing caches app by app.
 
 ## F7 Batch cache clear (Wave B, L2) [spike]
 Story: clear caches of many apps in one go.
-- F7.0 Spike: determine on A063 which shell route clears other apps' caches (candidate: package-manager cache trim; unverified) and that it never deletes user data. Output: result recorded in the issue.
+- F7.0 Spike: determine on A063 which shell route clears other apps' caches (candidate: package-manager cache trim) and that it never deletes user data. Output: result recorded in the issue.
 - F7.1 User selects apps (or "all by size"); a preview shows apps and estimated sizes; confirmation required. AC: no action without confirm (I).
 - F7.2 Reports the measured freed space (before/after), not an estimate. AC: M.
 - F7.3 Never uses any command that clears app data (not just cache). AC: code review plus test that blocks such commands (U).
@@ -67,6 +67,7 @@ Story: clear caches of many apps in one go.
 - Permissions: L2. Denied: deep-link to the app's App Info (Force stop is one tap there).
 
 ## F9 Junk scan (Wave B, L1 or L2) [spike]
+- F9.0 Spike: confirm what an All-files scan can see on A063 and which categories are real.
 - F9.1 Scans: own cache/temp, empty folders, known temp/log patterns (.tmp, .log, thumbnails caches, leftover installer files) in shared storage. AC: findings are real files, each listed with path and size (M).
 - F9.2 Uninstalled-app leftovers only where L2 or All-files access can see them; otherwise the category is hidden. AC: no empty "0 files found" claims presented as a clean bill of health (U).
 - F9.3 Preview grouped by category, per-item or per-category deselect, confirmation before delete. AC: no deletion without confirm (I).
@@ -74,6 +75,7 @@ Story: clear caches of many apps in one go.
 - Permissions: All-files access (special) and/or L2. Denied: reduced scan on a user-picked folder (SAF).
 
 ## F10 Photo finder (Wave B, L1)
+- F10.0 Spike: measure hashing speed on A063; decides whether a persistent index (Room) is needed. [spike]
 - F10.1 Finds exact duplicates (hash) and large photos/videos via MediaStore. AC: finds seeded duplicates on A063 (M, U for hashing).
 - F10.2 Optionally detects near-duplicates (similar shots) and labels them "similar", never "identical". AC: copy review.
 - F10.3 Compare view; user picks which to keep; delete uses the system delete-request dialog (trash where available). AC: no deletion without the system dialog (I).
@@ -90,26 +92,26 @@ Story: clear caches of many apps in one go.
 - X2 Permission manager screen in Settings: per-access state (granted/denied/not running for Shizuku), jump to system settings, and a guide to start Shizuku. AC: states match system (M).
 - X3 Settings: dark mode (system/light/dark), haptics on/off, sound on/off, permission shortcuts. AC: persists across restart (I).
 - X4 Help: what each feature does and its limits in plain language. AC: every feature has a Help entry (U).
-- X5 About: app name, version, "Made by Shubham Bhattacharyya", contact details supplied by the owner (value pending). AC: shown; contact field filled before first install of a release build.
-- X6 Design: Material 3 Expressive, minimal; adaptive layout using window size classes (compact, medium, expanded). AC: no clipped content at 360 dp and at 840 dp emulated widths (M). Foldable specifics are in section FD (supersedes the earlier "verification route" note).
+- X5 About: app name, version, "Made by Shubham Bhattacharyya", contact details supplied by the owner. AC: shown; contact field filled before first install of a release build.
+- X6 Design: Material 3 Expressive, minimal; adaptive layout using window size classes (compact, medium, expanded). AC: no clipped content at 360 dp and at 840 dp emulated widths (M). Foldable specifics are in section FD.
 - X7 Haptics and sound: tasteful haptic on key confirmations and completion, optional sound; both respect Settings and system haptic setting. AC: M.
-- X8 Offline and private (revised, flavor-aware): `full` flavor manifest has no `INTERNET` and no `AD_ID`; no analytics or network SDKs in any flavor. `play` flavor declares `INTERNET` and `AD_ID` only through the ads module, and no other network code exists. AC: merged-manifest check per flavor in CI (U).
+- X8 Offline and private: `full` flavor manifest has no `INTERNET` and no `AD_ID`; no analytics or network SDKs in any flavor. `play` flavor declares `INTERNET` and `AD_ID` only through the ads module, and no other network code exists. AC: merged-manifest check per flavor in CI (U).
 - X9 Honest copy: all user-facing text avoids "boost", "speed up", "optimize performance", "clean N GB" unless tied to a measured value from this run. AC: a lint/grep check on string resources plus review (U).
 - X10 Safety: every destructive or stopping action has preview, confirmation and a protected list; actions log a local history entry (what, when, result). AC: history screen lists the last actions (I).
-- X11 Modularity (revised): superseded by sections L (libraries first) and D (distribution flavors).
-- X12 Monetization hooks (revised): superseded by section AD (ads-ready). Billing stays an interface plus a feature-entitlement flag with a no-op implementation; no billing dependency. AC: dependency check (U).
+- X11 Modularity: reusable modules follow section L; distribution splits follow section D.
+- X12 Monetization hooks: ads follow section AD. Billing stays an interface plus a feature-entitlement flag with a no-op implementation; no billing dependency. AC: dependency check (U).
 - X13 Performance: cold start under 1.5 s on A063; scans run off the main thread. AC: M plus a startup measurement.
 
-## D Distribution flavors (new, owner decision 2026-11-27)
-Classes: **PS** Play-safe (no restricted permission, expected to pass review); **PC** Play-conditional (needs a Play declaration, outcome uncertain: treat as removable); **PP** Play-problematic (likely rejected: `full` only). Classification is a working view from `research/`; Play review outcomes are not guaranteed.
+## D Distribution flavors (owner decision 2026-11-27)
+Classes: **PS** Play-safe (no restricted permission, expected to pass review); **PC** Play-conditional (needs a Play declaration, outcome uncertain: treat as removable); **PP** Play-problematic (likely rejected: `full` only). Classification is a working view from `research/`; Play review outcomes are not guaranteed. Location of each item in the code: `architecture.md` 5.1.
 
 | Item | Class | Why (source in research) | In `play` flavor |
 |---|---|---|---|
 | F1 battery health | PS | public BatteryManager, no permission | yes |
 | F2 shortcuts (deep links) | PS | no permission | yes |
 | F3 widget (status/shortcuts) | PS | no permission | yes, no Wave B actions |
-| F4 guided cache helper (launcher-intent query) | PS | no QUERY_ALL_PACKAGES; usage access optional | yes (usage access policy unverified: treat sizes as optional) |
-| F5 brightness presets (WRITE_SETTINGS) | PS, declaration check pending | user-granted special permission; Play stance not examined in research | yes, behind a check; removable |
+| F4 guided cache helper (launcher-intent query) | PS | no QUERY_ALL_PACKAGES; usage access optional | yes (treat sizes as optional) |
+| F5 brightness presets (WRITE_SETTINGS) | PS | user-granted special permission | yes, removable (declaration check open) |
 | F6 memory info | PS | no permission | yes |
 | F10 photo finder, picker mode | PS | Photo Picker, no broad permission | yes |
 | F10 photo finder, whole library (READ_MEDIA_IMAGES) | PC | declaration must show picker is insufficient | removable |
@@ -126,23 +128,23 @@ Classes: **PS** Play-safe (no restricted permission, expected to pass review); *
 - D4 Strings in `play` contain no copy that mentions removed features (Help, onboarding, widget). AC: resource check (U).
 - D5 The classification table is kept up to date when a feature or permission is added; a feature with no class fails CI. AC: registry test (U).
 
-## L Libraries first (new)
+## L Libraries first
 - L1 Each reusable module is an independently consumable library with its own version, public API vs internal split, and a README of its contract. AC: a sample app depends on the module without the pilot (I).
 - L2 Each module has its own unit and UI tests and passes them standalone in CI, before the pilot uses it. AC: standalone CI job per module (I).
 - L3 Modules are small and driven by feature needs; no module without a consumer in the pilot's first waves. AC: review against the build plan.
 - L4 Defects found through the pilot are fixed in the module with a regression test in the module, not patched in the app. AC: PR checklist plus a module test per fix.
 - L5 The pilot contains feature code and app identity only (no copies of module code). AC: dependency/duplication check (U).
-- Repo layout and publishing (composite build, versions) are decided in ai-factory#59.
+- Repo layout and publishing (composite build, versions): `architecture.md` section 2.
 
-## FD Foldable support (new, beyond window size classes)
+## FD Foldable support (beyond window size classes)
 - FD1 Posture-aware layouts: closed (phone), open flat (book/two-pane on medium and expanded widths), tabletop/half-opened (content on top, controls below) where relevant. AC: previews and screenshot tests for each posture on key screens (U).
 - FD2 Two-pane (list-detail) for list-heavy screens (cache helper, junk scan, photo finder, large files, history) at medium and wider widths. AC: screenshot tests (U).
 - FD3 State continuity across fold/unfold and rotation: selection, scroll position, in-progress scan, open dialog survive configuration and posture change. AC: instrumented test recreating the activity (I) and manual check on the emulator or foldable later (M).
 - FD4 Nothing is placed across the hinge/fold area; essential controls stay reachable in every posture. AC: design spec review plus screenshots with a simulated fold (U).
 - FD5 Ad slots (section AD) adapt to posture and width without shifting controls. AC: screenshots (U).
-- FD6 Test plan: now previews/screenshot tests/window-size tests on A063; later an emulator (needs owner approval to install) and a real foldable. The plan lists what each tier cannot cover. AC: plan in `testing-strategy.md` (owner of the doc: QA/Architect).
+- FD6 Test plan: previews, screenshot tests and window-size tests on A063 now; later an emulator (needs owner approval to install) and a real foldable. The plan lists what each tier cannot cover. AC: plan in `testing-strategy.md` (owner of the doc: QA/Architect); tiers in `architecture.md` 7.2.
 
-## AD Ads-ready (new; replaces the earlier no-op-only hook)
+## AD Ads-ready
 Applies to the `play` flavor; `full` shows no ads and has no ad code path.
 - AD1 `Ads` contract in a library module (init-after-consent, load, show for slot types banner/native placeholder), with a no-op provider and a fake provider that renders a clearly labelled test ad. AC: swapping providers needs no change to feature code (U).
 - AD2 Ad-slot composables with explicit slot positions in layouts, adapting to size and posture. AC: screenshots with fake provider (U).
@@ -165,3 +167,8 @@ Applies to the `play` flavor; `full` shows no ads and has no ad code path.
 
 ## Honest-claims reference
 Allowed: "Shows what your phone reports", "Opens the system screen", "Freed 312 MB (measured)". Not allowed: "Boosts speed", "Frees RAM" as a promise, "Deep clean", "Your phone is at risk".
+
+## Open questions
+- Spikes (the [spike] items): F1.2 cycle count populated on A063; F4.2 cache sizes via usage access; F7.0 cache-trim shell route; F8.0 force-stop; F9.0 All-files scan scope; F10.0 hashing speed.
+- X5: the owner's contact details are still to be supplied.
+- Play review outcomes for PC items (READ_MEDIA_* declaration) and the Play stance on WRITE_SETTINGS (F5) and usage access (F4 sizes).

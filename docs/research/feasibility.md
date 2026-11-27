@@ -1,4 +1,4 @@
-# Phone Optimizer: feasibility research (ai-factory#25, parent ai-factory#19)
+# Phone Optimizer: feasibility research
 
 Author: Product & Research. Date and source-access date for every URL: 2026-11-27. Target: Android 15 (API 35) device, targetSdk 36.
 Tags: **[V]** = read on the cited page this session. **[K]** = background knowledge, NOT verified this session; confirm before any PRD or app-copy promise. Nothing here is a legal opinion on Play review outcomes.
@@ -148,7 +148,7 @@ Source: [Widgets overview](https://developer.android.com/develop/ui/views/appwid
 | AccuBattery and similar battery apps | Proprietary [K] | Estimating capacity from charge sessions, charge-cycle stats | Not verified; do not copy claims. |
 | Canta, App Manager (open source, Shizuku/adb users) | [K] likely GPL-3.0; not verified | Advanced app management UX | Verify licence and maintenance before any look. |
 
-## 5. Risks and unverified items to close before the PRD
+## 5. Open questions
 1. Whether `EXTRA_CYCLE_COUNT` is populated on A063 (needs a real-app test; adb gave no value).
 2. Nothing Phone (1) design capacity (4500 mAh from memory) and whether any calibrated health figure is possible.
 3. Refresh-rate keys and battery-saver toggling: confirmed only as "deep link" routes; programmatic setting [K].

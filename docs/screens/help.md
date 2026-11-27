@@ -7,23 +7,21 @@ Searchless short list (under 20 entries) of `ListItem`s, grouped: Battery, Short
 ## Content rules per entry
 Source: `requirements.md` limits; no marketing. Examples: Memory "Android manages memory; this screen only reports it." Cache helper "Opens each storage screen; you tap Clear cache." Stop apps "Apps may restart on their own." Photo finder "Similar photos are not identical; you choose what to keep."
 ## Guides (steps)
-Elevated mode setup (Shizuku start, steps marked "Check on your phone", Nothing OS specifics **[U]** until spike), Allow display settings access, Allow usage access, Allow all files access, Photos limited vs all.
+Elevated mode setup (Shizuku start, steps marked "Check on your phone", Nothing OS specifics), Allow display settings access, Allow usage access, Allow all files access, Photos limited vs all.
 ## States
 | State | Behavior |
 |---|---|
 | Normal | Offline static content (no network) |
 | Feature excluded from build | Entry absent |
 | Guide step not matching the phone | "Menu names differ by phone" note and system search hint |
-## A11y checks (A1-A6 plus)
-Headings hierarchical; numbered steps as a list semantic; no screenshots (text only) so nothing is image-only; links open system settings via buttons with destination text.
+## Posture, flavor and ads
+- Posture: tabletop: entry title on top, entry text scrolls in the bottom half. Kept: selected entry, scroll.
+- **Flavor `play`:** entries only for present features (Battery, Shortcuts, Widget, Cache helper, Brightness, Memory, Compare photos, History); no Elevated mode, All-files or Photos guides; entry "Ads and privacy choices". Privacy entry uses the `play` wording in `ux-flows.md` 11. The `?` button on a feature screen exists only if its entry exists.
+- Ads: slot `help_end` at the end of the entry list (not inside an entry), `play` only.
+- A11y: headings hierarchical; numbered steps as a list semantic; no screenshots (text only) so nothing is image-only; links open system settings via buttons with destination text. Fold rules: `ux-flows.md` 6.3 (H5, H6) and 6.5.
 ## Events
 None.
 ## Acceptance
-Every F-feature has an entry (U check against feature registry); copy review for banned terms.
-
-## Posture, flavor and ads (ai-factory#60)
-- Posture: list left, entry right; tabletop: entry title on top, entry text scrolls in the bottom half. Kept: selected entry, scroll.
-- **Flavor `play`:** entries only for present features (Battery, Shortcuts, Widget, Cache helper, Brightness, Memory, Compare photos, History); no Elevated mode, All-files or Photos guides; new entry "Ads and privacy choices". Privacy entry uses the `play` wording in `ux-flows.md` 11. The `?` button on a feature screen exists only if its entry exists.
-- Ads: slot `help_end` at the end of the entry list (not inside an entry), `play` only.
-- A11y: targets 48dp and 8dp apart also beside the fold; TalkBack order pane 1 then pane 2; focus kept on the same element after a layout change; at 200% font tabletop falls back to the normal layout.
-- Acceptance: every present feature has an entry and no entry points to a removed feature (U registry check).
+Every F-feature has an entry (U check against feature registry); every present feature has an entry and no entry points to a removed feature (U registry check); copy review for banned terms.
+## Open questions
+Nothing OS menu names in the elevated mode guide are unverified until the Shizuku spike runs on A063.

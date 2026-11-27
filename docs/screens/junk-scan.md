@@ -1,4 +1,4 @@
-# Screen: Junk scan (Wave B, F9) [spike pending]
+# Screen: Junk scan (Wave B, F9)
 Req: F9.1-F9.4 | Access: L1 (All-files) and/or L2; fallback SAF folder | Route: Tools > Advanced > Junk scan
 ## Purpose
 Find real junk files: own cache/temp, empty folders, known temp/log patterns, leftovers where visible. Delete only after preview and confirm.
@@ -22,16 +22,14 @@ Scope card (what will be scanned, which access is on) + `Scan` button. During sc
 | Cancelled | Keeps partial results, nothing deleted |
 ## Copy
 Never "junk-free", "deep clean". Category names are literal ("Temp files (.tmp)").
-## A11y checks (A1-A6 plus)
-Counters via polite live region at most every 5 s; long paths wrap, copyable; per-category state announced "3 of 12 selected".
+## Posture, flavor and ads
+- Posture and kept state: list-and-totals screens, see `ux-flows.md` 6.4 and 6.5: list left, totals and `Review` right; in tabletop totals and progress on top, list in the bottom half, `ConfirmSheet` and Cancel during progress in the bottom half. An action in flight keeps running and the result is restored (and is in History).
+- Flavor: `full` only; absent from `play`.
+- Ads: none (destructive flow, results).
+- A11y: counters via polite live region at most every 5 s; long paths wrap, copyable; per-category state announced "3 of 12 selected". Fold rules: `ux-flows.md` 6.3 (H5, H6) and 6.5.
 ## Events
 Local history: scope, counts, measured freed.
 ## Acceptance
 Findings are real files with path and size (M); no deletion without confirm (I); path allow-list enforced (U, F9.4).
-
-## Posture, flavor and ads (ai-factory#60)
-- Posture: Medium+ and book: list left, totals and `Review` right. Tabletop: totals and progress on top, list in the bottom half; `ConfirmSheet` limited to the bottom half, scrollable, nothing under the fold; Cancel during progress sits in the bottom half.
-- Kept on fold: selection, expanded categories, scroll, scan progress, open ConfirmSheet; an action in flight keeps running and the result is restored (and is in History).
-- Flavor: `full` only; absent from `play`.
-- Ads: none (destructive flow, results).
-- A11y: targets 48dp and 8dp apart also beside the fold; TalkBack order pane 1 then pane 2; focus kept on the same element after a layout change; at 200% font tabletop falls back to the normal layout.
+## Open questions
+The feasibility spike on A063 is pending (scope reachable per access level).
