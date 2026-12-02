@@ -1,12 +1,12 @@
 # Phone Optimizer: architecture
 
-Author: Android Architect. Status: the owner approved the layout and the plan; the repo names and the Maven group are still open. Inputs: `requirements.md` (F, X, D, L, FD, AD), `prd.md`, `research/feasibility.md`. Companions: `modules.md`, `tech-stack.md`. The design language is in `design-system.md`; here the design system is only a library boundary. The build plan lives on the project board.
+Author: Android Architect. Status: the owner approved the layout and the plan; the library repo is `android-libs` and the Maven group `io.github.tutushubham`. Inputs: `requirements.md` (F, X, D, L, FD, AD), `prd.md`, `research/feasibility.md`. Companions: `modules.md`, `tech-stack.md`. The design language is in `design-system.md`; here the design system is only a library boundary. The build plan lives on the project board.
 
 ## 1. Shape
 Two repos plus the factory repo. Libraries are built and tested first, then consumed by the app.
 
 ```
-factory-android-libs  (name TBD; one repo, many independently versioned artifacts)
+android-libs  (one repo, many independently versioned artifacts)
   model  feature-api  designsystem(+adaptive)  prefs  device  haptics  access  onboarding
   safety  settings  widgetkit  ads-api  ads-ui  ads-fake  scan  ads-admob(later)  testing
   catalog (sample app, not published)   build-logic   [bom after the first stable set]
@@ -29,7 +29,7 @@ Rejected alternatives, one line each:
 ### 2.2 How the app consumes the libraries
 | Stage | Mechanism | Notes |
 |---|---|---|
-| Development | **Composite build**: app `settings.gradle.kts` `includeBuild("../factory-android-libs")`; Gradle substitutes `group:module` coordinates automatically. Enabled by a user-level Gradle property (`factoryLibs.local=true` in `~/.gradle/gradle.properties`), off in CI | One IDE session edits both repos; a bug found in the app is fixed in the library and verified immediately; no publishing, no token |
+| Development | **Composite build**: app `settings.gradle.kts` `includeBuild("../android-libs")`; Gradle substitutes `group:module` coordinates automatically. Enabled by a user-level Gradle property (`factoryLibs.local=true` in `~/.gradle/gradle.properties`), off in CI | One IDE session edits both repos; a bug found in the app is fixed in the library and verified immediately; no publishing, no token |
 | CI and releases | **Published artifacts**, pinned in the app's `libs.versions.toml` | Reproducible; enforces the compatibility policy; app CI cannot silently see unreleased library code |
 | Verification of a publication | `publishToMavenLocal` on this PC | Local check of POM and resolution only (not a distribution channel) |
 
@@ -47,7 +47,7 @@ Rejected: Nexus (a service to run for one owner); mavenLocal as a channel (local
 ### 2.4 Versioning and compatibility policy
 | Topic | Policy |
 |---|---|
-| Scheme | SemVer per artifact. Maven coordinates `<group>:<module>:<version>`. `0.x` until the pilot's first release consumes the module; then `1.0.0` after an API review |
+| Scheme | SemVer per artifact. Maven coordinates `io.github.tutushubham:<module>:<version>`. `0.x` until the pilot's first release consumes the module; then `1.0.0` after an API review |
 | `0.x` | Minor may break; patch is fixes only. Lockstep bumps allowed for foundation modules (`model`, `designsystem`, `feature-api`) |
 | `>= 1.0` | Breaking change = major; additive = minor; fix = patch. Deprecate for one minor before removal. Binary-compatibility check in CI (Kotlin ABI validation or `binary-compatibility-validator`) |
 | Inter-module deps | Published as `api`/`implementation` on the sibling's version at release; app resolves highest. A dependent module re-releases when a dependency's major changes |
@@ -133,7 +133,7 @@ Screens never position ads. The `designsystem` scaffold exposes ad areas and cho
 3. Catalog screen toggles NoOp <-> Fake live on the phone.
 
 ### 6.4 Where the AdMob adapter plugs in later
-New library module `ads-admob` (no existing module changes) -> app `build.gradle` adds `playImplementation(<group>:ads-admob:x.y.z)` -> `src/play/.../PlayBindings` binds `AdsProvider`, `ConsentProvider` and `AdRenderer` to it -> the `play` merged manifest then contains `INTERNET` and `AD_ID` from that module and nothing else of its own; the guard's allow-list for `play` changes in the same PR and is fixed when the SDK is vetted. Adding the adapter also needs: AdMob account, UMP consent message, Play Console ads declaration and data-safety update, privacy policy (owner actions and later issues).
+New library module `ads-admob` (no existing module changes) -> app `build.gradle` adds `playImplementation(io.github.tutushubham:ads-admob:x.y.z)` -> `src/play/.../PlayBindings` binds `AdsProvider`, `ConsentProvider` and `AdRenderer` to it -> the `play` merged manifest then contains `INTERNET` and `AD_ID` from that module and nothing else of its own; the guard's allow-list for `play` changes in the same PR and is fixed when the SDK is vetted. Adding the adapter also needs: AdMob account, UMP consent message, Play Console ads declaration and data-safety update, privacy policy (owner actions and later issues).
 
 ## 7. Adaptive and foldable architecture (FD1 to FD6)
 ### 7.1 The adaptive layer (in `designsystem`, package `adaptive`)
@@ -177,7 +177,6 @@ Spike code lives on throwaway branches `spike/<issue>-<name>` in the app repo (a
 When a library matures (tests green, published, used by the app on A063) it gets one entry in the factory registry, owned by the library repo, not by the pilot. Libraries: `designsystem`, `access` (+ `onboarding`), `safety`, `settings`, `haptics`, `widgetkit`, `ads-*`, `device`, `prefs`, `feature-api`, `scan`. Format as `registry/android-template.md`; maturity starts experimental, "validated" needs a second consumer or one week of use.
 
 ## 12. Open questions
-- Owner: names of the library repo, the app repo and the Maven group.
 - Owner: PC items stay out of `play` until a Play declaration is decided.
 - Owner approval needed to install the emulator (about 1-2 GB) when foldable verification (T5) starts; a real foldable (T6) is the owner's call.
 - Which stable WindowManager / Material 3 Adaptive release contains `collectFoldingFeaturesAsState` and `currentWindowAdaptiveInfoV2`.

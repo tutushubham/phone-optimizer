@@ -87,5 +87,5 @@ Wave B mechanisms are not proven on this phone yet. Each Wave B feature starts w
 Resolve in spikes: cycle-count availability on A063; design battery capacity; package visibility and cache-size access; `getRunningAppProcesses` behavior; widget update limits. Owner input: final app name (working title kept) and About details; whether a one-off read-only cycle-count check in a debug build is allowed (default: allowed).
 
 ## Owner approvals still needed
-1. Creating the library and app repos (names and Maven group still open).
+1. Creating the app repo.
 2. Emulator install when foldable verification starts (about 1-2 GB).
