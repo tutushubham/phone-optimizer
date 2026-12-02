@@ -56,7 +56,7 @@ Rejected: Nexus (a service to run for one owner); mavenLocal as a channel (local
 | Changelog | One `CHANGELOG.md` per module, written at release |
 
 ### 2.5 Standalone tests and the catalog app
-- Each module: JVM unit tests, Robolectric Compose tests where it has UI, screenshot tests for UI modules, and an API/contract test suite where it defines a contract (`AdsProvider`, `AccessProvider`). CI job per module runs `:module:check` with only that module's dependencies on the classpath (matrix generated from `./gradlew projects`).
+- Each module: JVM unit tests, Robolectric Compose tests where it has UI, screenshot tests for UI modules, and an API/contract test suite where it defines a contract (`AdsProvider`, `AccessProvider`). CI job per module runs `:module:check` with only that module's dependencies on the classpath (matrix generated from `./gradlew listModules`).
 - **`catalog`**: one installable app in the library repo, one isolated screen per library using only that library's public API (plus `designsystem`). It is the manual (M) test on the phone and the screenshot gallery, and serves as the sample app per library. If it grows past about 15 screens, split into per-library samples.
 - Foundation gate: no library is consumed by the app until its unit tests, screenshot tests and catalog screen are green and it is published.
 

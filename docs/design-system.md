@@ -1,6 +1,6 @@
 # Phone Optimizer: Design System
 
-Owner: UX/UI Designer. Status: the owner approved the design direction; library names are still open. The design system is a standalone, brand-neutral library (section 11): the app supplies brand and text. Posture, ad and flavor rules live in `ux-flows.md` sections 6, 10 and 11; this document specifies the components that implement them (11, 12, 13).
+Owner: UX/UI Designer. Status: the owner approved the design direction; component names are working names. The design system is a standalone, brand-neutral library (section 11): the app supplies brand and text. Posture, ad and flavor rules live in `ux-flows.md` sections 6, 10 and 11; this document specifies the components that implement them (11, 12, 13).
 
 ## 1. Material 3 Expressive in Compose: availability (checked 2026-11-27)
 Sources (accessed 2026-11-27):
@@ -195,7 +195,7 @@ Rules H1-H8 are in `ux-flows.md` 6.3.
 Accessibility: pane order for TalkBack is first pane then second; selecting a list item moves focus to the detail pane heading; layout switches keep focus on the same logical element; no touch target inside the safe zone is smaller than 48dp.
 
 ## Open questions
-- Library component and module names (working names above): the owner confirms neutral names with brand kept in the app; the Architect picks module names.
+- Component names (working names above): the owner confirms neutral names with the brand kept in the app. Module names are in `modules.md`.
 - Exact expressive theme symbol names (for example `MaterialExpressiveTheme`), the final status of `WideNavigationRail` and whether an official emphasized-typography API exists: check the API reference before coding.
 - Posture API: the media-query-based API in the adaptive skill needs an experimental flag in Compose; the Engineer chooses between it and the window-info flow after checking versions.
 - Haptic constants: min API levels and the `CONTEXT_CLICK` fallback below API 34 come from background knowledge; the Engineer verifies them.

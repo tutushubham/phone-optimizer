@@ -35,7 +35,7 @@ JaCoCo runs in every module that has tests; coverage is reported, not gated.
 | T5 (later, **owner approval**) | Emulator with a foldable or resizable image and fold-posture controls; needs the `emulator` package and a system image (about 1 to 2 GB) through `android sdk` / `android emulator`, which this machine deliberately does not have | Live fold and unfold, posture transitions, multi-window, resize | Real hardware quirks |
 | T6 (later) | A real foldable, borrowed or bought by the owner | All of the above on hardware: hinge, cutouts, thermal, performance | n/a |
 
-T0 to T4 are in use now. Acceptance mapping: FD1, FD2, FD4, FD5 need T0 to T3; FD3 needs T3 and T4, then T5 and T6; FD6 is this document. Residual risk is accepted until T5 and T6 are done.
+T0 to T4 need no new hardware; T5 and T6 come later. Acceptance mapping: FD1, FD2, FD4, FD5 need T0 to T3; FD3 needs T3 and T4, then T5 and T6; FD6 is this document. Residual risk is accepted until T5 and T6 are done.
 
 ## 4. Screenshot matrix
 Key screens and every `designsystem` component are covered; the posture lab in the `catalog` app is the injection harness.

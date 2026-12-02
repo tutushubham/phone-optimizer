@@ -23,7 +23,7 @@ One user (the owner). Technical, wants control, wants every possible feature, ac
 2. **Tiered access.** Core features need no special access. Advanced features need a visible, user-enabled elevated mode and show their state clearly.
 3. **Safe by default.** Anything that deletes or stops something previews first, asks for confirmation, protects critical apps/files, and is reversible where Android allows.
 4. **Distribution flavors.** Two flavors: `full` (personal, all features, no network) and `play` (Play-safe features only, ads). Every feature and permission is classified (see `requirements.md` section D); Play-problematic ones are removable without touching Play-safe features.
-5. **Libraries first.** Reusable modules (design system, access/onboarding, settings/help/about, haptics/sound, safety/scan, widget kit, ads and consent contracts, and similar) exist as standalone, independently tested libraries before the app uses them. The pilot is the consumer that finds module bugs; fixes go into the modules . Modules stay small and are driven by what the features need.
+5. **Libraries first.** Reusable modules (design system, access/onboarding, settings/help/about, haptics/sound, safety/scan, widget kit, ads and consent contracts, and similar) exist as standalone, independently tested libraries before the app uses them. The pilot is the consumer that finds module bugs; fixes go into the modules. Modules stay small and are driven by what the features need.
 6. **Foldable from the start.** Layouts are posture-aware (not only window size classes); state survives fold/unfold.
 7. **Ads-ready.** The `play` flavor will show ads. The seam (contract, slots, consent flow, placement rules) is built and proven now with no ad SDK.
 
@@ -87,5 +87,4 @@ Wave B mechanisms are not proven on this phone yet. Each Wave B feature starts w
 Resolve in spikes: cycle-count availability on A063; design battery capacity; package visibility and cache-size access; `getRunningAppProcesses` behavior; widget update limits. Owner input: final app name (working title kept) and About details; whether a one-off read-only cycle-count check in a debug build is allowed (default: allowed).
 
 ## Owner approvals still needed
-1. Creating the app repo.
-2. Emulator install when foldable verification starts (about 1-2 GB).
+1. Emulator install when foldable verification starts (about 1-2 GB).
