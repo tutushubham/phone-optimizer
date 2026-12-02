@@ -40,7 +40,7 @@ Status: the owner approved the layout and the plan. Versions checked 2026-11-27 
 | Instrumented | AndroidX Test + Compose UI test on the physical A063 (adb, USB) | Emulator only for foldable verification (owner approval, about 1-2 GB) |
 | CI | GitHub Actions, one workflow per repo: `build test lint ktlintCheck` (libraries: per-module matrix; app: `full` and `play`) plus the guards in `architecture.md` section 8 | Same as template |
 
-## Official Android skills per repo (install per project after repo creation; read each SKILL.md once; record here)
+## Official Android skills per repo (candidates: install each when first needed and read its SKILL.md once; each repo's `docs/tech-stack.md` records what is installed)
 Library repo: `android-cli`, `testing-setup`, `adaptive`, `edge-to-edge`, `android-permissions-security`, `navigation-3`, `glance-canonical-layouts`, `glance-appwidget-updates-and-memory`, `play-policy-insights`. App repo: `android-cli`, `testing-setup`, `adaptive`, `edge-to-edge`, `navigation-3`, `android-permissions-security`, `android-intent-security`, `play-policy-insights`, `jetpack-compose-performance`, `anr-audit-and-fix`, `android-profiler`, `r8-analyzer`, glance skills. Install in a PR (rule: `registry/android-skills.md`). `agp-9-upgrade` and `play-billing-library-version-upgrade` are not needed.
 
 ## Shizuku vetting (rule: license, maintenance, security, size)

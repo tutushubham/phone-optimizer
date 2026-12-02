@@ -18,4 +18,4 @@ Issues: https://github.com/tutushubham/phone-optimizer/issues
 | `docs/research/` | Feasibility and policy research |
 
 ## Status
-Planning complete; no code yet. The first build tasks are on the board.
+No app code yet. The shared libraries are being built first, in [android-libs](https://github.com/tutushubham/android-libs); the board shows progress.

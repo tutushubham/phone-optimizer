@@ -1,6 +1,6 @@
 # Phone Optimizer: Design Decisions, Gaps and Usability Test Plan
 
-Owner: UX/UI Designer. Related: `design-system.md`, `ux-flows.md`, `screens/`. Status: the owner approved the design direction and plan; library names are still open.
+Owner: UX/UI Designer. Related: `design-system.md`, `ux-flows.md`, `screens/`. Status: the owner approved the design direction and plan; the library repo is `android-libs`, and component names are working names.
 
 ## 1. Decisions
 | # | Decision | Why |
@@ -72,6 +72,6 @@ Owner:
 - Brightness presets (WRITE_SETTINGS) in `play`: keep pending the declaration check, or remove up front?
 - Ads (D13): confirm no ads on Home and no interstitials (this lowers revenue; Home is the busiest screen).
 - Consent (D14): confirm that "Not now" means no ads, with re-offer only from Settings.
-- Library naming (D16): confirm neutral names with the brand in the app; the Architect picks module names.
+- Component names (D16): confirm the neutral names (`design-system.md` section 11) with the brand kept in the app.
 
 Unverified items (Shizuku steps on Nothing OS, trash retention, ad placement review, picked-photo deletion, `play` privacy wording, foldable behavior, contrast values, haptic API levels) are listed in the Open questions of `ux-flows.md` and `design-system.md`.
