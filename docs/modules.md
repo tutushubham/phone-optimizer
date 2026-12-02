@@ -1,6 +1,6 @@
 # Phone Optimizer: modules
 
-Status: the owner approved the layout and the plan. Layers, dependency rules, flavors, ads seam and the adaptive layer: `architecture.md`. Two repos: the **library repo** (`factory-android-libs`, name TBD, artifacts below) and the **app repo** (`phone-optimizer`). Modules are created just before their first consumer; tiny modules stay under about 300 lines each. Test types: U = JVM unit, UI = Robolectric/Compose on JVM, S = screenshot, C = contract suite, I = instrumented on A063, M = manual on A063 (via the `catalog` app for libraries). Every library module also has a README of its contract (L1) and a catalog screen.
+Status: the owner approved the layout and the plan. Layers, dependency rules, flavors, ads seam and the adaptive layer: `architecture.md`. Two repos: the **library repo** (`android-libs`, artifacts below, Maven group `io.github.tutushubham`) and the **app repo** (`phone-optimizer`). Modules are created just before their first consumer; tiny modules stay under about 300 lines each. Test types: U = JVM unit, UI = Robolectric/Compose on JVM, S = screenshot, C = contract suite, I = instrumented on A063, M = manual on A063 (via the `catalog` app for libraries). Every library module also has a README of its contract (L1) and a catalog screen.
 
 Package convention: public contracts in the root package or `api`, implementation `internal` (`explicitApi()`), Compose in `ui`. Libraries are DI-agnostic (no Hilt/Koin); the app wires them.
 
