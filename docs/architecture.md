@@ -174,7 +174,7 @@ Scans and shell calls on injected dispatchers (never main), cancellable, progres
 Spike code lives on throwaway branches `spike/<issue>-<name>` in the app repo (a debug-only screen in `fullDebug`), never merged; the durable output is a result comment on the issue. Order: (1) F1.2 cycle count inside the battery feature; (2) F4.2 cache sizes inside the cache helper; (3) Shizuku on A063 (spike only: install manager, wireless-debug start, bind, permission, one harmless command; client size; `UserService` need); (4) F8.0 force-stop; (5) F7.0 cache trim route; (6) F9.0 All-files scan; (7) F10.0 hashing speed (decides Room). Tooling spikes: screenshot tool and `android preview` on AGP 9.5.3; hinge-aware list-detail and `window-testing`; GitHub Packages access from app CI; Hilt on AGP 9 (fallback Koin) and Navigation 3 vs Navigation Compose.
 
 ## 11. Registry entries
-When a library matures (tests green, published, used by the app on A063) it gets one entry in the factory registry, owned by the library repo, not by the pilot. Libraries: `designsystem`, `access` (+ `onboarding`), `safety`, `settings`, `haptics`, `widgetkit`, `ads-*`, `device`, `prefs`, `feature-api`, `scan`. Format as `registry/android-template.md`; maturity starts experimental, "validated" needs a second consumer or one week of use.
+The factory finds reusable code through its `registry/modules.yml` (fields listed at the top of that file). `android-libs` has one entry there listing each module with its purpose and usage doc; the card that adds or changes a library updates it. Maturity starts experimental; "validated" needs a second consumer or one week of use.
 
 ## 12. Open questions
 - Owner: PC items stay out of `play` until a Play declaration is decided.

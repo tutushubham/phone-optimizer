@@ -1,6 +1,6 @@
 # Phone Optimizer: tech stack
 
-Status: the owner approved the layout and the plan. Versions checked 2026-11-27 against Google Maven, Maven Central and the GitHub API (latest stable unless marked). Base for both repos = `android-template` (`registry/android-template.md`): Gradle 9.9.2, AGP 9.5.3, Kotlin 2.4.21, Compose BOM 2026.11.01, JDK 21, compileSdk 37.2. Single source of truth for versions in each repo: `gradle/libs.versions.toml`; both repos use the same toolchain line (compat policy in `architecture.md` 2.4). Two repos: the library repo (`android-libs`, Maven group `io.github.tutushubham`) and the app repo (`phone-optimizer`). Layout, consumption, publishing channel and versioning: `architecture.md` section 2.
+Status: the owner approved the layout and the plan. Versions checked 2026-11-27 against Google Maven, Maven Central and the GitHub API (latest stable unless marked). Base for both repos = `android-template` (listed in the factory's `registry/modules.yml`): Gradle 9.9.2, AGP 9.5.3, Kotlin 2.4.21, Compose BOM 2026.11.01, JDK 21, compileSdk 37.2. Single source of truth for versions in each repo: `gradle/libs.versions.toml`; both repos use the same toolchain line (compat policy in `architecture.md` 2.4). Two repos: the library repo (`android-libs`, Maven group `io.github.tutushubham`) and the app repo (`phone-optimizer`). Layout, consumption, publishing channel and versioning: `architecture.md` section 2.
 
 ## Core choices
 | Area | Choice | Version | Repo | Why / alternative rejected |
