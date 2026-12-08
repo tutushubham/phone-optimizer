@@ -7,7 +7,7 @@ Status: the owner approved the layout and the plan. Versions checked 2026-11-27 
 |---|---|---|---|---|
 | Language/UI | Kotlin, Jetpack Compose, Material 3 | M3 1.5.0 stable (BOM-managed) | both | Template baseline. Expressive APIs are wrapped inside `designsystem`, so UX decisions (`design-system.md`) do not touch other modules |
 | Adaptive and fold | `material3-window-size-class` 1.5.0, Compose Material 3 Adaptive (`adaptive`, `adaptive-layout`, `adaptive-navigation`) **1.3.0 stable** (1.4.0-alpha03 exists), Jetpack WindowManager `androidx.window:window` **1.5.1 stable** (1.6.0-alpha05 exists), `window-testing` for tests | verified on Google Maven | libs (`designsystem`) | Official; list-detail scaffolds, `collectFoldingFeaturesAsState()`, `FoldingFeature` (state, orientation, occlusion, `isSeparating`, bounds; no hinge angle). Only `designsystem` uses them; apps get `AdaptiveInfo`. New `mediaQuery`/posture API is experimental: not used |
-| Navigation | Navigation Compose (type-safe routes) or Navigation 3 (skill `navigation-3`); chosen when the app shell is built | | app | See Open questions |
+| Navigation | Navigation 3 (skill `navigation-3`) | 1.2.2 | app, libs (`feature-api`) | Features contribute destinations through `FeatureEntry` |
 | DI | **Hilt** (KSP) in the **app repo only**; libraries are DI-agnostic (constructor injection, lists/interfaces) | 2.60.1 | app | `@IntoSet` multibinding builds the feature/access registries and lets a flavor include or omit a module without code change. Rejected for libraries: forcing Hilt on every consumer and on standalone tests. Rejected: Koin 4.2.2 (runtime failures, flavor wiring by hand), manual DI. Fallback if Hilt fails on AGP 9.5.3: Koin (max 3 attempts); the risk does not touch the libraries |
 | Async/state | Kotlin coroutines + Flow, ViewModel + `StateFlow`, unidirectional data flow | AndroidX/JetBrains | both | Standard; scans cancellable, off main thread (X13) |
 | Settings storage | DataStore Preferences | 1.3.0 | libs (`prefs`) | Official, small. No SharedPreferences |
@@ -69,7 +69,7 @@ Library repo: `android-cli`, `testing-setup`, `adaptive`, `edge-to-edge`, `andro
 | AdMob SDK, UMP | Google terms | not vetted | Not added |
 
 ## Open questions
-- Hilt plugin on AGP 9.5.3 (fallback Koin); Navigation Compose vs Navigation 3 and Navigation 3 stability.
+- Hilt plugin on AGP 9.5.3 (fallback Koin).
 - Official screenshot testing, Roborazzi and Paparazzi on AGP 9.5.3; `android preview render` on our projects.
 - Which stable adaptive/WindowManager release has `collectFoldingFeaturesAsState` and `currentWindowAdaptiveInfoV2`; `window-testing` APIs.
 - Material 3 Expressive: in stable 1.5.0 or only in alpha (1.6.0-alpha01 exists).
