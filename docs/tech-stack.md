@@ -26,7 +26,7 @@ Status: the owner approved the layout and the plan. Versions checked 2026-11-27 
 | Topic | Choice | Notes |
 |---|---|---|
 | Publishing plugin | Gradle `maven-publish` (built in), AGP `singleVariant` publishing; tag `<module>/vX.Y.Z` triggers the release workflow | No new tooling |
-| ABI check (from 1.0) | Kotlin ABI validation or `binary-compatibility-validator` (Apache-2.0) | Vet when added |
+| ABI check | Kotlin Gradle plugin ABI validation (built in): `model` now; Android libraries from 1.0 | With AGP built-in Kotlin it produces no dump for Android libraries |
 | Standalone test | Per-module CI job, `catalog` sample app, screenshot gallery | `architecture.md` 2.5 |
 
 ## Quality and test stack (both repos; libraries first)
@@ -74,7 +74,7 @@ Library repo: `android-cli`, `testing-setup`, `adaptive`, `edge-to-edge`, `andro
 - Which stable adaptive/WindowManager release has `collectFoldingFeaturesAsState` and `currentWindowAdaptiveInfoV2`; `window-testing` APIs.
 - Material 3 Expressive: in stable 1.5.0 or only in alpha (1.6.0-alpha01 exists).
 - Shizuku client size and whether a `UserService` is required (spike).
-- Robolectric and Turbine licence and version; ABI validator for Android libraries.
+- Robolectric and Turbine licence and version; ABI validator for Android libraries before 1.0.
 - GitHub Packages quotas and the Actions-access setting; GitHub Actions minutes on the owner's plan.
 - Whether WorkManager is needed for widget refresh.
 - AdMob SDK permissions (`ACCESS_NETWORK_STATE`).
