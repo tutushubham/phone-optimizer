@@ -189,8 +189,8 @@ Rules H1-H8 are in `ux-flows.md` 6.3.
 | Component | Behavior | Notes |
 |---|---|---|
 | `HingeSafe` | exposes the fold bounds and safe zone (bounds plus 16dp) in local coordinates; modifier keeps children out of the zone when it is separating or occluding | uses the folding-feature state; never assumes a 50/50 split |
-| `TabletopLayout(top, bottom)` | top region above the fold, bottom region below; falls back to normal layout if the top content does not fit at the current font scale (H5) | conditional layout when content differs between postures |
-| `TwoPane(first, second)` | splits at the fold in book posture, by width otherwise; no pane under 320dp; own gutters and scroll per pane | list-detail behavior itself comes from the Navigation 3 scene strategy |
+| `TabletopLayout(top, bottom)` | top region above a separating horizontal fold, bottom region below; one scrolling column if there is none or the top content does not fit at the current font scale (H5); state kept across folding | the top slot does not scroll itself; a self-scrolling bottom sets `scrollBottom = false` |
+| `TwoPane(first, second)` | a separating fold is the boundary (side by side, or above and below a horizontal one), else split by width; no side-by-side pane under 320dp; own gutters and scroll per pane; first pane on the start side | list-detail behavior itself comes from the Navigation 3 scene strategy |
 | Posture input | one injectable provider so tests and the posture lab can fake posture and fold bounds | no hinge angle logic |
 Accessibility: pane order for TalkBack is first pane then second; selecting a list item moves focus to the detail pane heading; layout switches keep focus on the same logical element; no touch target inside the safe zone is smaller than 48dp.
 
