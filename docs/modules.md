@@ -14,7 +14,7 @@ Package convention: public contracts in the root package or `api`, implementatio
 | `feature-api` | L1 | `FeatureEntry` (id, title, icon, tier, `requiredAccess`, `premiumCapable`, **`distributionClass` PS/PC/PP**, nav contribution, home-card slot, help entries, optional widget action), `FeatureRegistry(entries)`, `Entitlements` + no-op | model | U |
 | `scan` (pure Kotlin) | L1 | Cancellable `Scanner` contract (Flow of progress), dispatcher rules, `PathPolicy` allow-list (never other apps' private data), byte formatting | model | U |
 | `ads-api` (pure Kotlin) | L1 | Ads and consent contracts, NoOp providers, `AdsProviderContract` (test fixtures); `architecture.md` 6.1. No SDK, no manifest entries | none | U, C |
-| `haptics` | L2 | `Haptics` (confirm, success, warning) and `Sound`; honors Settings and system haptic setting | prefs | U, M |
+| `haptics` | L2 | `Haptics` (toggle, confirm, reject, segment tick, long press) and `Sound` (completion); honors Settings and system settings | prefs | U, M |
 | `access` | L2 | `AccessProvider` contract (`id`, `state: Flow`, request/guide), `AccessManager(providers)`, L1 providers needing no restricted permission: WRITE_SETTINGS, usage access | model, device | U, C, I |
 | `safety` | L2 | X10 pipeline: `PlannedAction` -> `Preview` -> `Confirmation` -> execute -> `HistoryStore`; `ProtectedList`; history screen, confirm/preview UI | model, designsystem, prefs, haptics | U (no execute without confirm), UI, S |
 | `widgetkit` | L2 | Glance helpers: token bridge, standard layouts, update scheduling, deep-link action helper, `WidgetAction` extension point | designsystem (tokens), device | UI/S where possible, M |
