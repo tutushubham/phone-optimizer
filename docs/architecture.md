@@ -3,18 +3,33 @@
 Author: Android Architect. Status: the owner approved the layout and the plan; the library repo is `android-libs` and the Maven group `io.github.tutushubham`. Inputs: `requirements.md` (F, X, D, L, FD, AD), `prd.md`, `research/feasibility.md`. Companions: `modules.md`, `tech-stack.md`. The design language is in `design-system.md`; here the design system is only a library boundary. The build plan lives on the project board.
 
 ## 1. Shape
-Two repos plus the factory repo. Libraries are built and tested first, then consumed by the app.
+Two repos plus the factory repo. Libraries are built and tested first, then consumed by the app, from source at a pinned commit until the first release (2.2).
 
 ```
 android-libs  (one repo, many independently versioned artifacts)
   model  feature-api  designsystem(+adaptive)  prefs  device  haptics  access  onboarding
   safety  settings  widgetkit  ads-api  ads-ui  ads-fake  scan  ads-admob(later)  testing
   catalog (sample app, not published)   build-logic   [bom after the first stable set]
-        |  composite build in development, published artifacts in CI
+        |  composite build from source at a pinned commit (local and CI); published artifacts from the first release
         v
 phone-optimizer  (app repo; flavors full | play)
   :app (shell + app identity)   feature/*  (Play-safe features)   advanced/*  (Play-problematic or conditional, `full` only)
 ```
+### v0.1: the first installable build
+Owner decision (2026-12-10): the app comes first. v0.1 is the first build on the owner's phone and comes before any further library card.
+
+| Card | Scope in v0.1 |
+|---|---|
+| APP-0 #11 | App repo skeleton, flavors `full`/`play`, minSdk 31, android-libs from source at a pinned commit (2.2), CI |
+| APP-1 #12 (cut down) | DI (Hilt, timeboxed, fallback Koin), Navigation 3 shell, home from `FeatureRegistry` |
+| WA-1 #16 | F1 battery |
+| WA-2 #17 | F2 shortcuts, F6 memory |
+
+- Libraries: only built ones (`model`, `designsystem`, `feature-api`, `device`; `prefs` and `haptics` if the shell needs them). No new library module until the app consumes the existing ones.
+- Delivery: `fullDebug`, debug-signed, installed on A063 with adb. Nothing is released or published.
+- Deferred until v0.1 is in use, each built when its feature card is next: ads (`ads-api`, `ads-ui`, `ads-fake`: LIB-10 #18, APP-3 #19; `ads-admob` #34), `widgetkit` (#22) with F3 (#23), `scan` (#26), `onboarding` (#52), the access disclosure (#53), and further fold and posture work (posture sweep in #24, VER-1 #33, per-screen posture previews). What is already built stays.
+- After v0.1: F4 and F5 (both need only `access`), then WA-6 integration. Optional access is asked at first use (X1); onboarding is not in Wave A.
+
 Inside a module: public API in the module root package or `api`, implementation `internal` (Kotlin `explicitApi()` on all libraries), Compose in `ui`. State is hoisted to ViewModels (`StateFlow`); screens are stateless composables that read `LocalAdaptiveInfo` (section 7), so tests and previews can inject any size or posture.
 
 ## 2. Layout decision
@@ -29,13 +44,15 @@ Rejected alternatives, one line each:
 ### 2.2 How the app consumes the libraries
 | Stage | Mechanism | Notes |
 |---|---|---|
-| Development | **Composite build**: app `settings.gradle.kts` `includeBuild("../android-libs")`; Gradle substitutes `group:module` coordinates automatically. Enabled by a user-level Gradle property (`factoryLibs.local=true` in `~/.gradle/gradle.properties`), off in CI | One IDE session edits both repos; a bug found in the app is fixed in the library and verified immediately; no publishing, no token |
-| CI and releases | **Published artifacts**, pinned in the app's `libs.versions.toml` | Reproducible; enforces the compatibility policy; app CI cannot silently see unreleased library code |
+| Local builds (until the first release) | **Composite build from source**: app `settings.gradle.kts` reads the Gradle property `factoryLibs.path` (absolute path of an android-libs clone, set in `~/.gradle/gradle.properties`) and calls `includeBuild(path)`; Gradle substitutes `group:module` coordinates automatically. An absolute path works from any checkout, including a git worktree under `<app>/.claude/worktrees/`. The build fails with a clear message when the property is missing | One IDE session edits both repos; a bug found in the app is fixed in the library and verified immediately; no publishing, no token. The clone is checked out at the pinned commit for a reproducible build |
+| App CI (until the first release) | **Same composite build at a pinned commit**: the app repo records the android-libs commit (`factoryLibs.commit` in the app's `gradle.properties`); CI checks android-libs out at that commit into the workspace (`actions/checkout` with a read-only token for the private repo, stored by the owner as an Actions secret) and passes `-PfactoryLibs.path=<checkout>` | Reproducible: the app sees only the pinned library code. Bumping the pin is a reviewed app PR |
+| Releases (from the first release tag) | **Published artifacts**, pinned in the app's `libs.versions.toml` | Gated by android-libs#31; nothing is released for v0.1 |
 | Verification of a publication | `publishToMavenLocal` on this PC | Local check of POM and resolution only (not a distribution channel) |
 
-Rule: a library fix needed by the app lands as a library PR with a regression test (L4), a patch release, then the app bumps the pin. In development the composite build makes this one session.
+Rule: a library fix needed by the app lands as a library PR with a regression test (L4); once merged, the app bumps the pinned commit (after the first release: a patch release and a version bump). In development the composite build makes this one session.
 
 ### 2.3 Publishing channel: GitHub Packages (Maven)
+Used from the first release on (gated by android-libs#31); v0.1 needs none of it.
 Cost $0 for a few MB of AARs within the plan's storage and transfer quota. Same host as the code and CI, no new service, no signing.
 - **Writing:** library CI uses the workflow `GITHUB_TOKEN` (`packages: write`); no stored secret.
 - **Reading in app CI:** `GITHUB_TOKEN` when the package grants the app repo Actions access (package settings, owner action), else a fine-grained PAT (read packages) the owner stores as an Actions secret.
@@ -58,7 +75,7 @@ Rejected: Nexus (a service to run for one owner); mavenLocal as a channel (local
 ### 2.5 Standalone tests and the catalog app
 - Each module: JVM unit tests, Robolectric Compose tests where it has UI, screenshot tests for UI modules, and an API/contract test suite where it defines a contract (`AdsProvider`, `AccessProvider`). CI job per module runs `:module:check` with only that module's dependencies on the classpath (matrix generated from `./gradlew listModules`).
 - **`catalog`**: one installable app in the library repo, one isolated screen per library using only that library's public API (plus `designsystem`). It is the manual (M) test on the phone and the screenshot gallery, and serves as the sample app per library. If it grows past about 15 screens, split into per-library samples.
-- Foundation gate: no library is consumed by the app until its unit tests, screenshot tests and catalog screen are green and it is published.
+- Foundation gate: no library is consumed by the app until its unit tests, screenshot tests and catalog screen are green at the pinned commit. Publishing is required only before an app release.
 
 ## 3. Dependency rules (enforced in CI, section 8)
 | # | Rule |
@@ -77,7 +94,7 @@ Rejected: Nexus (a service to run for one owner); mavenLocal as a channel (local
 
 ## 4. Feature registry and access flow
 1. Each feature module contributes a `FeatureEntry` (route/nav contribution, home card, help text, `requiredAccess`, `tier`, `premiumCapable`, **`distributionClass` PS/PC/PP**) with `@IntoSet` (app side). `:app` builds `FeatureRegistry(entries)` from the library and renders home and navigation. A module missing from a flavor contributes nothing, so Help, onboarding and the widget list shrink without `if` checks in Play-safe code (D2, D4).
-2. `access` (library) has L1 providers that need no restricted permission (WRITE_SETTINGS, usage access). `advanced/*` contribute Shizuku, All-files, READ_MEDIA and installed-apps providers the same way. `onboarding` and the Permission Manager list whatever providers exist.
+2. `access` (library) has L1 providers that need no restricted permission (WRITE_SETTINGS, usage access). `advanced/*` contribute Shizuku, All-files, READ_MEDIA and installed-apps providers the same way. `onboarding` and the Permission Manager (deferred, section 1) list whatever providers exist.
 3. A feature with a missing or skipped access shows the prompt at first use (X1) and the fallback from `requirements.md` (deep link, picker mode, guided queue).
 4. `Entitlements.isEnabled(featureId)` with a no-op returning true lives in `feature-api` (X12); no billing module until a paywall exists.
 
@@ -171,7 +188,7 @@ The tiers T0 to T6 (what each covers and cannot cover), the screenshot matrix an
 Scans and shell calls on injected dispatchers (never main), cancellable, progress as `Flow`. Network is absent in `full`; in `play` it exists only inside `ads-admob` once added. Results carry the measurement source; the UI never shows a number without one (X9, F1.2, F1.3).
 
 ## 10. Spike plan
-Spike code lives on throwaway branches `spike/<issue>-<name>` in the app repo (a debug-only screen in `fullDebug`), never merged; the durable output is a result comment on the issue. Order: (1) F1.2 cycle count inside the battery feature; (2) F4.2 cache sizes inside the cache helper; (3) Shizuku on A063 (spike only: install manager, wireless-debug start, bind, permission, one harmless command; client size; `UserService` need); (4) F8.0 force-stop; (5) F7.0 cache trim route; (6) F9.0 All-files scan; (7) F10.0 hashing speed (decides Room). Tooling spikes: screenshot tool and `android preview` on AGP 9.5.3; hinge-aware list-detail and `window-testing`; GitHub Packages access from app CI; Hilt on AGP 9 (fallback Koin) and Navigation 3 vs Navigation Compose.
+Spike code lives on throwaway branches `spike/<issue>-<name>` in the app repo (a debug-only screen in `fullDebug`), never merged; the durable output is a result comment on the issue. Order: (1) F1.2 cycle count inside the battery feature; (2) F4.2 cache sizes inside the cache helper; (3) Shizuku on A063 (spike only: install manager, wireless-debug start, bind, permission, one harmless command; client size; `UserService` need); (4) F8.0 force-stop; (5) F7.0 cache trim route; (6) F9.0 All-files scan; (7) F10.0 hashing speed (decides Room). F7.0 needs no app UI and only the elevated module, so it may run early, before F8 ships. Tooling spikes: Hilt on AGP 9 (fallback Koin), timeboxed in APP-1; hinge-aware list-detail and `window-testing`, deferred with posture work; GitHub Packages access from app CI, before the first release. Settled: Navigation 3 (`feature-api` exposes it, `tech-stack.md`), the screenshot tool (LIB-2) and the ABI check (LIB-7).
 
 ## 11. Registry entries
 The factory finds reusable code through its `registry/modules.yml` (fields listed at the top of that file). `android-libs` has one entry there listing each module with its purpose and usage doc; the card that adds or changes a library updates it. Maturity starts experimental; "validated" needs a second consumer or one week of use.
@@ -180,9 +197,8 @@ The factory finds reusable code through its `registry/modules.yml` (fields liste
 - Owner: PC items stay out of `play` until a Play declaration is decided.
 - Owner approval needed to install the emulator (about 1-2 GB) when foldable verification (T5) starts; a real foldable (T6) is the owner's call.
 - Which stable WindowManager / Material 3 Adaptive release contains `collectFoldingFeaturesAsState` and `currentWindowAdaptiveInfoV2`.
-- `android preview render` and official screenshot testing on AGP 9.5.3 in practice; `window-testing` APIs; hinge-aware behavior of the Navigation 3 list-detail scene strategy; `adb shell wm size` widening on A063.
-- GitHub Packages: Free plan quota (500 MB storage, 1 GB transfer per month), the package Actions-access setting for app CI, authenticated reads of private packages.
-- ABI validator suitability for Android libraries.
+- With posture work, after v0.1: `window-testing` APIs; hinge-aware behavior of the Navigation 3 list-detail scene strategy; `adb shell wm size` widening on A063.
+- Before the first release: GitHub Packages Free plan quota (500 MB storage, 1 GB transfer per month), the package Actions-access setting for app CI, authenticated reads of private packages.
 - Large-screen orientation-lock behavior at targetSdk 36.
 - Whether the AdMob SDK adds `ACCESS_NETWORK_STATE` to the `play` manifest.
-- Hilt on AGP 9.5.3 (fallback Koin); Navigation 3 stability.
+- Hilt on AGP 9.5.3: timeboxed in APP-1 #12, fallback Koin.
