@@ -123,7 +123,7 @@ Product flavor dimension `distribution` in the **app repo**: `full` (owner build
 | Degradation | Play-safe fallbacks (photo picker, SAF folder pick, deep links, guided queue) are in shared feature code, so `play` stays useful without the excluded modules |
 
 ### 5.3 CI guards
-A single policy file `distribution-policy` (banned permissions per flavor, banned classpath prefixes, banned words) drives all checks (section 8), so promoting a PC item is a one-line, reviewed change.
+A single policy file `distribution-policy` at the repo root (allowed classes, banned permissions, components and classpath entries per flavor, banned words) drives all checks (section 8), so promoting a PC item is a one-line, reviewed change. The guard tasks live in the app's `build-logic` (`po.guards`); `./gradlew -p build-logic test` runs each against the real policy once passing and once on a deliberate violation. D5 is also enforced at runtime: the registry provider refuses a class the flavor does not allow.
 
 ## 6. Ads seam (AD1 to AD8; no ad SDK now)
 ### 6.1 Modules and contracts (library repo)

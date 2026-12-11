@@ -22,6 +22,10 @@ abstract class FeatureModule {
     companion object {
         @Provides
         @Singleton
-        fun featureRegistry(entries: Set<@JvmSuppressWildcards FeatureEntry>): FeatureRegistry = FeatureRegistry(entries)
+        fun featureRegistry(entries: Set<@JvmSuppressWildcards FeatureEntry>): FeatureRegistry {
+            val violations = DistributionGate.violations(entries, DistributionGate.allowed)
+            check(violations.isEmpty()) { "Features not allowed in this build (D5, distribution-policy): $violations" }
+            return FeatureRegistry(entries)
+        }
     }
 }

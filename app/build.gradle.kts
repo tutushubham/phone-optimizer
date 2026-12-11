@@ -1,4 +1,8 @@
 import com.android.build.api.artifact.SingleArtifact
+import guards.ClasspathGuard
+import guards.CopyGuard
+import guards.DistributionPolicy
+import guards.ManifestGuard
 
 plugins {
     alias(libs.plugins.android.application)
@@ -7,7 +11,12 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.ksp)
     alias(libs.plugins.hilt)
+    id("po.guards")
 }
+
+// One policy file drives every distribution guard and the D5 registry gate (docs/architecture.md 5.3, 8).
+val policyFile = rootProject.layout.projectDirectory.file("distribution-policy")
+val distributionPolicy = DistributionPolicy.parse(providers.fileContents(policyFile).asText.get())
 
 ktlint {
     version.set(libs.versions.ktlint.get())
@@ -31,8 +40,13 @@ android {
     // full: personal sideload build, offline. play: the Play-safe subset (docs/architecture.md, flavors).
     flavorDimensions += "distribution"
     productFlavors {
-        create("full") { dimension = "distribution" }
-        create("play") { dimension = "distribution" }
+        listOf("full", "play").forEach { flavor ->
+            create(flavor) {
+                dimension = "distribution"
+                val classes = distributionPolicy.list("$flavor.allowedClass").joinToString(",")
+                buildConfigField("String", "ALLOWED_DISTRIBUTION_CLASSES", "\"$classes\"")
+            }
+        }
     }
 
     buildTypes {
@@ -48,6 +62,7 @@ android {
 
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 
     testOptions {
@@ -75,48 +90,49 @@ dependencies {
     kspTest(libs.hilt.compiler)
 }
 
-// X8: the full build is offline. Its merged manifest may not hold INTERNET or AD_ID.
-// The play allow-list widens only when the ads adapter lands (docs/architecture.md, ads seam).
-val forbiddenPermissions =
-    mapOf(
-        "full" to listOf("android.permission.INTERNET", "com.google.android.gms.permission.AD_ID"),
-        "play" to listOf("android.permission.INTERNET", "com.google.android.gms.permission.AD_ID"),
-    )
-
-abstract class CheckMergedManifest : DefaultTask() {
-    @get:InputFile
-    @get:PathSensitive(PathSensitivity.NONE)
-    abstract val manifest: RegularFileProperty
-
-    @get:Input
-    abstract val forbidden: ListProperty<String>
-
-    @get:OutputFile
-    abstract val report: RegularFileProperty
-
-    @TaskAction
-    fun check() {
-        val text = manifest.get().asFile.readText()
-        val found =
-            forbidden.get().filter { permission ->
-                Regex("""android:name\s*=\s*"${Regex.escape(permission)}"""").containsMatchIn(text)
-            }
-        if (found.isNotEmpty()) {
-            throw GradleException("${manifest.get().asFile} declares forbidden permissions: ${found.joinToString()}")
-        }
-        report.get().asFile.writeText("ok\n")
-    }
-}
-
+// Per-variant guards, each tested on a deliberate violation in build-logic (GuardFixtureTest).
 androidComponents {
     onVariants { variant ->
-        val flavor = variant.productFlavors.single().second
-        val task =
-            tasks.register<CheckMergedManifest>("guard${variant.name.replaceFirstChar { it.uppercase() }}Permissions") {
-                manifest.set(variant.artifacts.get(SingleArtifact.MERGED_MANIFEST))
-                forbidden.set(forbiddenPermissions.getValue(flavor))
-                report.set(layout.buildDirectory.file("reports/manifest-check/${variant.name}.txt"))
-            }
-        tasks.named("check") { dependsOn(task) }
+        val flavorName = variant.productFlavors.single().second
+        val suffix = variant.name.replaceFirstChar { it.uppercase() }
+        val guards =
+            mutableListOf<TaskProvider<*>>(
+                // X8 (full), D3, X8, AD6 (play)
+                tasks.register<ManifestGuard>("manifestGuard$suffix") {
+                    flavor.set(flavorName)
+                    policy.set(policyFile)
+                    manifest.set(variant.artifacts.get(SingleArtifact.MERGED_MANIFEST))
+                },
+                // D2, D3, AD6
+                tasks.register<ClasspathGuard>("classpathGuard$suffix") {
+                    flavor.set(flavorName)
+                    policy.set(policyFile)
+                    listOf(variant.runtimeConfiguration, variant.compileConfiguration).forEach { configuration ->
+                        components.addAll(
+                            configuration.incoming.resolutionResult.rootComponent
+                                .map(ClasspathGuard::collect),
+                        )
+                    }
+                },
+            )
+        if (flavorName == "play") {
+            // D4: the app's own resources and every dependency's (android-res artifacts).
+            guards +=
+                tasks.register<CopyGuard>("removedFeatureGuard$suffix") {
+                    policy.set(policyFile)
+                    key.set("play.removedFeatureWord")
+                    variant.sources.res
+                        ?.all
+                        ?.let { resources.from(it) }
+                    resources.from(
+                        variant.runtimeConfiguration.incoming
+                            .artifactView {
+                                lenient(true)
+                                attributes { attribute(Attribute.of("artifactType", String::class.java), "android-res") }
+                            }.files,
+                    )
+                }
+        }
+        tasks.named("check") { dependsOn(guards) }
     }
 }

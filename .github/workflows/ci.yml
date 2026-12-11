@@ -40,5 +40,7 @@ jobs:
           distribution: temurin
           java-version: 21
       - uses: gradle/actions/setup-gradle@v6.4.1
-      - name: Build both flavors, unit tests, lint, ktlint, permission guards
+      - name: Guard tests (each guard once passing, once on a deliberate violation)
+        run: ./gradlew -p build-logic test
+      - name: Build both flavors, unit tests, lint, ktlint, distribution guards
         run: ./gradlew -PfactoryLibs.path="$GITHUB_WORKSPACE/android-libs" assembleFullDebug assemblePlayDebug check
