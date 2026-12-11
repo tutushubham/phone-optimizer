@@ -167,7 +167,7 @@ Feature specs name the pattern; the library component has no app meaning.
 | `ConfirmSheet` | `ConfirmSheet` | `verb`, `summary` lines, `notAffected`, `undoNote` as parameters; confirm button repeats the verb |
 | `MeasuredResult` | `ResultCard` | rows of label, value, `SourceLabel` |
 | `EmptyState` | `EmptyState` | title, reason, optional action |
-| Ad slot | `AdSlotFrame` | `label` (default "Ad"), content slot; draws frame, label and spacing per `ux-flows.md` 10.3; collapses to zero height when content is empty |
+| Ad slot | `AdSlotFrame` | `label` (default "Ad"), content slot; draws frame, label and the 24dp top clearance of `ux-flows.md` AS3 when an ad is loaded; the frame is one focus target (AS9), a clickable creative stays its own stop; collapses to zero height, with no clearance, when content is empty. Callers place it last and outside `spacedBy`; gutters and the fold come from the pane (AS4) |
 | Posture layout | `HingeSafe`, `TabletopLayout(top, bottom)`, `TwoPane(first, second)` | section 13 |
 
 ## 12. Catalog / sample app for the library (screens to specify and later build)
