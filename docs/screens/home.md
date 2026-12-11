@@ -19,6 +19,7 @@ At a glance: what the phone reports now, fastest shortcuts, access state, latest
 | Hot (health class overheat) | `statusCaution` container + icon + "Phone reports overheating"; no advice beyond "Let it cool" |
 | Elevated mode on | Chip "Elevated mode on" in top bar (tap -> Permission manager) |
 | Empty history | Latest action card absent |
+| No features in the build | "No features in this build yet." under the title (shell only, until the feature cards land) |
 ## Interaction and motion
 Card tap uses container transform (fade with reduced motion). Live numbers crossfade; no count-up. No pull-to-refresh (data is live).
 ## Copy

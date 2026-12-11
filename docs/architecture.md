@@ -21,7 +21,7 @@ Owner decision (2026-12-10): the app comes first. v0.1 is the first build on the
 | Card | Scope in v0.1 |
 |---|---|
 | APP-0 #11 | App repo skeleton, flavors `full`/`play`, minSdk 31, android-libs from source at a pinned commit (2.2), CI |
-| APP-1 #12 (cut down) | DI (Hilt, timeboxed, fallback Koin), Navigation 3 shell, home from `FeatureRegistry` |
+| APP-1 #12 (cut down) | DI (Hilt), Navigation 3 shell, home from `FeatureRegistry` |
 | WA-1 #16 | F1 battery |
 | WA-2 #17 | F2 shortcuts, F6 memory |
 
@@ -188,7 +188,7 @@ The tiers T0 to T6 (what each covers and cannot cover), the screenshot matrix an
 Scans and shell calls on injected dispatchers (never main), cancellable, progress as `Flow`. Network is absent in `full`; in `play` it exists only inside `ads-admob` once added. Results carry the measurement source; the UI never shows a number without one (X9, F1.2, F1.3).
 
 ## 10. Spike plan
-Spike code lives on throwaway branches `spike/<issue>-<name>` in the app repo (a debug-only screen in `fullDebug`), never merged; the durable output is a result comment on the issue. Order: (1) F1.2 cycle count inside the battery feature; (2) F4.2 cache sizes inside the cache helper; (3) Shizuku on A063 (spike only: install manager, wireless-debug start, bind, permission, one harmless command; client size; `UserService` need); (4) F8.0 force-stop; (5) F7.0 cache trim route; (6) F9.0 All-files scan; (7) F10.0 hashing speed (decides Room). F7.0 needs no app UI and only the elevated module, so it may run early, before F8 ships. Tooling spikes: Hilt on AGP 9 (fallback Koin), timeboxed in APP-1; hinge-aware list-detail and `window-testing`, deferred with posture work; GitHub Packages access from app CI, before the first release. Settled: Navigation 3 (`feature-api` exposes it, `tech-stack.md`), the screenshot tool (LIB-2) and the ABI check (LIB-7).
+Spike code lives on throwaway branches `spike/<issue>-<name>` in the app repo (a debug-only screen in `fullDebug`), never merged; the durable output is a result comment on the issue. Order: (1) F1.2 cycle count inside the battery feature; (2) F4.2 cache sizes inside the cache helper; (3) Shizuku on A063 (spike only: install manager, wireless-debug start, bind, permission, one harmless command; client size; `UserService` need); (4) F8.0 force-stop; (5) F7.0 cache trim route; (6) F9.0 All-files scan; (7) F10.0 hashing speed (decides Room). F7.0 needs no app UI and only the elevated module, so it may run early, before F8 ships. Tooling spikes: hinge-aware list-detail and `window-testing`, deferred with posture work; GitHub Packages access from app CI, before the first release. Settled: Navigation 3 (`feature-api` exposes it, `tech-stack.md`), the screenshot tool (LIB-2) and the ABI check (LIB-7).
 
 ## 11. Registry entries
 The factory finds reusable code through its `registry/modules.yml` (fields listed at the top of that file). `android-libs` has one entry there listing each module with its purpose and usage doc; the card that adds or changes a library updates it. Maturity starts experimental; "validated" needs a second consumer or one week of use.
@@ -201,4 +201,3 @@ The factory finds reusable code through its `registry/modules.yml` (fields liste
 - Before the first release: GitHub Packages Free plan quota (500 MB storage, 1 GB transfer per month), the package Actions-access setting for app CI, authenticated reads of private packages.
 - Large-screen orientation-lock behavior at targetSdk 36.
 - Whether the AdMob SDK adds `ACCESS_NETWORK_STATE` to the `play` manifest.
-- Hilt on AGP 9.5.3: timeboxed in APP-1 #12, fallback Koin.
