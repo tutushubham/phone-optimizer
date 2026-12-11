@@ -28,12 +28,12 @@ data class FakeDetail(
 class FakeFeature(
     private val name: String,
     override val order: Int = 0,
+    override val distributionClass: DistributionClass = DistributionClass.PS,
 ) : FeatureEntry {
     override val id = FeatureId(name)
     override val title = android.R.string.untitled
     override val icon = android.R.drawable.ic_menu_info_details
     override val tier = Tier.L0
-    override val distributionClass = DistributionClass.PS
     override val route: NavKey = FakeList(name)
 
     override fun EntryProviderScope<NavKey>.destinations(navigator: FeatureNavigator) {
