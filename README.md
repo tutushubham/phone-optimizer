@@ -1,4 +1,4 @@
-﻿# Phone Optimizer
+# Phone Optimizer
 
 An offline Android device-care app: battery health, shortcuts to the settings that save power, a guided cache helper, memory info, brightness presets, a home-screen widget, and an advanced layer (batch cache clear, stop apps, junk scan, photo finder, large files). It reports what the phone actually measures and never makes "boost" claims.
 
@@ -18,4 +18,13 @@ Issues: https://github.com/tutushubham/phone-optimizer/issues
 | `docs/research/` | Feasibility and policy research |
 
 ## Status
-No app code yet. The shared libraries are being built first, in [android-libs](https://github.com/tutushubham/android-libs); the board shows progress.
+App skeleton (APP-0): flavors `full` and `play`, a placeholder home and icon; features come next (v0.1, `docs/architecture.md` section 1). The shared libraries live in [android-libs](https://github.com/tutushubham/android-libs) and are built from source.
+
+## Build
+Set the path of an android-libs clone, checked out at `factoryLibs.commit` from `gradle.properties`, once in `~/.gradle/gradle.properties`:
+
+```
+factoryLibs.path=C:/dev/android-libs
+```
+
+Then run `./gradlew assembleFullDebug check`, or `./gradlew installFullDebug` with the phone connected.

@@ -1,0 +1,7 @@
+<resources>
+    <!-- Window theme only; Compose draws everything with DsTheme. -->
+    <style name="Theme.PhoneOptimizer" parent="android:Theme.DeviceDefault.DayNight">
+        <item name="android:windowActionBar">false</item>
+        <item name="android:windowNoTitle">true</item>
+    </style>
+</resources>

@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - name: Read the pinned android-libs commit
+        id: libs
+        run: echo "commit=$(grep '^factoryLibs.commit=' gradle.properties | cut -d= -f2)" >> "$GITHUB_OUTPUT"
+      # android-libs is private and built from source until its first release (docs/architecture.md 2.2).
+      # ANDROID_LIBS_TOKEN: a fine-grained, read-only token for tutushubham/android-libs, stored by the owner.
+      - uses: actions/checkout@v7.0.1
+        with:
+          repository: tutushubham/android-libs
+          ref: ${{ steps.libs.outputs.commit }}
+          token: ${{ secrets.ANDROID_LIBS_TOKEN }}
+          path: android-libs
+          persist-credentials: false
+      - uses: gradle/actions/wrapper-validation@v6.4.1
+      - uses: actions/setup-java@v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v6.4.1
+      - name: Build both flavors, unit tests, lint, ktlint, permission guards
+        run: ./gradlew -PfactoryLibs.path="$GITHUB_WORKSPACE/android-libs" assembleFullDebug assemblePlayDebug check

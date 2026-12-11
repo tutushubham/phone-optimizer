@@ -57,7 +57,7 @@ Nothing outside `advanced/*` and `:app` may depend on these. They plug in via `@
 ### B3. Shell
 | Module | Responsibility |
 |---|---|
-| `:app` | Application, `MainActivity` (resizable, no orientation lock), nav host, Hilt root, home from `FeatureRegistry`, supplies `AboutInfo`, flavors `full`/`play`, `src/full/FullBindings` (advanced modules, NoOp ads), `src/play/PlayBindings` (ads binding), base manifest with no `INTERNET` and no sensitive permission, signing config for personal sideload (no secrets in repo) |
+| `:app` | Application id and package `io.github.tutushubham.phoneoptimizer`; Application, `MainActivity` (resizable, no orientation lock), nav host, Hilt root, home from `FeatureRegistry`, supplies `AboutInfo`, flavors `full`/`play`, `src/full/FullBindings` (advanced modules, NoOp ads), `src/play/PlayBindings` (ads binding), base manifest with no `INTERNET` and no sensitive permission, signing config for personal sideload (no secrets in repo) |
 | `build-logic` | Small convention plugins for the app and the guard tasks driven by the `distribution-policy` file (the library repo's `build-logic` is separate; duplication of a few plugin lines is accepted until it hurts) |
 
 ## Requirement coverage
