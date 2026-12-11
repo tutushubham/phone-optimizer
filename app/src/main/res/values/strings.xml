@@ -1,4 +1,4 @@
 <resources>
     <string name="app_name">Phone Optimizer</string>
-    <string name="home_placeholder">Battery, shortcuts and memory arrive in the next builds.</string>
+    <string name="home_empty">No features in this build yet.</string>
 </resources>
