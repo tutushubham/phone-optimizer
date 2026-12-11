@@ -78,6 +78,8 @@ dependencies {
     implementation(libs.androidx.compose.material3)
     implementation(libs.androidx.activity.compose)
     implementation(libs.factory.feature.api)
+    implementation(project(":feature:shortcuts"))
+    implementation(project(":feature:memory"))
     implementation(libs.androidx.navigation3.runtime)
     implementation(libs.androidx.navigation3.ui)
     implementation(libs.kotlinx.serialization.core)

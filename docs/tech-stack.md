@@ -41,6 +41,7 @@ Status: the owner approved the layout and the plan. Versions checked 2026-11-27 
 | CI | GitHub Actions, one workflow per repo: `build test lint ktlintCheck` (libraries: per-module matrix; app: `full` and `play`) plus the guards in `architecture.md` section 8 | Same as template |
 
 ## Official Android skills per repo (candidates: install each when first needed and read its SKILL.md once; each repo's `docs/tech-stack.md` records what is installed)
+Installed in the app repo (`.claude/skills/`): `adaptive`, `edge-to-edge`.
 Library repo: `android-cli`, `testing-setup`, `adaptive`, `edge-to-edge`, `android-permissions-security`, `navigation-3`, `glance-canonical-layouts`, `glance-appwidget-updates-and-memory`, `play-policy-insights`. App repo: `android-cli`, `testing-setup`, `adaptive`, `edge-to-edge`, `navigation-3`, `android-permissions-security`, `android-intent-security`, `play-policy-insights`, `jetpack-compose-performance`, `anr-audit-and-fix`, `android-profiler`, `r8-analyzer`, glance skills. Install in a PR (rule: `registry/android-skills.md`). `agp-9-upgrade` and `play-billing-library-version-upgrade` are not needed.
 
 ## Shizuku vetting (rule: license, maintenance, security, size)

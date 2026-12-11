@@ -1,0 +1,12 @@
+<resources>
+    <string name="memory_title">Memory</string>
+    <string name="memory_header">%1$s available of %2$s (reported)</string>
+    <string name="memory_used">Used %1$s of %2$s</string>
+    <string name="memory_total">Total</string>
+    <string name="memory_available">Available</string>
+    <string name="memory_low">Low memory</string>
+    <string name="memory_low_yes">Yes (reported)</string>
+    <string name="memory_low_no">No (reported)</string>
+    <string name="memory_not_reported">Not reported</string>
+    <string name="memory_explainer">Android keeps apps in memory so they open fast and frees them when needed. Memory that looks used is usually cache released on demand.</string>
+</resources>
