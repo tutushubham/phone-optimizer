@@ -33,3 +33,13 @@ val factoryLibs = providers.gradleProperty("factoryLibs.path").orNull
     )
 check(file(factoryLibs).resolve("settings.gradle.kts").isFile) { "factoryLibs.path=$factoryLibs is not an android-libs clone" }
 includeBuild(factoryLibs)
+
+// Make drift visible: a local clone at another commit than the pin builds code CI will not see.
+val pinned = providers.gradleProperty("factoryLibs.commit").orNull
+val head =
+    runCatching {
+        providers.exec { commandLine("git", "-C", factoryLibs, "rev-parse", "HEAD") }.standardOutput.asText.get().trim()
+    }.getOrNull()
+if (pinned != null && head != null && head != pinned) {
+    logger.warn("android-libs at $factoryLibs is at $head, not the pinned factoryLibs.commit $pinned")
+}

@@ -20,7 +20,11 @@ jobs:
       - uses: actions/checkout@v7.0.1
       - name: Read the pinned android-libs commit
         id: libs
-        run: echo "commit=$(grep '^factoryLibs.commit=' gradle.properties | cut -d= -f2)" >> "$GITHUB_OUTPUT"
+        # Fails closed: an empty ref would silently build android-libs' default branch.
+        run: |
+          c=$(sed -n 's/^factoryLibs.commit=//p' gradle.properties | tr -d '[:space:]')
+          [[ "$c" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::factoryLibs.commit in gradle.properties is missing or not a full commit SHA"; exit 1; }
+          echo "commit=$c" >> "$GITHUB_OUTPUT"
       # android-libs is private and built from source until its first release (docs/architecture.md 2.2).
       # ANDROID_LIBS_TOKEN: a fine-grained, read-only token for tutushubham/android-libs, stored by the owner.
       - uses: actions/checkout@v7.0.1
