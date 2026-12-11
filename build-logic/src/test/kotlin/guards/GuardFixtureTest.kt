@@ -17,7 +17,8 @@ class GuardFixtureTest {
     private fun runner(task: String, files: Map<String, String>, policyText: String = policy): GradleRunner {
         files.forEach { (path, text) -> folder.root.resolve(path).apply { parentFile.mkdirs() }.writeText(text) }
         folder.root.resolve("distribution-policy").writeText(policyText)
-        folder.root.resolve("settings.gradle.kts").writeText("rootProject.name = \"fixture\"")
+        val include = if (files.keys.any { it.startsWith("lib/") }) "\ninclude(\":lib\")" else ""
+        folder.root.resolve("settings.gradle.kts").writeText("rootProject.name = \"fixture\"$include")
         folder.root.resolve("build.gradle.kts").writeText("plugins { id(\"po.guards\") }\n$task")
         return GradleRunner.create().withProjectDir(folder.root).withPluginClasspath().withArguments("guard", "-q")
     }
@@ -154,4 +155,61 @@ class GuardFixtureTest {
 
     @Test
     fun removedFeatureWordsFailOnShizuku() = assertFails(copy("play.removedFeatureWord", "Grant Shizuku access"), "shizuku")
+
+    @Test
+    fun manifestFailsClosedWithoutComponentKey() =
+        assertFails(
+            manifest("play", permission("android.permission.WRITE_SETTINGS"), policyText = "play.bannedPermission: x\n"),
+            "no values for 'play.bannedComponent'",
+        )
+
+    @Test
+    fun classpathFailsClosedWhenEmpty() = assertFails(classpath("play"), "no dependencies found")
+
+    // D4 through a dependency: the app's own clean resources must not hide a dependency's banned copy.
+    private fun withDependency(libArtifact: String, libFiles: Map<String, String>) =
+        runner(
+            """
+            val deps by configurations.creating {
+                isCanBeConsumed = false
+                attributes { attribute(Attribute.of("fixture", String::class.java), "res") }
+            }
+            dependencies { deps(project(":lib")) }
+            tasks.register<guards.CopyGuard>("guard") {
+                policy.set(file("distribution-policy"))
+                key.set("play.removedFeatureWord")
+                resources.from("res")
+                dependencyResources.from(guards.DependencyResources.of(deps))
+                requireDependencyResources.set(true)
+            }
+            """.trimIndent(),
+            libFiles +
+                mapOf(
+                    "res/values/strings.xml" to "<resources><string name=\"app\">Pick photos</string></resources>",
+                    "lib/build.gradle.kts" to
+                        """
+                        val res by configurations.creating {
+                            isCanBeResolved = false
+                            attributes { attribute(Attribute.of("fixture", String::class.java), "res") }
+                        }
+                        artifacts { add("res", file("$libArtifact")) { type = if ("$libArtifact" == "res") "android-res" else "jar" } }
+                        """.trimIndent(),
+                ),
+        )
+
+    @Test
+    fun removedFeatureWordsPassOnCleanDependency() {
+        withDependency("res", mapOf("lib/res/values/strings.xml" to "<resources><string name=\"lib\">Battery</string></resources>")).build()
+    }
+
+    @Test
+    fun removedFeatureWordsFailInDependency() =
+        assertFails(
+            withDependency("res", mapOf("lib/res/values/strings.xml" to "<resources><string name=\"lib\">Use Shizuku</string></resources>")),
+            "shizuku",
+        )
+
+    @Test
+    fun removedFeatureWordsFailClosedWithoutDependencyResources() =
+        assertFails(withDependency("lib.jar", mapOf("lib/lib.jar" to "x")), "no dependency string resources")
 }

@@ -21,6 +21,7 @@ play.bannedPermission: android.permission.READ_MEDIA_*
 play.bannedPermission: android.permission.BIND_ACCESSIBILITY_SERVICE
 play.bannedPermission: moe.shizuku.*
 # Manifest components (provider, service, receiver, activity) by android:name.
+full.bannedComponent: com.google.android.gms.ads.*
 play.bannedComponent: rikka.shizuku.*
 play.bannedComponent: moe.shizuku.*
 

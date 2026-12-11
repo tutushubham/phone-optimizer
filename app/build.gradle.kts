@@ -1,6 +1,7 @@
 import com.android.build.api.artifact.SingleArtifact
 import guards.ClasspathGuard
 import guards.CopyGuard
+import guards.DependencyResources
 import guards.DistributionPolicy
 import guards.ManifestGuard
 
@@ -124,13 +125,8 @@ androidComponents {
                     variant.sources.res
                         ?.all
                         ?.let { resources.from(it) }
-                    resources.from(
-                        variant.runtimeConfiguration.incoming
-                            .artifactView {
-                                lenient(true)
-                                attributes { attribute(Attribute.of("artifactType", String::class.java), "android-res") }
-                            }.files,
-                    )
+                    dependencyResources.from(DependencyResources.of(variant.runtimeConfiguration))
+                    requireDependencyResources.set(true)
                 }
         }
         tasks.named("check") { dependsOn(guards) }

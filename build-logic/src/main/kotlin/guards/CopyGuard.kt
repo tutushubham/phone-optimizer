@@ -29,16 +29,28 @@ abstract class CopyGuard : DefaultTask() {
     @get:PathSensitive(PathSensitivity.RELATIVE)
     abstract val resources: ConfigurableFileCollection
 
+    /** Dependency resources (see [DependencyResources]), reported apart so they cannot hide behind the app's own. */
+    @get:InputFiles
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val dependencyResources: ConfigurableFileCollection
+
+    /** When true, the dependencies must contribute at least one values file, so the check cannot pass on nothing. */
+    @get:Input
+    abstract val requireDependencyResources: Property<Boolean>
+
+    init {
+        requireDependencyResources.convention(false)
+    }
+
     @TaskAction
     fun check() {
         val patterns =
             DistributionPolicy.parse(policy.get().asFile.readText()).list(key.get()).map { Regex(it, RegexOption.IGNORE_CASE) }
-        val files =
-            resources.files
-                .flatMap { file -> if (file.isDirectory) file.walk().filter(::isValues).toList() else listOf(file) }
-                .filter { it.isFile }
-                .distinct()
-                .sorted()
+        val dependencyFiles = valuesFiles(dependencyResources)
+        if (requireDependencyResources.get() && dependencyFiles.isEmpty()) {
+            throw GradleException("$name: no dependency string resources to check")
+        }
+        val files = (valuesFiles(resources) + dependencyFiles).distinct().sorted()
         if (files.isEmpty()) throw GradleException("$name: no string resources to check")
         val builder = DocumentBuilderFactory.newInstance().newDocumentBuilder()
         val violations = mutableListOf<String>()
@@ -56,6 +68,9 @@ abstract class CopyGuard : DefaultTask() {
             throw GradleException("$name (${key.get()}):\n" + violations.joinToString("\n") { "  $it" })
         }
     }
+
+    private fun valuesFiles(collection: ConfigurableFileCollection) =
+        collection.files.flatMap { file -> if (file.isDirectory) file.walk().filter(::isValues).toList() else listOf(file) }.filter { it.isFile }
 
     private fun isValues(file: java.io.File) = file.isFile && file.extension == "xml" && file.parentFile.name.startsWith("values")
 

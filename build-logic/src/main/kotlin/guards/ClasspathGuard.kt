@@ -33,6 +33,7 @@ abstract class ClasspathGuard : DefaultTask() {
 
     @TaskAction
     fun check() {
+        if (components.get().isEmpty()) throw GradleException("$name (${flavor.get()}): no dependencies found; the classpath was not resolved")
         val banned = DistributionPolicy.parse(policy.get().asFile.readText()).list("${flavor.get()}.bannedClasspath")
         val violations = components.get().sorted().filter { component -> banned.any { DistributionPolicy.matches(it, component) } }
         if (violations.isNotEmpty()) {

@@ -29,7 +29,7 @@ abstract class ManifestGuard : DefaultTask() {
     fun check() {
         val rules = DistributionPolicy.parse(policy.get().asFile.readText())
         val permissions = rules.list("${flavor.get()}.bannedPermission")
-        val components = rules.optional("${flavor.get()}.bannedComponent")
+        val components = rules.list("${flavor.get()}.bannedComponent")
         val elements =
             DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(manifest.get().asFile).getElementsByTagName("*")
         if (elements.length == 0) throw GradleException("$name: ${manifest.get().asFile} is empty")
