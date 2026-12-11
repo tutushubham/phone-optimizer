@@ -6,6 +6,7 @@ import dagger.hilt.android.testing.HiltTestApplication
 import io.github.tutushubham.feature.FeatureEntry
 import io.github.tutushubham.phoneoptimizer.di.DistributionGate
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -27,6 +28,9 @@ class RegisteredFeaturesTest {
     @Test
     fun registeredFeaturesHaveAClassThisFlavorAllows() {
         hilt.inject()
+        // Carried from #13: a registry with nothing in it would pass the class check on nothing.
+        assertTrue("no feature registered", entries.isNotEmpty())
+        assertEquals(setOf("memory", "shortcuts"), entries.map { it.id.value }.toSet())
         assertEquals(emptyList<String>(), DistributionGate.violations(entries, DistributionGate.allowed))
     }
 }

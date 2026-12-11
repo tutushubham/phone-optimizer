@@ -11,9 +11,12 @@ import dagger.hilt.InstallIn
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import dagger.hilt.android.testing.HiltTestApplication
+import dagger.hilt.android.testing.UninstallModules
 import dagger.hilt.components.SingletonComponent
 import dagger.multibindings.IntoSet
 import io.github.tutushubham.feature.FeatureEntry
+import io.github.tutushubham.phoneoptimizer.feature.memory.MemoryModule
+import io.github.tutushubham.phoneoptimizer.feature.shortcuts.ShortcutsModule
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -25,6 +28,7 @@ import org.robolectric.annotation.Config
 
 /** The shell through MainActivity and the real Hilt graph, with features contributed to the Hilt set. */
 @HiltAndroidTest
+@UninstallModules(ShortcutsModule::class, MemoryModule::class)
 @RunWith(RobolectricTestRunner::class)
 @Config(application = HiltTestApplication::class)
 class ShellTest {

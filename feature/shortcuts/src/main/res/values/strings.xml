@@ -1,0 +1,15 @@
+<resources>
+    <string name="shortcuts_title">Shortcuts</string>
+    <string name="shortcuts_home_summary">Display, Battery saver, All apps, App battery usage</string>
+    <string name="shortcut_display">Display settings</string>
+    <string name="shortcut_display_info">Opens Display settings. You choose the refresh rate.</string>
+    <string name="shortcut_saver">Battery saver</string>
+    <string name="shortcut_saver_info">Opens Battery saver settings</string>
+    <string name="shortcut_all_apps">All apps</string>
+    <string name="shortcut_all_apps_info">Opens the list of installed apps</string>
+    <string name="shortcut_app_battery">App battery usage</string>
+    <string name="shortcut_app_battery_info">Opens battery settings for each app</string>
+    <string name="shortcut_unavailable">Not available on this phone</string>
+    <string name="state_on">On</string>
+    <string name="state_off">Off</string>
+</resources>

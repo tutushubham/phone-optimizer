@@ -22,7 +22,7 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "phone-optimizer"
-include(":app")
+include(":app", ":feature:shortcuts", ":feature:memory")
 
 // android-libs is built from source until its first release (docs/architecture.md 2.2).
 // factoryLibs.path: absolute path of an android-libs clone, set in ~/.gradle/gradle.properties or with -P.

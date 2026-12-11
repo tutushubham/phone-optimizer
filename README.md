@@ -18,7 +18,7 @@ Issues: https://github.com/tutushubham/phone-optimizer/issues
 | `docs/research/` | Feasibility and policy research |
 
 ## Status
-App skeleton (APP-0): flavors `full` and `play`, a placeholder home and icon; features come next (v0.1, `docs/architecture.md` section 1). The shared libraries live in [android-libs](https://github.com/tutushubham/android-libs) and are built from source.
+App skeleton (APP-0) with flavors `full` and `play`; first features: Shortcuts (F2, `:feature:shortcuts`) and Memory (F6, `:feature:memory`); more come with v0.1 (`docs/architecture.md` section 1). The shared libraries live in [android-libs](https://github.com/tutushubham/android-libs) and are built from source.
 
 ## Build
 Set the path of an android-libs clone, checked out at `factoryLibs.commit` from `gradle.properties`, once in `~/.gradle/gradle.properties`:
