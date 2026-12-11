@@ -1,0 +1,4 @@
+<resources>
+    <!-- design-system.md 7: flat deep-teal background (brand seed primary). -->
+    <color name="ic_launcher_background">#2F6F73</color>
+</resources>
