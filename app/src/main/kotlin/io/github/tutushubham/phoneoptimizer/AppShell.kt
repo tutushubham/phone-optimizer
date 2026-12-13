@@ -16,9 +16,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
+import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import io.github.tutushubham.feature.FeatureNavigator
 import io.github.tutushubham.feature.FeatureRegistry
@@ -39,9 +41,15 @@ fun AppShell(registry: FeatureRegistry) {
     NavDisplay(
         backStack = backStack,
         onBack = navigator::back,
+        // A destination's ViewModel lives as long as its entry: popping the screen clears it.
+        entryDecorators =
+            listOf(
+                rememberSaveableStateHolderNavEntryDecorator(),
+                rememberViewModelStoreNavEntryDecorator(),
+            ),
         entryProvider =
             entryProvider {
-                addEntryProvider(HomeKey, "home") { _: NavKey ->
+                addEntryProvider(HomeKey, HomeKey.toString()) { _: NavKey ->
                     HomeScreen(registry, onOpen = navigator::push)
                 }
                 registry.destinations(this, navigator)

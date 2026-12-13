@@ -5,6 +5,8 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import io.github.tutushubham.feature.DistributionClass
@@ -23,6 +25,17 @@ data class FakeList(
 data class FakeDetail(
     val name: String,
 ) : NavKey
+
+/** Counts clears, to prove that a popped screen's ViewModel goes with it. */
+class DetailViewModel : ViewModel() {
+    override fun onCleared() {
+        cleared++
+    }
+
+    companion object {
+        var cleared = 0
+    }
+}
 
 /** A feature with two screens, contributed to the real Hilt set the way feature modules will be. */
 class FakeFeature(
@@ -43,7 +56,10 @@ class FakeFeature(
                 OutlinedButton(onClick = { navigator.push(FakeDetail(name)) }) { Text("Open $name detail") }
             }
         }
-        addEntryProvider(FakeDetail(name), "$name detail") { _: NavKey -> Text("Detail of $name") }
+        addEntryProvider(FakeDetail(name), "$name detail") { _: NavKey ->
+            viewModel { DetailViewModel() }
+            Text("Detail of $name")
+        }
     }
 
     @Composable

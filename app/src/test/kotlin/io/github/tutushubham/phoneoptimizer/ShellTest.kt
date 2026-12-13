@@ -15,6 +15,7 @@ import dagger.hilt.android.testing.UninstallModules
 import dagger.hilt.components.SingletonComponent
 import dagger.multibindings.IntoSet
 import io.github.tutushubham.feature.FeatureEntry
+import io.github.tutushubham.phoneoptimizer.feature.battery.BatteryModule
 import io.github.tutushubham.phoneoptimizer.feature.memory.MemoryModule
 import io.github.tutushubham.phoneoptimizer.feature.shortcuts.ShortcutsModule
 import org.junit.Assert.assertEquals
@@ -28,7 +29,7 @@ import org.robolectric.annotation.Config
 
 /** The shell through MainActivity and the real Hilt graph, with features contributed to the Hilt set. */
 @HiltAndroidTest
-@UninstallModules(ShortcutsModule::class, MemoryModule::class)
+@UninstallModules(ShortcutsModule::class, MemoryModule::class, BatteryModule::class)
 @RunWith(RobolectricTestRunner::class)
 @Config(application = HiltTestApplication::class)
 class ShellTest {
@@ -38,11 +39,11 @@ class ShellTest {
     object FakeFeatures {
         @Provides
         @IntoSet
-        fun second(): FeatureEntry = FakeFeature("Memory", order = 2)
+        fun second(): FeatureEntry = FakeFeature("Memory", order = 1)
 
         @Provides
         @IntoSet
-        fun first(): FeatureEntry = FakeFeature("Battery", order = 1)
+        fun first(): FeatureEntry = FakeFeature("Battery", order = 2)
     }
 
     @get:Rule(order = 0)
@@ -59,7 +60,7 @@ class ShellTest {
     @Test
     fun homeShowsExactlyTheRegistryEntriesInOrder() {
         assertEquals(
-            listOf("Battery", "Memory"),
+            listOf("Memory", "Battery"),
             compose.activity.registry.entries
                 .map { it.id.value },
         )
@@ -70,7 +71,7 @@ class ShellTest {
                 .fetchSemanticsNode()
                 .boundsInRoot.top
         }
-        assertTrue(top("Card Battery") < top("Card Memory"))
+        assertTrue(top("Card Memory") < top("Card Battery"))
         compose.onAllNodesWithText("No features in this build yet.").assertCountEquals(0)
     }
 
@@ -85,6 +86,20 @@ class ShellTest {
             compose.onAllNodesWithText("Screen of $name").assertCountEquals(0)
         }
         assertFalse(compose.activity.isFinishing)
+    }
+
+    @Test
+    fun poppingAScreenClearsItsViewModel() {
+        compose.onNodeWithText("Card Memory").performClick()
+        compose.onNodeWithText("Open Memory detail").performClick()
+        compose.waitForIdle()
+        val cleared = DetailViewModel.cleared
+        compose.activityRule.scenario.recreate()
+        compose.waitForIdle()
+        assertEquals("rotation must keep the ViewModel", cleared, DetailViewModel.cleared)
+        back()
+        compose.onNodeWithText("Screen of Memory").assertExists()
+        assertEquals(cleared + 1, DetailViewModel.cleared)
     }
 
     @Test

@@ -8,7 +8,7 @@ Status: the owner approved the layout and the plan. Versions checked 2026-11-27 
 | Language/UI | Kotlin, Jetpack Compose, Material 3 | M3 1.5.0 stable (BOM-managed) | both | Template baseline. Expressive APIs are wrapped inside `designsystem`, so UX decisions (`design-system.md`) do not touch other modules |
 | Adaptive and fold | `material3-window-size-class` 1.5.0, Compose Material 3 Adaptive (`adaptive`, `adaptive-layout`, `adaptive-navigation`) **1.3.0 stable** (1.4.0-alpha03 exists), Jetpack WindowManager `androidx.window:window` **1.5.1 stable** (1.6.0-alpha05 exists), `window-testing` for tests | verified on Google Maven | libs (`designsystem`) | Official; list-detail scaffolds, `collectFoldingFeaturesAsState()`, `FoldingFeature` (state, orientation, occlusion, `isSeparating`, bounds; no hinge angle). Only `designsystem` uses them; apps get `AdaptiveInfo`. New `mediaQuery`/posture API is experimental: not used |
 | Navigation | Navigation 3 (skill `navigation-3`) | 1.2.2 | app, libs (`feature-api`) | Features contribute destinations through `FeatureEntry` |
-| DI | **Hilt** (KSP) in the **app repo only**; libraries are DI-agnostic (constructor injection, lists/interfaces) | 2.60.1, KSP 2.3.15 | app | Builds on AGP 9.5.3 with Kotlin 2.4.21 (APP-1 #12, first attempt). `@IntoSet` multibinding builds the feature/access registries and lets a flavor include or omit a module without code change. Rejected for libraries: forcing Hilt on every consumer and on standalone tests. Rejected: Koin 4.2.2 (runtime failures, flavor wiring by hand), manual DI. Fallback if Hilt fails on AGP 9.5.3: Koin (max 3 attempts); the risk does not touch the libraries |
+| DI | **Hilt** (KSP) in the **app repo only**; libraries are DI-agnostic (constructor injection, lists/interfaces) | 2.60.1, KSP 2.3.15 | app | Builds on AGP 9.5.3 with Kotlin 2.4.21 (APP-1 #12, first attempt). `@IntoSet` multibinding builds the feature/access registries and lets a flavor include or omit a module without code change. Rejected for libraries: forcing Hilt on every consumer and on standalone tests. Rejected: Koin 4.2.2 (runtime failures, flavor wiring by hand), manual DI |
 | Async/state | Kotlin coroutines + Flow, ViewModel + `StateFlow`, unidirectional data flow | AndroidX/JetBrains | both | Standard; scans cancellable, off main thread (X13) |
 | Settings storage | DataStore Preferences | 1.3.0 | libs (`prefs`) | Official, small. No SharedPreferences |
 | History (X10) | DataStore with JSON via kotlinx.serialization, capped (about 200 entries) | | libs (`safety`) | Simplest thing that works |
@@ -61,7 +61,6 @@ Library repo: `android-cli`, `testing-setup`, `adaptive`, `edge-to-edge`, `andro
 | Item | License | Last push | Notes |
 |---|---|---|---|
 | Hilt/Dagger | Apache-2.0 | 2026-11-25 | Google-maintained; app repo only |
-| Koin (fallback) | Apache-2.0 | 2026-11-06 | |
 | Roborazzi | Apache-2.0 | 2026-11-24 | fallback screenshot tool |
 | Paparazzi | Apache-2.0 | 2026-11-26 | stable 1.3.5, 2.0.0-alpha05 exists |
 | ktlint | MIT | 2026-11-26 | |
