@@ -27,7 +27,7 @@ Owner decision (2026-12-10): the app comes first. v0.1 is the first build on the
 
 - Libraries: only built ones (`model`, `designsystem`, `feature-api`, `device`; `prefs` and `haptics` if the shell needs them). No new library module until the app consumes the existing ones.
 - Delivery: `fullDebug`, debug-signed, installed on A063 with adb. Nothing is released or published.
-- Deferred until v0.1 is in use, each built when its feature card is next: ads (`ads-api`, `ads-ui`, `ads-fake`: LIB-10 #18, APP-3 #19; `ads-admob` #34), `widgetkit` (#22) with F3 (#23), `scan` (#26), `onboarding` (#52), the access disclosure (#53), and further fold and posture work (posture sweep in #24, VER-1 #33, per-screen posture previews). What is already built stays.
+- Deferred until v0.1 is in use, each built when its feature card is next: ads (`ads-api`, `ads-ui`, `ads-fake`: LIB-10 #18, APP-3 #19; `ads-admob` #34), `scan` (#26), `onboarding` (#52), the access disclosure (#53), and further fold and posture work (posture sweep in #24, VER-1 #33, per-screen posture previews). What is already built stays.
 - After v0.1: F4 (needs only `access`) and F5 (needs `access` and `safety`, since it changes a system setting), then WA-6 integration. Optional access is asked at first use (X1); onboarding is not in Wave A.
 
 Inside a module: public API in the module root package or `api`, implementation `internal` (Kotlin `explicitApi()` on all libraries), Compose in `ui`. State is hoisted to ViewModels (`StateFlow`); screens are stateless composables that read `LocalAdaptiveInfo` (section 7), so tests and previews can inject any size or posture.
