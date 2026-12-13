@@ -1,0 +1,19 @@
+<resources>
+    <!-- Home-screen widget (docs/screens/widget.md). -->
+    <string name="widget_description">Battery level and shortcuts</string>
+    <string name="widget_level">%1$d%%</string>
+    <string name="widget_level_unknown">—</string>
+    <string name="widget_unavailable">Battery level not available</string>
+    <string name="widget_charging">Charging</string>
+    <string name="widget_discharging">On battery</string>
+    <string name="widget_full">Full</string>
+    <string name="widget_not_charging">Not charging</string>
+    <string name="widget_temperature">%1$.1f °C</string>
+    <string name="widget_updated">Updated %1$s</string>
+    <string name="widget_saver">Battery saver</string>
+    <string name="widget_saver_spoken">Open battery saver settings</string>
+    <string name="widget_display">Display</string>
+    <string name="widget_display_spoken">Open display settings</string>
+    <string name="widget_open">Open</string>
+    <string name="widget_open_spoken">Open Phone Optimizer</string>
+</resources>

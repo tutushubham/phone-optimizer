@@ -13,6 +13,8 @@ kotlinxSerialization = "1.13.0"
 hilt = "2.60.1"
 ksp = "2.3.15"
 robolectric = "4.18.1"
+# Equals android-libs' `glance` at factoryLibs.commit.
+glance = "1.2.0"
 ktlintPlugin = "14.2.0"
 ktlint = "1.8.0"
 
@@ -22,6 +24,8 @@ factory-designsystem = { group = "io.github.tutushubham", name = "designsystem",
 factory-feature-api = { group = "io.github.tutushubham", name = "feature-api", version = "0.1.0-SNAPSHOT" }
 factory-device = { group = "io.github.tutushubham", name = "device", version = "0.1.0-SNAPSHOT" }
 factory-access = { group = "io.github.tutushubham", name = "access", version = "0.1.0-SNAPSHOT" }
+factory-widgetkit = { group = "io.github.tutushubham", name = "widgetkit", version = "0.1.0-SNAPSHOT" }
+androidx-glance-appwidget-testing = { group = "androidx.glance", name = "glance-appwidget-testing", version.ref = "glance" }
 androidx-compose-bom = { group = "androidx.compose", name = "compose-bom", version.ref = "composeBom" }
 androidx-compose-ui = { group = "androidx.compose.ui", name = "ui" }
 androidx-compose-material3 = { group = "androidx.compose.material3", name = "material3" }

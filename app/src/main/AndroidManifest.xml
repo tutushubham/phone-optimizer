@@ -18,6 +18,14 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <!-- Widget buttons (feature/widget). Not BROWSABLE: web pages cannot use it. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data
+                    android:host="widget"
+                    android:scheme="phoneoptimizer" />
+            </intent-filter>
         </activity>
     </application>
 
