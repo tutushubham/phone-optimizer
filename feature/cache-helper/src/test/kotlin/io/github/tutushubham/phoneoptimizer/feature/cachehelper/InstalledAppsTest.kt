@@ -1,17 +1,23 @@
 package io.github.tutushubham.phoneoptimizer.feature.cachehelper
 
+import android.app.usage.StorageStats
+import android.app.usage.StorageStatsManager
 import android.content.ComponentName
 import android.content.Intent
 import android.content.IntentFilter
+import android.os.Process
+import android.os.storage.StorageManager
 import android.provider.Settings
 import androidx.test.core.app.ApplicationProvider
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
+import org.robolectric.util.ReflectionHelpers
 
 @RunWith(RobolectricTestRunner::class)
 class InstalledAppsTest {
@@ -34,6 +40,19 @@ class InstalledAppsTest {
         assertEquals(1, apps.count { it.packageName == "com.example.app" })
         assertTrue(apps.none { it.packageName == "com.example.hidden" })
         assertEquals(7L, apps.first().cacheBytes)
+    }
+
+    @Test
+    fun cacheSizeIsWhatAndroidReportsAndNullWhenItRefuses() {
+        val stats = ReflectionHelpers.callConstructor(StorageStats::class.java)
+        ReflectionHelpers.setField(stats, "cacheBytes", 42L)
+        shadowOf(context.getSystemService(StorageStatsManager::class.java))
+            .addStorageStats(StorageManager.UUID_DEFAULT, "com.example.app", Process.myUserHandle(), stats)
+
+        val read = reportedCacheBytes(context)
+
+        assertEquals(42L, read("com.example.app"))
+        assertNull(read("com.example.refused"))
     }
 
     @Test
