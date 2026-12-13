@@ -13,8 +13,8 @@ Status: the owner approved the layout and the plan. Versions checked 2026-11-27 
 | Settings storage | DataStore Preferences | 1.3.0 | libs (`prefs`) | Official, small. No SharedPreferences |
 | History (X10) | DataStore with JSON via kotlinx.serialization, capped (about 200 entries) | | libs (`safety`) | Simplest thing that works |
 | Database | **None now.** Room 2.8.5 only if the F10 spike shows a persistent hash index is needed | | app | Reuse-before-build |
-| Background | WorkManager only if widget refresh needs it (F3); decided when `widgetkit` is built (skill `glance-appwidget-updates-and-memory`) | | libs (`widgetkit`) | |
-| Widget | Jetpack Glance (`glance-appwidget`) | 1.2.0 stable (1.3.0-alpha02 exists) | libs (`widgetkit`) | Official |
+| Background | WorkManager (`work-runtime-ktx`) for periodic widget refresh: the system's own period cannot be requested from code, and Glance already depends on WorkManager | 2.12.0 | libs (`widgetkit`) | |
+| Widget | Jetpack Glance (`glance-appwidget`; `glance-material3` for the colour bridge) | 1.2.0 stable (1.3.0-alpha02 exists) | libs (`widgetkit`) | Official |
 | Elevated access | Shizuku API client (`dev.rikka.shizuku:api` + `provider`) | 13.1.5 (Maven Central) | app (`advanced:elevated`), spike first | See vetting below. Spike-only approval given 2026-11-27 |
 | Ads | **No SDK now.** `ads-api`/`ads-ui`/`ads-fake` contracts and providers. Later `ads-admob` library: AdMob SDK + User Messaging Platform (UMP) for consent | not chosen | libs; app `playImplementation` later | Vet licence, size and privacy before adding; AdMob account needed; PRD non-goal until then |
 | Billing | **None.** `Entitlements` no-op in `feature-api` | | libs | Billing module only when a paywall exists |
@@ -76,5 +76,4 @@ Library repo: `android-cli`, `testing-setup`, `adaptive`, `edge-to-edge`, `andro
 - Shizuku client size and whether a `UserService` is required (spike).
 - Robolectric and Turbine licence and version; ABI validator for Android libraries before 1.0.
 - GitHub Packages quotas and the Actions-access setting; GitHub Actions minutes on the owner's plan.
-- Whether WorkManager is needed for widget refresh.
 - AdMob SDK permissions (`ACCESS_NETWORK_STATE`).
