@@ -1,48 +1,51 @@
 # Phone Optimizer: modules
 
-Status: the owner approved the layout and the plan. Layers, dependency rules, flavors, ads seam and the adaptive layer: `architecture.md`. Two repos: the **library repo** (`android-libs`, artifacts below, Maven group `io.github.tutushubham`) and the **app repo** (`phone-optimizer`). Modules are created just before their first consumer; tiny modules stay under about 300 lines each. Deferred until a feature card needs them, after v0.1 is in use (`architecture.md` section 1): `scan`, `ads-api`, `ads-ui`, `ads-fake`, `onboarding` and the access disclosure. Test types: U = JVM unit, UI = Robolectric/Compose on JVM, S = screenshot, C = contract suite, I = instrumented on A063, M = manual on A063 (via the `catalog` app for libraries). Every library module also has a README of its contract (L1) and a catalog screen.
+Status: the owner approved the layout and the plan. Layers, dependency rules, flavors, ads seam and the adaptive layer: `architecture.md`. Two repos: the **library repo** (`android-libs`, artifacts below, Maven group `io.github.tutushubham`) and the **app repo** (`phone-optimizer`). Modules are created just before their first consumer; tiny modules stay under about 300 lines each. Status: **built** = on the repo's `main`; **planned** = not there yet, created when a feature card needs it (`architecture.md` section 1). Test types: U = JVM unit, UI = Robolectric/Compose on JVM, S = screenshot, C = contract suite, I = instrumented on A063, M = manual on A063 (via the `catalog` app for libraries). Every library module also has a README of its contract (L1) and a catalog screen.
 
-Package convention: public contracts in the root package or `api`, implementation `internal` (`explicitApi()`), Compose in `ui`. Libraries are DI-agnostic (no Hilt/Koin); the app wires them.
+Package convention: public contracts in the root package or `api`, implementation `internal` (`explicitApi()`). Libraries are DI-agnostic (no Hilt/Koin); the app wires them.
 
 ## A. Library repo (reusable; must not know this app; each independently versioned and tested)
-| Artifact | Layer | Responsibility / public API | Depends on | Tests |
-|---|---|---|---|---|
-| `model` (pure Kotlin) | L0 | `AccessId` (WriteSettings, UsageAccess, Media, AllFiles, Elevated), `AccessState`, `FeatureId`, `Measurement` (value + source + timestamp), `ActionResult`, `HistoryEntry` | none | U |
-| `designsystem` | L1 | Design language: `design-system.md`. API (section 11.3 there): `DsTheme`; tokens (color, type, shape, spacing, motion, status roles); components `StateCard`, `SelectableList`, `ConfirmSheet`, `ResultCard`, `SourceLabel`, `LockedBadge`, `EmptyState`, `AdSlotFrame`; preview annotations. **Package `adaptive`** (`architecture.md` 7.1; `design-system.md` 13): `AdaptiveInfo`, `rememberAdaptiveInfo()`, `LocalAdaptiveInfo`/`ProvideAdaptiveInfo`, `AdaptiveScaffold`, `HingeSafe`, `TwoPane`, `TabletopLayout`. List-detail navigation is not a component: the app uses Navigation 3 scene strategies. Wraps Compose Material 3 Adaptive and Jetpack WindowManager so screens never touch them directly | model, `window`, `material3-adaptive` | UI, S (size x posture matrix), U (`layoutFor`) |
-| `prefs` | L1 | Typed `SettingsRepository` on DataStore: theme mode, haptics on/off, sound on/off, onboarding state, ads consent-shown flag | model | U |
-| `device` | L1 | Read-only device info behind interfaces: `BatteryReader`, `MemoryReader`, `DisplayInfoReader`, `SystemScreens` (resolves settings intents; "not available" instead of crash) | model | U (fakes), I |
-| `feature-api` | L1 | `FeatureEntry` (id, title, icon, tier, `requiredAccess`, `premiumCapable`, **`distributionClass` PS/PC/PP**, nav contribution, home-card slot, help entries, optional widget action), `FeatureRegistry(entries)`, `Entitlements` + no-op | model | U |
-| `scan` (pure Kotlin) | L1 | **Deferred.** Cancellable `Scanner` contract (Flow of progress), dispatcher rules, `PathPolicy` allow-list (never other apps' private data), byte formatting | model | U |
-| `ads-api` (pure Kotlin) | L1 | **Deferred.** Ads and consent contracts, NoOp providers, `AdsProviderContract` (test fixtures); `architecture.md` 6.1. No SDK, no manifest entries | none | U, C |
-| `haptics` | L2 | `Haptics` (toggle, confirm, reject, segment tick, long press) and `Sound` (completion); honors Settings and system settings | prefs | U, M |
-| `access` | L2 | `AccessProvider` contract (`id`, `state: Flow`, request/guide), `AccessManager(providers)`, L1 providers needing no restricted permission: WRITE_SETTINGS, usage access | model, device | U, C, I |
-| `safety` | L2 | X10 pipeline: `PlannedAction` -> `Preview` -> `Confirmation` -> execute -> `HistoryStore`; `ProtectedList`; history screen, confirm/preview UI | model, designsystem, prefs, haptics | U (no execute without confirm), UI, S |
-| `widgetkit` | L2 | Glance helpers: token bridge, standard layouts, update scheduling, deep-link action helper, `WidgetAction` extension point | none (takes the app's `ColorScheme`) | U, M |
-| `ads-ui` | L2 | **Deferred.** `AdSlot`, local providers, `AdRenderer`, "Ad" label and spacing rules; frame via `AdSlotFrame`, geometry via the adaptive scaffold; `architecture.md` 6.1 | designsystem, ads-api | UI, S |
-| `ads-fake` | L2 | **Deferred.** `FakeAdsProvider`, `FakeConsentProvider` (scriptable, labelled "Test ad"); `architecture.md` 6.1 | ads-ui | U, S |
-| `onboarding` | L3 | **Deferred**; until then a feature asks for its access at first use. Onboarding flow and Permission Manager (X1, X2) driven by registered providers and each feature's `requiredAccess`; skip supported; re-prompt at first use; consent step slot | access, designsystem, prefs, feature-api | UI, S, M |
-| `settings` | L3 | Settings, Help, About (X3, X4, X5) and the privacy-options entry; content supplied by the app (`AboutInfo`, help from `FeatureEntry`) | prefs, designsystem, haptics, access, feature-api, ads-api | UI, S |
-| `ads-admob` | L3, **later** | AdMob adapter, UMP consent, `AdRenderer`; `architecture.md` 6.1 and 6.4. Consumed only by the app's `playImplementation`. Not created yet | ads-ui, AdMob/UMP SDKs | C (contract suite with test ad units) |
-| `testing` (test-only) | n/a | Fakes, rules, `AdaptiveInfo` size x posture matrix, screenshot setup, `@PreviewAdaptive` | model, designsystem | n/a |
-| `catalog` (sample app, not published) | n/a | One isolated screen per library using only its public API; manual test and screenshot gallery on A063; NoOp/Fake ads toggle | all | M |
-| `build-logic` / `bom` | n/a | Convention plugins (library, compose, publish, explicit API, test), guard tasks; `bom` platform once 5 or more modules are stable | | |
+| Artifact | Status | Layer | Responsibility / public API | Depends on (project modules; key external) | Tests |
+|---|---|---|---|---|---|
+| `model` (pure Kotlin) | built | L0 | `AccessId` (WriteSettings, UsageAccess, Media, AllFiles, Elevated), `AccessState`, `FeatureId`, `Measurement` (value + source + timestamp), `ActionResult`, `HistoryEntry` | none | U |
+| `designsystem` | built | L1 | Design language: `design-system.md`. API (section 11.3 there): `DsTheme`; tokens (color, type, shape, spacing, motion, status roles); components `StateCard`, `SelectableList`, `ConfirmSheet`, `ResultCard`, `SourceLabel`, `LockedBadge`, `EmptyState`, `AdSlotFrame`. Adaptive layer (`architecture.md` 7.1; `design-system.md` 13): `AdaptiveInfo`, `rememberAdaptiveInfo()`, `LocalFoldProvider`, `AdaptiveScaffold`, `navigationFor`, `HingeSafe`, `TwoPane`, `TabletopLayout`. List-detail navigation is not a component: the app uses Navigation 3 scene strategies. Wraps Jetpack WindowManager and the Material 3 navigation suite | model; material3, `window`, `material3-adaptive-navigation-suite` | UI, U, S (in `catalog`) |
+| `prefs` | built | L1 | Typed `SettingsRepository` on DataStore: theme mode, haptics on/off, sound on/off, onboarding state, ads consent-shown flag | none | U |
+| `device` | built | L1 | Read-only device info behind interfaces: `BatteryReader`, `MemoryReader`, `DisplayInfoReader`, `SystemScreens` (resolves settings intents; "not available" instead of crash) | model | U (fakes), M |
+| `feature-api` | built | L1 | `FeatureEntry` (id, title, icon, tier, `requiredAccess`, `premiumCapable`, **`distributionClass` PS/PC/PP**, nav contribution, home-card slot, help entries, optional widget action), `FeatureRegistry(entries)`, `Entitlements` + no-op | model; Navigation 3 runtime, Compose runtime | U |
+| `scan` (pure Kotlin) | built | L1 | Cancellable `Scanner` contract (Flow of `ScanEvent`), `FileTreeScanner`, `PathPolicy` allow-list (never other apps' private data), `formatBytes` | none | U |
+| `ads-api` (pure Kotlin) | planned | L1 | Ads and consent contracts, NoOp providers, `AdsProviderContract` (test fixtures); `architecture.md` 6.1. No SDK, no manifest entries | none | U, C |
+| `haptics` | built | L2 | `Haptics` (toggle, confirm, reject, segment tick, long press) and `Sound` (completion); honors Settings and system settings | prefs | U, M |
+| `access` | built | L2 | `AccessProvider` contract (`id`, `state`, `refresh()`, `request()`), `AccessManager(providers)`, L1 providers needing no restricted permission: WRITE_SETTINGS, usage access | model, device | U, C, M |
+| `disclosure` | built | L2 | Prominent disclosure sheet shown before an access is requested: `rememberDisclosureRequester`, `DisclosureSheet`. One access at a time, so it is not `onboarding` (the whole flow), and it asks for consent, not confirmation of an action (`ConfirmSheet`). Holds no text | access, designsystem | U, UI |
+| `safety` | planned | L2 | X10 pipeline: `PlannedAction` -> `Preview` -> `Confirmation` -> execute -> `HistoryStore`; `ProtectedList`; history screen, confirm/preview UI | model, designsystem, prefs, haptics | U (no execute without confirm), UI, S |
+| `widgetkit` | built | L2 | Glance helpers: colour bridge, status-and-buttons layout, periodic refresh, `WidgetAction` extension point | none (takes the app's `ColorScheme`); Glance, WorkManager | U, UI, M |
+| `ads-ui` | planned | L2 | `AdSlot`, local providers, `AdRenderer`, "Ad" label and spacing rules; frame via `AdSlotFrame`, geometry via the adaptive scaffold; `architecture.md` 6.1 | designsystem, ads-api | UI, S |
+| `ads-fake` | planned | L2 | `FakeAdsProvider`, `FakeConsentProvider` (scriptable, labelled "Test ad"); `architecture.md` 6.1 | ads-ui | U, S |
+| `onboarding` | planned | L3 | Onboarding flow and Permission Manager (X1, X2) driven by registered providers and each feature's `requiredAccess`; skip supported; re-prompt at first use; consent step slot. Until then a feature asks at first use (`disclosure`) | access, designsystem, prefs, feature-api | UI, S, M |
+| `settings` | planned | L3 | Settings, Help, About (X3, X4, X5) and the privacy-options entry; content supplied by the app (`AboutInfo`, help from `FeatureEntry`) | prefs, designsystem, haptics, access, feature-api, ads-api | UI, S |
+| `ads-admob` | planned, later | L3 | AdMob adapter, UMP consent, `AdRenderer`; `architecture.md` 6.1 and 6.4. Consumed only by the app's `playImplementation` | ads-ui, AdMob/UMP SDKs | C (contract suite with test ad units) |
+| `testing` (test-only) | built | n/a | Fakes, fixtures, `screenSizeMatrix`, `adaptiveMatrix` (size x posture), `@PreviewAdaptive` (compact, medium, expanded) | model, designsystem, haptics, device, access, prefs | U |
+| `catalog` (sample app, not published) | built | n/a | One isolated screen per library using only its public API; manual test and screenshot gallery on A063; NoOp/Fake ads toggle once ads exist | the built libraries | S, M |
+| `build-logic` / `bom` | built / planned | n/a | Convention plugins (library, compose, publish, explicit API, test), guard tasks; `bom` platform once 5 or more modules are stable | | |
+
+Open-source comparisons of the library modules are recorded in `android-libs` `docs/research/`.
 
 There is no Billing module until a paywall exists; `Entitlements` in `feature-api` covers feature gating.
 
 ## B. App repo (`phone-optimizer`; feature code and app identity only)
 ### B1. Features (Play-safe; depend on libraries only)
-| Module | Req | Notes | Depends on | Tests |
-|---|---|---|---|---|
-| `:feature:battery` | F1 | `BatteryReader`; capacity estimate hidden without a known design capacity and labelled "estimate"; cycle count only when reported (API 34 guard) | device, designsystem, feature-api | U (no invented numbers), UI, S, M |
-| `:feature:shortcuts` | F2 | Buttons via `SystemScreens`; fallback message when unresolved | device, designsystem, feature-api | U (null resolver), UI |
-| `:feature:memory` | F6 | `MemoryReader`; no kill button | device, designsystem, feature-api | U, UI |
-| `:feature:brightness` | F5 | Presets, previous values stored, WRITE_SETTINGS via `AccessManager`; removable from `play` in one line | access, device, designsystem | U (20% mapping, restore), M |
-| `:feature:cache-helper` | F4 | Launcher-intent app list (`<queries>` here, not QUERY_ALL_PACKAGES), optional usage-access sizes, guided queue, list-detail on medium+ | access, device, designsystem | U (queue order), I, M |
-| `:feature:widget` | F3 | Battery widget + shortcut buttons using `widgetkit`; elevated actions arrive through `WidgetAction` contributions (`full` only) | widgetkit, device, feature-api | M, U (state mapping) |
-| `:feature:photo-finder` | F10 | Picker mode (PS): hashing, similar labelling, compare, system delete request | scan, designsystem, safety | U, M |
+| Module | Status | Req | Notes | Depends on | Tests |
+|---|---|---|---|---|---|
+| `:feature:battery` | built | F1 | `BatteryReader`; capacity estimate hidden without a known design capacity and labelled "estimate"; cycle count only when reported (API 34 guard) | device, designsystem, feature-api | U (no invented numbers), UI, S, M |
+| `:feature:shortcuts` | built | F2 | Buttons via `SystemScreens`; fallback message when unresolved | device, designsystem, feature-api | U (null resolver), UI |
+| `:feature:memory` | built | F6 | `MemoryReader`; no kill button | device, designsystem, feature-api | U, UI |
+| `:feature:brightness` | planned | F5 | Presets, previous values stored, WRITE_SETTINGS via `AccessManager`; removable from `play` in one line | access, device, designsystem, feature-api | U (20% mapping, restore), M |
+| `:feature:cache-helper` | planned | F4 | Launcher-intent app list (`<queries>` here, not QUERY_ALL_PACKAGES), optional usage-access sizes, guided queue, list-detail on medium+ | access, device, designsystem, feature-api | U (queue order), I, M |
+| `:feature:widget` | planned | F3 | Battery widget + shortcut buttons using `widgetkit`; elevated actions arrive through `WidgetAction` contributions (`full` only) | widgetkit, device, feature-api | M, U (state mapping) |
+| `:feature:photo-finder` | planned | F10 | Picker mode (PS): hashing, similar labelling, compare, system delete request | scan, designsystem, safety, feature-api | U, M |
 
 ### B2. Advanced layer (`advanced/*`: PC or PP, `fullImplementation` only, never in `play`)
-Nothing outside `advanced/*` and `:app` may depend on these. They plug in via `@IntoSet`. Manifest entries live in the module's own manifest and merge only into `full`. Promotion of a PC module to `play`: `architecture.md` 5.1.
+All are planned. Nothing outside `advanced/*` and `:app` may depend on these. They plug in via `@IntoSet`. Manifest entries live in the module's own manifest and merge only into `full`. Promotion of a PC module to `play`: `architecture.md` 5.1.
 
 | Module | Class | Responsibility | Manifest (merged only in `full`) | Depends on | Tests |
 |---|---|---|---|---|---|

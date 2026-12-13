@@ -16,29 +16,30 @@ Owner: QA Director with the Android Architect. Inputs: `requirements.md` (X, D, 
 |---|---|---|---|
 | U | JVM unit | `./gradlew test` | JUnit4, fakes, `Flow` assertions on injected dispatchers |
 | UI | Compose behavior | JVM (Robolectric, `test` source set) | Semantic matchers first, `testTag` only if more than three matchers are needed; always verify state restoration |
-| S | Screenshot | JVM | Official Compose Preview Screenshot Testing through AGP test suites (AGP 9.5.0-alpha03 or later; the template is on 9.5.3); fallbacks Roborazzi, then Paparazzi (3 attempts in total). Reference images are updated only after the owner has viewed the diffs |
+| S | Screenshot | JVM | Compose Preview Screenshot Testing (official, experimental) through an AGP test suite. Applied to apps only: library UI is covered in `catalog`. Reference images are updated only after the owner has viewed the diffs |
 | C | Contract suite | JVM | One reusable suite per contract (`AccessProvider`, `AdsProvider`, `ConsentProvider`, `FeatureEntry` registry) run against every implementation, fakes included |
-| I | Instrumented | A063 | `androidTest`; real platform APIs, activity recreation, Room in-memory when a database exists |
-| M | Manual | A063, `catalog` app for libraries | Checklist in the PR; used where no automated check exists (haptics, widget placement, system screens) |
-| E2E | End to end | A063 | About 5% of all tests: a few whole journeys; UI Automator only where system UI is involved (permission screens, notification shade); Dropshots only for edge-to-edge or other system-UI screenshots |
+| I | Instrumented | A063 | **Not in use yet**: no `androidTest` source exists. Until the first app feature that needs one adds it, every I check in this document is a manual check from the checklist on [#57](https://github.com/tutushubham/phone-optimizer/issues/57) |
+| M | Manual | A063, `catalog` app for libraries | Checklist as a comment on the card; a check that has not run is listed there and the card stays in Testing. Used where no automated check exists (haptics, widget placement, system screens) |
+| E2E | End to end | A063 | Manual until instrumented tests exist. Then about 5% of all tests: a few whole journeys; UI Automator only where system UI is involved |
 
-JaCoCo runs in every module that has tests; coverage is reported, not gated.
+Only the pure Kotlin library modules (`model`, `scan`) produce a JaCoCo coverage report. Android modules produce none, and coverage is not gated.
 
 ## 3. Verification tiers for layout, posture and fold (FD6)
 | Tier | Technique | Covers | Cannot cover |
 |---|---|---|---|
-| T0 | Pure unit tests of `layoutFor(adaptiveInfo)` over a size x posture matrix | Layout choice, ad-slot policy per posture | Rendering |
-| T1 | Multi-preview annotations (`@PreviewAdaptive`: compact, medium, expanded, book, tabletop via fake `AdaptiveInfo`; `@Preview(device=...)` for window size only). `android preview list/render` renders `@Preview` to PNG without a device | Visual review in the agent loop | Real posture events |
+| T0 | Pure unit tests of `AdaptiveInfo.of` and `navigationFor(info)` over size x posture (`adaptiveMatrix`) | Width and height class, posture, bar or rail; ad-slot policy once ads exist | Rendering |
+| T1 | Multi-preview `@PreviewAdaptive` (compact, medium, expanded; in `testing`). Postures are rendered by passing an `AdaptiveInfo` or fold provider. `android preview render` works but downloads about 340 MB on first use and no build step uses it | Visual review in the agent loop | Real posture events |
 | T2 | Screenshot tests (S) with the matrix in section 4 | Clipping, overlap, ad-slot geometry, hinge avoidance with simulated bounds | Real hinge behavior, device cutouts |
 | T3 | Robolectric + Compose tests with `@Config` size qualifiers and `DeviceConfigurationOverride`; `androidx.window:window-testing` `FoldingFeature` factories test the `FoldingFeature` to `Fold` mapping (`WindowFoldProviderTest`) and drive layouts through `MutableFoldProvider` | Posture changes recompose correctly, state restoration across recreation | The live path from `WindowInfoTracker` to `WindowFoldProvider` (the publisher rule does not work under Robolectric, #7; checked on VER-1 #33); manufacturer behavior |
 | T4 | A063 (not foldable, API 35): instrumented activity-recreation test (FD3); `adb shell wm size` / `wm density` to widen the dp width toward medium and expanded, always restored afterwards | Real rendering at larger dp widths, performance | Hinge, posture |
 | T5 (later, **owner approval**) | Emulator with a foldable or resizable image and fold-posture controls; needs the `emulator` package and a system image (about 1 to 2 GB) through `android sdk` / `android emulator`, which this machine deliberately does not have | Live fold and unfold, posture transitions, multi-window, resize | Real hardware quirks |
 | T6 (later) | A real foldable, borrowed or bought by the owner | All of the above on hardware: hinge, cutouts, thermal, performance | n/a |
 
-T0 to T4 need no new hardware; T5 and T6 come later. Acceptance mapping: FD1, FD2, FD4, FD5 need T0 to T3; FD3 needs T3 and T4, then T5 and T6; FD6 is this document. Residual risk is accepted until T5 and T6 are done.
+T0 to T4 need no new hardware; T5 and T6 come later. Acceptance mapping: FD1, FD2, FD4, FD5 need T0 to T3, with the live posture path checked on VER-1 #33; FD3 needs T3 and T4, then T5 and T6; FD6 is this document. Residual risk is accepted until T5 and T6 are done.
 
 ## 4. Screenshot matrix
-Key screens and every `designsystem` component are covered; the posture lab in the `catalog` app is the injection harness.
+Done now: `catalog` renders its library screens at 400, 610 and 900 dp wide, mostly one height each, with book and tabletop folds, dark and font scale 2.0 variants; app screenshot tests exist for features that have a `screenshotTest` source set (battery). The rest of this section is the target for a screen or component when it is next touched.
+The posture lab in the `catalog` app is the injection harness.
 - Screen level, Standard posture: widths 400, 610, 900 dp x heights 400, 500, 1000 dp (the `testing-setup` matrix).
 - Posture: book and tabletop at 610 and 900 dp wide, with simulated fold bounds and occlusion.
 - Variations at 400 x 500: dark theme, font scale 1.5, RTL, and the `play` ad-slot states (fake creative, no creative, long label).
@@ -50,7 +51,7 @@ Test types per module are in the Tests column of `modules.md`. Rules beyond that
 | Module | Must be proven |
 |---|---|
 | `model`, `scan`, `feature-api` | U: value semantics, cancellation of a `Scanner`, `PathPolicy` never allows other apps' private data, registry requires a `distributionClass` |
-| `designsystem` | S and UI for every component state; T0 matrix for `layoutFor`; brand-swap catalog screen proves no app branding; manifest has no permissions |
+| `designsystem` | S and UI for every component state; T0 matrix for `navigationFor`; brand-swap catalog screen proves no app branding; manifest has no permissions |
 | `prefs`, `device` | U with fakes; `device` readers also I on A063; "not available" instead of a crash for unresolved settings intents |
 | `haptics` | U for settings and system-haptic gating; M for feel |
 | `access`, `onboarding` | C for `AccessProvider`; UI for skip and re-prompt at first use; consent step slot present only when supplied; I for WRITE_SETTINGS and usage-access state on A063 |
@@ -86,8 +87,3 @@ CI builds and tests both flavors on every change; a merged-manifest check per fl
 | Ads and consent | none (NoOp) | fake provider and fake consent in `playDebug`: consent before any request, banned contexts reject slots, no shift of controls on posture change (FD5) |
 | Device run on A063 | `fullDebug`: Wave A and Wave B journeys | `playDebug`: the Play-safe journeys and the consent step |
 Each guard has a violation test (section 1).
-
-## Open questions
-- Whether the official Compose Preview Screenshot Testing is stable enough on AGP 9.5.3 in this setup (fallbacks are listed in section 2); the first library spike records the result.
-- `android preview render` fidelity versus the screenshot tool, to be recorded by the first spike.
-- Whether JaCoCo coverage should become a gate once the first modules exist.

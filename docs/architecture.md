@@ -7,7 +7,7 @@ Two repos plus the factory repo. Libraries are built and tested first, then cons
 
 ```
 android-libs  (one repo, many independently versioned artifacts)
-  model  feature-api  designsystem(+adaptive)  prefs  device  haptics  access  onboarding
+  model  feature-api  designsystem(+adaptive)  prefs  device  haptics  access  disclosure  onboarding
   safety  settings  widgetkit  ads-api  ads-ui  ads-fake  scan  ads-admob(later)  testing
   catalog (sample app, not published)   build-logic   [bom after the first stable set]
         |  composite build from source at a pinned commit (local and CI); published artifacts from the first release
@@ -27,10 +27,10 @@ Owner decision (2026-12-10): the app comes first. v0.1 is the first build on the
 
 - Libraries: only built ones (`model`, `designsystem`, `feature-api`, `device`; `prefs` and `haptics` if the shell needs them). No new library module until the app consumes the existing ones.
 - Delivery: `fullDebug`, debug-signed, installed on A063 with adb. Nothing is released or published.
-- Deferred until v0.1 is in use, each built when its feature card is next: ads (`ads-api`, `ads-ui`, `ads-fake`: LIB-10 #18, APP-3 #19; `ads-admob` #34), `scan` (#26), `onboarding` (#52), the access disclosure (#53), and further fold and posture work (posture sweep in #24, VER-1 #33, per-screen posture previews). What is already built stays.
+- Deferred until v0.1 is in use, each built when its feature card is next: ads (`ads-api`, `ads-ui`, `ads-fake`: LIB-10 #18, APP-3 #19; `ads-admob` #34), `onboarding` (#52) and further fold and posture work (posture sweep in #24, VER-1 #33, per-screen posture previews). What is already built stays.
 - After v0.1: F4 (needs only `access`) and F5 (needs `access` and `safety`, since it changes a system setting), then WA-6 integration. Optional access is asked at first use (X1); onboarding is not in Wave A.
 
-Inside a module: public API in the module root package or `api`, implementation `internal` (Kotlin `explicitApi()` on all libraries), Compose in `ui`. State is hoisted to ViewModels (`StateFlow`); screens are stateless composables that read `LocalAdaptiveInfo` (section 7), so tests and previews can inject any size or posture.
+Inside a module: public API in the module root package or `api`, implementation `internal` (Kotlin `explicitApi()` on all libraries), State is hoisted to ViewModels (`StateFlow`); screens are stateless composables that take an `info: AdaptiveInfo` parameter, defaulting to `rememberAdaptiveInfo()` (section 7), so tests and previews can inject any size or posture.
 
 ## 2. Layout decision
 ### 2.1 One library repo, many modules, plus an app repo
@@ -73,7 +73,7 @@ Rejected: Nexus (a service to run for one owner); mavenLocal as a channel (local
 | Changelog | One `CHANGELOG.md` per module, written at release |
 
 ### 2.5 Standalone tests and the catalog app
-- Each module: JVM unit tests, Robolectric Compose tests where it has UI, screenshot tests for UI modules, and an API/contract test suite where it defines a contract (`AdsProvider`, `AccessProvider`). CI job per module runs `:module:check` with only that module's dependencies on the classpath (matrix generated from `./gradlew listModules`).
+- Each module: JVM unit tests, Robolectric Compose tests where it has UI, screenshot tests of library UI in `catalog` (the screenshot plugin is applied to apps only), and an API/contract test suite where it defines a contract (`AdsProvider`, `AccessProvider`). CI job per module runs `:module:check` with only that module's dependencies on the classpath (matrix generated from `./gradlew listModules`).
 - **`catalog`**: one installable app in the library repo, one isolated screen per library using only that library's public API (plus `designsystem`). It is the manual (M) test on the phone and the screenshot gallery, and serves as the sample app per library. If it grows past about 15 screens, split into per-library samples.
 - Foundation gate: no library is consumed by the app until its unit tests, screenshot tests and catalog screen are green at the pinned commit. Publishing is required only before an app release.
 
@@ -82,7 +82,7 @@ Rejected: Nexus (a service to run for one owner); mavenLocal as a channel (local
 |---|---|
 | LR1 | Libraries never depend on the app repo and contain no app identity (name, About or help copy, app package). Root package is the library's own |
 | LR2 | Libraries are **DI-agnostic**: no Hilt/Koin dependency; contracts take interfaces and lists in constructors. The app does the wiring. (Keeps catalog and tests simple and any consumer free to choose DI) |
-| LR3 | Layers inside libraries, lower never depends on higher. L0 `model`. L1 `designsystem`, `prefs`, `device`, `scan`, `feature-api`, `ads-api`. L2 `haptics`, `access`, `safety`, `widgetkit`, `ads-ui`, `ads-fake`. L3 `onboarding`, `settings`, `ads-admob` (optional). `testing` is test-only |
+| LR3 | Layers inside libraries, lower never depends on higher. L0 `model`. L1 `designsystem`, `prefs`, `device`, `scan`, `feature-api`, `ads-api`. L2 `haptics`, `access`, `disclosure`, `safety`, `widgetkit`, `ads-ui`, `ads-fake`. L3 `onboarding`, `settings`, `ads-admob` (optional). `testing` is test-only |
 | LR4 | Public API explicit (`explicitApi()`); implementation `internal` |
 | LR5 | No library manifest declares a Play-problematic permission. `INTERNET` and `AD_ID` appear only in `ads-admob` (later). Restricted code is not in the library repo (it stays in the app repo `advanced/*`) |
 | LR6 | Every module builds and tests alone (per-module CI job) |
@@ -135,7 +135,7 @@ A single policy file `distribution-policy` at the repo root (allowed classes, ba
 | `ads-admob` (**later**, after vetting and an account; not created yet) | AdMob adapter: `AdMobAdsProvider`, UMP-backed `ConsentProvider`, `AdRenderer`; manifest: `INTERNET`, `AD_ID`, AdMob app-id meta-data. Must pass `AdsProviderContract` with test ad unit ids | AdMob and UMP SDKs |
 
 ### 6.2 Adaptive slot placement
-Screens never position ads. The `designsystem` scaffold exposes ad areas and chooses geometry from `AdaptiveInfo`:
+Screens never position ads. The `designsystem` scaffold has no ad areas yet; LIB-10 adds them, and they choose geometry from `AdaptiveInfo`:
 | Situation | Slot placement |
 |---|---|
 | Compact, portrait | One anchored adaptive banner above the bottom bar, only on List/Browse contexts, with spacing from controls |
@@ -150,16 +150,16 @@ Screens never position ads. The `designsystem` scaffold exposes ad areas and cho
 3. Catalog screen toggles NoOp <-> Fake live on the phone.
 
 ### 6.4 Where the AdMob adapter plugs in later
-New library module `ads-admob` (no existing module changes) -> app `build.gradle` adds `playImplementation(io.github.tutushubham:ads-admob:x.y.z)` -> `src/play/.../PlayBindings` binds `AdsProvider`, `ConsentProvider` and `AdRenderer` to it -> the `play` merged manifest then contains `INTERNET` and `AD_ID` from that module and nothing else of its own; the guard's allow-list for `play` changes in the same PR and is fixed when the SDK is vetted. Adding the adapter also needs: AdMob account, UMP consent message, Play Console ads declaration and data-safety update, privacy policy (owner actions and later issues).
+New library module `ads-admob` (no change to existing modules beyond the ad areas LIB-10 adds to `designsystem`) -> app `build.gradle` adds `playImplementation(io.github.tutushubham:ads-admob:x.y.z)` -> `src/play/.../PlayBindings` binds `AdsProvider`, `ConsentProvider` and `AdRenderer` to it -> the `play` merged manifest then contains `INTERNET` and `AD_ID` from that module and nothing else of its own; the guard's allow-list for `play` changes in the same PR and is fixed when the SDK is vetted. Adding the adapter also needs: AdMob account, UMP consent message, Play Console ads declaration and data-safety update, privacy policy (owner actions and later issues).
 
 ## 7. Adaptive and foldable architecture (FD1 to FD6)
-### 7.1 The adaptive layer (in `designsystem`, package `adaptive`)
+### 7.1 The adaptive layer (in `designsystem`)
 | Piece | Purpose |
 |---|---|
 | `AdaptiveInfo` (plain data) | `widthClass`, `heightClass`, `posture` (Flat, Book, Tabletop), `fold` (bounds, orientation, half-opened, separating, occluding; null if none) |
 | `rememberAdaptiveInfo()` | Builds it from the window size and the fold reported by a `FoldProvider`; the default `WindowFoldProvider` reads Jetpack WindowManager `WindowInfoTracker`. `FoldingFeature` gives state, orientation, occlusion type, `isSeparating` and bounds, **not** the hinge angle. Tabletop = HALF_OPENED + HORIZONTAL; book = HALF_OPENED + VERTICAL; dual-screen devices count as separating even when FLAT |
 | `LocalFoldProvider` + `MutableFoldProvider` | Tests, previews and screenshot tests set any fold without hardware, or pass an `AdaptiveInfo` straight to a layout. This is what makes foldable behavior verifiable without a foldable |
-| `AdaptiveScaffold` | Nav bar (compact) -> rail (medium and up) (`NavigationSuiteScaffold`); ad areas (6.2); insets |
+| `AdaptiveScaffold` | Nav bar (compact) -> rail (medium and up), chosen by `navigationFor(info)` (`NavigationSuiteScaffold`). No ad areas yet (6.2) and no insets: the app handles insets and edge-to-edge (`AppShell`) |
 | `HingeSafe` | Exposes the fold bounds and safe zone (bounds plus 16dp) in local coordinates and keeps children out of the zone when the fold is separating or occluding |
 | `TwoPane(first, second)` | A separating fold is the boundary (side by side or above and below), else split by width; no side-by-side pane under 320dp, own gutters and scroll per pane. List-detail routing is not in the library: the app uses Navigation 3 scenes |
 | `TabletopLayout(top, bottom)` | Content above a separating horizontal fold, controls below, **placed by hinge bounds, never a 50/50 split** (per the official tabletop guidance); otherwise one scrolling column |
@@ -169,7 +169,7 @@ New library module `ads-admob` (no existing module changes) -> app `build.gradle
 Verified versions on Google Maven (2026-11-27): `androidx.window:window` 1.5.1 stable (1.6.0-alpha05 exists), Compose Material 3 Adaptive 1.3.0 stable (1.4.0-alpha03 exists), `material3-window-size-class` 1.5.0 stable.
 
 ### 7.2 Verification
-The tiers T0 to T6 (what each covers and cannot cover), the screenshot matrix and the per-module, per-feature and per-flavor test plans are in `testing-strategy.md`. The adaptive layer is built so every tier can inject any size and posture through `ProvideAdaptiveInfo`.
+The tiers T0 to T6 (what each covers and cannot cover), the screenshot matrix and the per-module, per-feature and per-flavor test plans are in `testing-strategy.md`. The adaptive layer is built so every tier can inject any size and posture through an `info: AdaptiveInfo` parameter or `LocalFoldProvider`.
 
 ## 8. CI guards (small Gradle tasks and scripts; no new tooling unless a rule outgrows them)
 | Repo | Check | Covers |
@@ -196,8 +196,7 @@ The factory finds reusable code through its `registry/modules.yml` (fields liste
 ## 12. Open questions
 - Owner: PC items stay out of `play` until a Play declaration is decided.
 - Owner approval needed to install the emulator (about 1-2 GB) when foldable verification (T5) starts; a real foldable (T6) is the owner's call.
-- Which stable WindowManager / Material 3 Adaptive release contains `collectFoldingFeaturesAsState` and `currentWindowAdaptiveInfoV2`.
-- With posture work, after v0.1: `window-testing` APIs; hinge-aware behavior of the Navigation 3 list-detail scene strategy; `adb shell wm size` widening on A063.
+- With posture work, after v0.1: hinge-aware behavior of the Navigation 3 list-detail scene strategy; `adb shell wm size` widening on A063.
 - Before the first release: GitHub Packages Free plan quota (500 MB storage, 1 GB transfer per month), the package Actions-access setting for app CI, authenticated reads of private packages.
 - Large-screen orientation-lock behavior at targetSdk 36.
 - Whether the AdMob SDK adds `ACCESS_NETWORK_STATE` to the `play` manifest.

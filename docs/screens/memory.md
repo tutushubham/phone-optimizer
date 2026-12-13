@@ -3,7 +3,7 @@ Req: F6.1, F6.2 | Access: L0 | Route: Home > Memory
 ## Purpose
 Show total and available RAM and the low-memory flag; explain that Android manages memory.
 ## Layout
-Header "2.9 GB available of 7.4 GB (reported)" with a plain `LinearProgressIndicator` for used share (real value). Rows: Total, Available, Low-memory state, Threshold (`ActivityManager.getMemoryInfo`). Explainer card: "Android keeps apps in memory so they open fast and frees them when needed. Memory that looks used is usually cache released on demand." Medium: values left, explainer right.
+Header "2.9 GB available of 7.4 GB (reported)" with a plain `LinearProgressIndicator` for used share (real value). Rows: Total, Available, Low-memory state. Explainer card: "Android keeps apps in memory so they open fast and frees them when needed. Memory that looks used is usually cache released on demand." Medium: values left, explainer right.
 ## States
 | State | Behavior |
 |---|---|
