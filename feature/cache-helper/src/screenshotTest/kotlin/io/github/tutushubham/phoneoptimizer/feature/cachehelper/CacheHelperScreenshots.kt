@@ -85,5 +85,5 @@ fun TabletopQueue() =
         running,
         width = 700,
         height = 800,
-        fold = Fold(IntRect(0, 400, 700, 400), FoldOrientation.Horizontal, halfOpened = true),
+        fold = Fold(IntRect(0, 1050, 1838, 1050), FoldOrientation.Horizontal, halfOpened = true),
     )
