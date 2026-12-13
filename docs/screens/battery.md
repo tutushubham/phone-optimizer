@@ -8,11 +8,12 @@ Show exactly what the phone reports about the battery; explain limits.
 - Section "Capacity estimate" (see states). Section "About these numbers" (expandable, 3 lines).
 - Medium: rows left, explainer right. Expanded: header + two columns.
 ## Components
-`MediumTopAppBar`, `ListItem`, `ProvenanceLabel`, `Card`, expandable section (`ListItem` + `AnimatedVisibility`).
+Headline title (as Memory), plain rows (label above value, then `SourceLabel`, the library's `ProvenanceLabel`), `StateCard` for the health caution, `OutlinedCard` with a clickable heading and `AnimatedVisibility` for the explainer. A missing value has no source label.
 ## States
 | State | Behavior |
 |---|---|
 | Normal | Live updates while visible (F1.4) |
+| Loading | "Reading the battery" and the explainer; no values, no "Not reported" before the first reading |
 | Cycle count not populated | "Cycle count: Not reported by this phone" (F1.2); never 0 |
 | Cycle count populated | Number + "Reported by phone" |
 | Design capacity unknown | Estimate section absent; one line "Capacity estimate is hidden because this phone does not report its design capacity" (F1.3). No percentage anywhere |

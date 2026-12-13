@@ -30,7 +30,7 @@ class RegisteredFeaturesTest {
         hilt.inject()
         // Carried from #13: a registry with nothing in it would pass the class check on nothing.
         assertTrue("no feature registered", entries.isNotEmpty())
-        assertEquals(setOf("memory", "shortcuts"), entries.map { it.id.value }.toSet())
+        assertEquals(setOf("battery", "memory", "shortcuts"), entries.map { it.id.value }.toSet())
         assertEquals(emptyList<String>(), DistributionGate.violations(entries, DistributionGate.allowed))
     }
 }

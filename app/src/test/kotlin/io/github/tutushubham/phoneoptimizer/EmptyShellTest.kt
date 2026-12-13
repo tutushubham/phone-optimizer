@@ -8,6 +8,7 @@ import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import dagger.hilt.android.testing.HiltTestApplication
 import dagger.hilt.android.testing.UninstallModules
+import io.github.tutushubham.phoneoptimizer.feature.battery.BatteryModule
 import io.github.tutushubham.phoneoptimizer.feature.memory.MemoryModule
 import io.github.tutushubham.phoneoptimizer.feature.shortcuts.ShortcutsModule
 import org.junit.Assert.assertTrue
@@ -19,7 +20,7 @@ import org.robolectric.annotation.Config
 
 /** The real graph with every feature module uninstalled (a build without features): Home shows its empty state. */
 @HiltAndroidTest
-@UninstallModules(ShortcutsModule::class, MemoryModule::class)
+@UninstallModules(ShortcutsModule::class, MemoryModule::class, BatteryModule::class)
 @RunWith(RobolectricTestRunner::class)
 @Config(application = HiltTestApplication::class)
 class EmptyShellTest {
