@@ -1,5 +1,6 @@
 # Screen: Batch cache clear (Wave B, F7)
 Req: F7.0-F7.3 | Access: L2 (Shizuku) | Route: Tools > Advanced > Batch cache clear
+Per-app selection holds only if spike F7.0 finds a per-app route (`requirements.md` F7.1).
 ## Purpose
 Clear caches of many apps at once, with real before/after measurement. Never clears app data.
 ## Layout

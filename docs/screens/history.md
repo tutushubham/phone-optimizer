@@ -3,7 +3,7 @@ Req: X10 | Access: L0 | Route: Settings > History; latest entry on Home
 ## Purpose
 Show what the app did and what the result was: what, when, how many, result. Local only.
 ## Layout
-`LazyColumn` of entries grouped by day: icon, title ("Batch cache clear"), result line ("8 apps, freed 312 MB (measured)"), time. Tap opens entry detail (items, failures, source/tool). Medium+: list and detail panes. Filter chips by feature.
+`LazyColumn` of entries grouped by day: icon, title ("Batch cache clear"), result line ("8 apps, freed 312 MB (measured)"), time. Tap opens entry detail: feature, date and time, status, count, and the measured value when there is one. Item names and failures are not stored: a result screen lists its failures from the run it has just made. Medium+: list and detail panes. Filter chips by feature.
 ## States
 | State | Behavior |
 |---|---|
@@ -20,4 +20,4 @@ Show what the app did and what the result was: what, when, how many, result. Loc
 ## Events
 Defines the local entry fields: feature, timestamp, count, result (measured value or "No measurable change"), status (done, partial, interrupted, cancelled, undone).
 ## Acceptance
-Last actions listed (I, X10); no personal file names beyond paths the user selected, and entry details stay on the device.
+Last actions listed (I, X10); the log holds no file or app names, and entries stay on the device.
