@@ -6,7 +6,7 @@ Status: the owner approved the layout and the plan. Versions checked 2026-11-27 
 | Area | Choice | Version | Repo | Why / alternative rejected |
 |---|---|---|---|---|
 | Language/UI | Kotlin, Jetpack Compose, Material 3 | M3 1.5.0 stable (BOM-managed) | both | Template baseline. Expressive APIs are wrapped inside `designsystem`, so UX decisions (`design-system.md`) do not touch other modules |
-| Adaptive and fold | `material3-window-size-class` 1.5.0, Compose Material 3 Adaptive (`adaptive`, `adaptive-layout`, `adaptive-navigation`) **1.3.0 stable** (1.4.0-alpha03 exists), Jetpack WindowManager `androidx.window:window` **1.5.1 stable** (1.6.0-alpha05 exists), `window-testing` for tests | verified on Google Maven | libs (`designsystem`) | Official; list-detail scaffolds, `collectFoldingFeaturesAsState()`, `FoldingFeature` (state, orientation, occlusion, `isSeparating`, bounds; no hinge angle). Only `designsystem` uses them; apps get `AdaptiveInfo`. New `mediaQuery`/posture API is experimental: not used |
+| Adaptive and fold | Jetpack WindowManager `androidx.window:window` **1.5.1**, Material 3 `material3-adaptive-navigation-suite` (BOM-managed), `window-testing` for tests. Material 3 Adaptive list-detail is not a dependency: the Navigation 3 adaptive artifact is not chosen yet, and the card that builds list-detail vets it and checks its hinge behaviour | | libs (`designsystem`) | Official; `FoldingFeature` (state, orientation, occlusion, `isSeparating`, bounds; no hinge angle). Only `designsystem` uses them; apps get `AdaptiveInfo`. New `mediaQuery`/posture API is experimental: not used |
 | Navigation | Navigation 3 (skill `navigation-3`) | 1.2.2 | app, libs (`feature-api`) | Features contribute destinations through `FeatureEntry` |
 | DI | **Hilt** (KSP) in the **app repo only**; libraries are DI-agnostic (constructor injection, lists/interfaces) | 2.60.1, KSP 2.3.15 | app | Builds on AGP 9.5.3 with Kotlin 2.4.21 (APP-1 #12, first attempt). `@IntoSet` multibinding builds the feature/access registries and lets a flavor include or omit a module without code change. Rejected for libraries: forcing Hilt on every consumer and on standalone tests. Rejected: Koin 4.2.2 (runtime failures, flavor wiring by hand), manual DI |
 | Async/state | Kotlin coroutines + Flow, ViewModel + `StateFlow`, unidirectional data flow | AndroidX/JetBrains | both | Standard; scans cancellable, off main thread (X13) |
@@ -34,8 +34,8 @@ Status: the owner approved the layout and the plan. Versions checked 2026-11-27 
 |---|---|---|
 | Lint/format | ktlint (template, MIT, active) + Android Lint | detekt (Apache-2.0, active) **deferred** until a rule ktlint/Lint cannot express |
 | Unit (JVM) | JUnit 4.13.2 (template), kotlinx-coroutines-test, hand-written fakes; Turbine for Flow (Apache-2.0, vet at first use) | Logic in pure-Kotlin modules |
-| Compose UI + adaptive on JVM | Robolectric + `compose-ui-test-junit4` with `@Config(qualifiers=...)`, `window-testing` (`FoldingFeature` test factories, publisher rule) (Apache-2.0, vet at first use) | Runs without emulator; size qualifiers and injected `AdaptiveInfo` |
-| Screenshot tests | **Compose Preview Screenshot Testing (official)**, AGP test suites (`testOptions { screenshotTests }`), recommended by the `testing-setup` skill for AGP >= 9.5.0-alpha03 (template is 9.5.3). Fallback 1 **Roborazzi** (Apache-2.0, Robolectric-based). Fallback 2 Paparazzi 1.3.5 stable (Apache-2.0) | Official tool first (reuse before building); try in this order, max 3 attempts total |
+| Compose UI + adaptive on JVM | Robolectric + `compose-ui-test-junit4` with `@Config(qualifiers=...)`, `window-testing` (`FoldingFeature` test factories; its publisher rule delivers nothing under Robolectric) (Apache-2.0, vet at first use) | Runs without emulator; size qualifiers and injected `AdaptiveInfo` |
+| Screenshot tests | **Compose Preview Screenshot Testing (official)** 0.0.1-alpha17, AGP test suite | Chosen in LIB-2; applied to apps only (`catalog`, app features) |
 | Preview rendering | `android preview list/render` (Android CLI; PNG without a device or IDE) | Always `--no-metrics` |
 | Instrumented | AndroidX Test + Compose UI test on the physical A063 (adb, USB) | Emulator only for foldable verification (owner approval, about 1-2 GB) |
 | CI | GitHub Actions, one workflow per repo: `build test lint ktlintCheck` (libraries: per-module matrix; app: `full` and `play`) plus the guards in `architecture.md` section 8 | Same as template |
@@ -69,10 +69,8 @@ Library repo: `android-cli`, `testing-setup`, `adaptive`, `edge-to-edge`, `andro
 | AdMob SDK, UMP | Google terms | not vetted | Not added |
 
 ## Open questions
-- Official screenshot testing, Roborazzi and Paparazzi on AGP 9.5.3; `android preview render` on our projects.
-- Which stable adaptive/WindowManager release has `collectFoldingFeaturesAsState` and `currentWindowAdaptiveInfoV2`; `window-testing` APIs.
 - Material 3 Expressive: in stable 1.5.0 or only in alpha (1.6.0-alpha01 exists).
 - Shizuku client size and whether a `UserService` is required (spike).
-- Robolectric and Turbine licence and version; ABI validator for Android libraries before 1.0.
+- Turbine licence and version, at first use.
 - GitHub Packages quotas and the Actions-access setting; GitHub Actions minutes on the owner's plan.
 - AdMob SDK permissions (`ACCESS_NETWORK_STATE`).

@@ -98,7 +98,7 @@ Feature specs use the pattern names below; the library components that implement
 | Dialogs | `AlertDialog` (confirm), `ModalBottomSheet` (preview+confirm) | stable | destructive flows |
 | Feedback | `Snackbar` (with Undo), `LinearProgressIndicator`, `CircularProgressIndicator`; `LoadingIndicator` optional | stable / experimental | all |
 | Pager/Stepper | `HorizontalPager` + dots | stable | Onboarding |
-| Adaptive | `NavigationSuiteScaffold`, list-detail and supporting-pane via Navigation 3 scene strategies per the adaptive skill (decision D12), `currentWindowAdaptiveInfo()` | adaptive 1.3.0 stable | shell, lists |
+| Adaptive | `AdaptiveScaffold` (over `NavigationSuiteScaffold`), `rememberAdaptiveInfo()`, list-detail and supporting-pane via Navigation 3 scene strategies per the adaptive skill (decision D12) | navigation suite stable; scene artifact not chosen | shell, lists |
 | Widget | Jetpack Glance | n/a | Widget |
 | Icons | Material Symbols as vector drawables | n/a | all |
 

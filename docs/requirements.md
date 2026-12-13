@@ -53,15 +53,15 @@ Story: reduce the tapping when clearing caches app by app.
 
 ## F7 Batch cache clear (Wave B, L2) [spike]
 Story: clear caches of many apps in one go.
-- F7.0 Spike: determine on A063 which shell route clears other apps' caches (candidate: package-manager cache trim) and that it never deletes user data. Output: result recorded in the issue.
-- F7.1 User selects apps (or "all by size"); a preview shows apps and estimated sizes; confirmation required. AC: no action without confirm (I).
+- F7.0 Spike: determine on A063 which shell route clears other apps' caches (candidate: package-manager cache trim), **whether it works per app or only for all apps at once**, and that it never deletes user data. Output: result recorded in the issue.
+- F7.1 User selects apps (or "all by size"); a preview shows apps and estimated sizes; confirmation required. If F7.0 finds only an all-apps trim, there is no per-app selection: preview the total, confirm, trim all, and the owner is told before it is built. AC: no action without confirm (I).
 - F7.2 Reports the measured freed space (before/after), not an estimate. AC: M.
 - F7.3 Never uses any command that clears app data (not just cache). AC: code review plus test that blocks such commands (U).
 - Permissions: Shizuku permission (L2). Denied/not running: show setup guide and fall back to the F4 guided queue.
 
 ## F8 Stop background apps (Wave B, L2) [spike]
-- F8.0 Spike: confirm force-stop via elevated shell works on A063 and what restarts.
-- F8.1 Lists candidate apps, excludes a protected list (system UI, launcher, keyboard, phone/dialer, this app, and user-defined). AC: protected apps never offered (U).
+- F8.0 Spike: confirm force-stop via elevated shell works on A063 and what restarts, and which list of apps can be shown (running processes through the shell, or recently used apps through usage access) and what that list can honestly be called.
+- F8.1 Lists candidate apps (from the source F8.0 proves, named on screen), excludes a protected list (system UI, launcher, keyboard, phone/dialer, this app, and user-defined). AC: protected apps never offered (U).
 - F8.2 Preview, confirm, then stop; shows which apps were stopped and a note that they may restart. AC: M.
 - F8.3 Copy never promises faster performance or more free RAM; may show before/after available RAM as a measurement. AC: copy review.
 - Permissions: L2. Denied: deep-link to the app's App Info (Force stop is one tap there).
@@ -83,9 +83,9 @@ Story: clear caches of many apps in one go.
 - Permissions: READ_MEDIA_IMAGES (and VIDEO for large videos). Denied: photo-picker mode (user selects a set to compare).
 
 ## F11 Large files (Wave B, L1)
-- F11.1 Lists largest files (media via MediaStore; Downloads; with All-files access, other folders). AC: sorted by size, paths shown (M).
+- F11.1 Lists largest files (media via MediaStore; a folder the user picks; with All-files access, Downloads and other folders). Without All-files access an app does not see other apps' downloads ([media store](https://developer.android.com/training/data-storage/shared/media)). AC: sorted by size, paths shown (M).
 - F11.2 Delete or open-in-system-viewer with confirmation. AC: confirm required (I).
-- Permissions: READ_MEDIA_*, All-files (optional). Denied: media and Downloads only.
+- Permissions: READ_MEDIA_*, All-files (optional). All-files denied: media and a picked folder only. Media denied too: a picked folder only.
 
 ## X Cross-cutting
 - X1 Onboarding: explains each access (what, why, what stops working if skipped), requests it there, can be skipped; a feature that needs a skipped access asks again at first use. AC: skip then use feature shows the prompt (I, M).
@@ -115,7 +115,7 @@ Classes: **PS** Play-safe (no restricted permission, expected to pass review); *
 | F6 memory info | PS | no permission | yes |
 | F10 photo finder, picker mode | PS | Photo Picker, no broad permission | yes |
 | F10 photo finder, whole library (READ_MEDIA_IMAGES) | PC | declaration must show picker is insufficient | removable |
-| F11 large files, media/Downloads only | PC | READ_MEDIA_* | removable |
+| F11 large files, media and picked folder only | PC | READ_MEDIA_* | removable |
 | F11 large files, All-files part | PP | MANAGE_EXTERNAL_STORAGE | no |
 | F7 batch cache clear (Shizuku) | PP | elevated shell | no |
 | F8 stop background apps (Shizuku) | PP | elevated shell, performance-claim risk | no |

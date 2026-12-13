@@ -34,6 +34,8 @@ One user (the owner). Technical, wants control, wants every possible feature, ac
 | B (advanced layer) | F7 Batch cache clear, F8 Stop background apps, F9 Junk scan, F10 Photo finder (duplicates, large), F11 Large files | Shizuku/adb, All-files access, READ_MEDIA_IMAGES |
 | Cross-cutting | Onboarding, permission manager, Settings, Help, About, haptics/sound, foldable-ready adaptive layout, ad seam | n/a |
 
+What the user sees in F8 depends on spike F8.0: Android gives no public list of other apps' processes, so until the spike proves a source there is no promise of a "running in the background" list. The screen names where its list comes from.
+
 Flavor classification of each feature: `requirements.md` section D. In short: F1, F2, F3, F4, F6 and F10 (picker mode) are Play-safe; F5 is Play-safe pending a declaration check; F7, F8, F9, F11 broad access and F10 broad library access are Play-problematic or Play-conditional and live only in `full` (or are removable).
 
 Wave B mechanisms are not proven on this phone yet. Each Wave B feature starts with a short spike (feasible / not feasible on A063) before full build; a failed spike is recorded and the feature is dropped or reduced, not faked.

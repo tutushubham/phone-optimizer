@@ -3,7 +3,7 @@ Req: X2, X3, X7, X10 | Access: L0 | Route: Settings tab
 ## Purpose
 Appearance, haptics/sound, access management, history, help, about.
 ## Layout
-Grouped `ListItem` list with section headers: **Appearance** (Theme: System/Light/Dark as radio sheet; "Use wallpaper colors" switch, Android 12+ only), **Feedback** (Haptics switch, Sound switch; supporting text "Also follows your phone's touch feedback setting"), **Access** (Permission manager), **Data** (History, Clear history), **Info** (Help, About).
+Grouped `ListItem` list with section headers: **Appearance** (Theme: System/Light/Dark as radio sheet; "Use wallpaper colors" switch, Android 12+ only; needs a field that `prefs` `Settings` does not have yet), **Feedback** (Haptics switch, Sound switch; supporting text "Also follows your phone's touch feedback setting"), **Access** (Permission manager), **Data** (History, Clear history), **Info** (Help, About).
 Medium+: list-detail layout (`ux-flows.md` 6.2): list left, detail right. Settings persist across restart (X3).
 ## Permission manager (sub-screen)
 One `AccessStateCard` per access, ordered by need: Display settings access, Usage access, Elevated mode (Shizuku), Photos and videos, All files access. Each shows state, what it enables, what depends on it (feature names), actions, and system link.
@@ -14,6 +14,14 @@ One `AccessStateCard` per access, ordered by need: Display settings access, Usag
 | Elevated mode | Not installed / Installed, not running / Running, not allowed / On / Allowed but interrupted | Open Shizuku, Show steps, Allow, Check again |
 | Photos and videos | All / Some photos only / Not allowed / Not allowed, Android won't ask again | Allow, Allow all, Open app settings |
 | All files access | On / Off | Open system screen |
+Each card is a `StateCard`: the card state picks colour and icon, the state label is the column "States shown", and the actions depend on the label. `AccessState` keeps its four values; the elevated and media providers, which live in the app, tell the finer cases apart.
+| State shown | `AccessState` |
+|---|---|
+| On, All | Granted |
+| Off, Not allowed, Some photos only, Installed but not running, Running but not allowed | Needed |
+| Not installed | Unavailable |
+| Allowed but interrupted, Android won't ask again | Blocked |
+
 Top of screen: summary "3 of 5 on". Footer: `Run setup again`. Re-read on every resume; a revoked access shows "Turned off in system settings".
 ## States
 | State | Behavior |

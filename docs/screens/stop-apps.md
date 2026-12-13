@@ -1,5 +1,6 @@
 # Screen: Stop apps (Wave B, F8)
 Req: F8.0-F8.3 | Access: L2 | Route: Tools > Advanced > Stop apps
+The list source is set by spike F8.0 (`requirements.md`) and named on screen; do not call it "running apps" unless the source shows running processes.
 ## Purpose
 Force-stop chosen apps. Honest: stopped apps may restart; no promise of speed or free memory.
 ## Layout
