@@ -1,0 +1,29 @@
+<resources>
+    <string name="cache_title">Cache helper</string>
+    <string name="cache_promise">Opens each app\'s storage screen. You tap Clear cache.</string>
+    <string name="cache_loading">Reading your apps</string>
+    <string name="cache_search">Search apps</string>
+    <string name="cache_sort_name">A–Z</string>
+    <string name="cache_sort_size">Size</string>
+    <string name="cache_no_match">No apps match this search.</string>
+    <string name="cache_size_reported">%1$s cache (reported)</string>
+    <string name="cache_access_title">Sizes need usage access</string>
+    <string name="cache_access_body">Optional. The guided queue works without it.</string>
+    <string name="cache_access_failed">Usage access could not be opened on this phone.</string>
+    <string name="cache_access_allow">Allow</string>
+    <string name="cache_selected">Selected %1$d</string>
+    <string name="cache_select_hint">Tick the apps you want to go through.</string>
+    <string name="cache_start">Start guided clearing</string>
+    <string name="cache_position">App %1$d of %2$d: %3$s</string>
+    <string name="cache_instruction">Tap Storage, then Clear cache. Then come back here.</string>
+    <string name="cache_open">Open storage screen</string>
+    <string name="cache_next">Next</string>
+    <string name="cache_skip">Skip</string>
+    <string name="cache_previous">Previous</string>
+    <string name="cache_stop">Stop</string>
+    <string name="cache_open_failed">Could not open the storage screen for %1$s</string>
+    <string name="cache_removed">An app was uninstalled and left the queue.</string>
+    <string name="cache_done">Opened %1$d of %2$d.</string>
+    <string name="cache_measured">%1$s: %2$s before, %3$s now (measured)</string>
+    <string name="cache_finish">Back to the list</string>
+</resources>
