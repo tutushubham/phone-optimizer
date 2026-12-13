@@ -21,6 +21,7 @@ ktlint = "1.8.0"
 factory-designsystem = { group = "io.github.tutushubham", name = "designsystem", version = "0.1.0-SNAPSHOT" }
 factory-feature-api = { group = "io.github.tutushubham", name = "feature-api", version = "0.1.0-SNAPSHOT" }
 factory-device = { group = "io.github.tutushubham", name = "device", version = "0.1.0-SNAPSHOT" }
+factory-access = { group = "io.github.tutushubham", name = "access", version = "0.1.0-SNAPSHOT" }
 androidx-compose-bom = { group = "androidx.compose", name = "compose-bom", version.ref = "composeBom" }
 androidx-compose-ui = { group = "androidx.compose.ui", name = "ui" }
 androidx-compose-material3 = { group = "androidx.compose.material3", name = "material3" }
