@@ -6,6 +6,7 @@ import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
@@ -14,12 +15,14 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeUp
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.test.core.app.ApplicationProvider
 import io.github.tutushubham.device.SystemScreen
 import io.github.tutushubham.model.AccessId
 import io.github.tutushubham.testing.FakeAccessProvider
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -112,5 +115,33 @@ class BrightnessScreenTest {
         repeat(6) { compose.onRoot().performTouchInput { swipeUp() } }
 
         compose.onNodeWithText("Restore previous brightness").assertIsDisplayed()
+    }
+
+    @Test
+    fun theSnackbarAfterTwoTapsNamesWhatItsRestoreReturns() {
+        access.granted = true
+        show()
+        tap("Turn auto-brightness off")
+        compose.waitUntil { compose.onAllNodesWithText("auto on.", substring = true).fetchSemanticsNodes().isNotEmpty() }
+
+        tap("Set brightness to 20%")
+        val message = "Brightness set to 20%. Previous: 64%, auto on."
+        compose.waitUntil { compose.onAllNodesWithText(message).fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithText("Restore").performClick()
+
+        compose.waitUntil { level() == 163 && mode() == 1 }
+    }
+
+    @Test
+    @Config(qualifiers = "w1000dp-h800dp")
+    fun aWideFlatWindowHasOneCentredColumn() {
+        show()
+
+        val button = compose.onNodeWithText("Restore previous brightness").getUnclippedBoundsInRoot()
+        val title = compose.onNodeWithText("Brightness").getUnclippedBoundsInRoot()
+        assertTrue(button.right - button.left <= 560.dp)
+        assertEquals(500f, (button.left + button.right).value / 2, 1f)
+        assertTrue(title.bottom < button.top)
+        assertEquals(button.left.value, title.left.value, 1f)
     }
 }

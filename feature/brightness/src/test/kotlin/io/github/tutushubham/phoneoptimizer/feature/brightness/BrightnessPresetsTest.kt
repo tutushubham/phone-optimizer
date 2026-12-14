@@ -21,12 +21,14 @@ private class FakeSettings(
 ) : BrightnessSettings {
     val writes = mutableListOf<String>()
     var refuseLevel = false
+    var refuseAuto = false
     var onWrite: () -> Unit = {}
 
     override fun read() = now
 
     override fun writeAuto(auto: Boolean): Boolean {
         onWrite()
+        if (refuseAuto) return false
         writes += "auto=$auto"
         now = now?.copy(auto = auto)
         return true
@@ -72,7 +74,7 @@ class BrightnessPresetsTest {
     fun previousValuesAreOnDiskBeforeTheFirstWrite() =
         runBlocking {
             val seen = mutableListOf<Brightness?>()
-            phone.onWrite = { seen += SavedBrightness(context).load()?.previous }
+            phone.onWrite = { seen += SavedBrightness(context).load() }
 
             assertEquals(Brightness(true, 163), presets().apply(Preset.TwentyPercent))
 
@@ -91,27 +93,43 @@ class BrightnessPresetsTest {
     @Test
     fun restoreAfterSeveralTapsAndARestartReturnsTheOriginal() =
         runBlocking {
-            presets().apply(Preset.AutoOff)
-            presets().apply(Preset.TwentyPercent)
-            presets().apply(Preset.TwentyPercent)
+            val original = Brightness(true, 163)
+            assertEquals(original, presets().apply(Preset.AutoOff))
+            assertEquals(original, presets().apply(Preset.TwentyPercent))
+            assertEquals(original, presets().apply(Preset.TwentyPercent))
 
             assertTrue(presets().restore())
 
-            assertEquals(Brightness(true, 163), phone.now)
+            assertEquals(original, phone.now)
             assertFalse(presets().canRestore())
             assertFalse(presets().restore())
         }
 
     @Test
-    fun aChangeMadeOutsideTheAppBecomesThePreviousValueAtTheNextApply() =
+    fun movingTheSystemSliderBetweenPresetsKeepsTheOriginal() =
         runBlocking {
             presets().apply(Preset.TwentyPercent)
             phone.now = Brightness(auto = false, level = 200)
 
-            presets().apply(Preset.TwentyPercent)
+            assertEquals(Brightness(true, 163), presets().apply(Preset.TwentyPercent))
             presets().restore()
 
-            assertEquals(Brightness(false, 200), phone.now)
+            assertEquals(Brightness(true, 163), phone.now)
+        }
+
+    @Test
+    fun aHalfDoneRestoreThenAPresetKeepsTheOriginal() =
+        runBlocking {
+            presets().apply(Preset.TwentyPercent)
+            phone.refuseAuto = true
+            assertFalse(presets().restore())
+            assertEquals(Brightness(false, 163), phone.now)
+
+            phone.refuseAuto = false
+            assertEquals(Brightness(true, 163), presets().apply(Preset.TwentyPercent))
+            presets().restore()
+
+            assertEquals(Brightness(true, 163), phone.now)
         }
 
     @Test

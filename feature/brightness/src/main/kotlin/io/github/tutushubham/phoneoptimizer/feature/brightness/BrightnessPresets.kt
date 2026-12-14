@@ -68,34 +68,23 @@ internal class SystemBrightnessSettings(
         }
 }
 
-/** [previous] is what Restore puts back; [applied] is what the phone reported after our last change. */
-internal data class Saved(
-    val previous: Brightness,
-    val applied: Brightness,
-)
-
-/** F5.2: kept on disk, so Restore works after the app is killed. */
+/** F5.2: what Restore puts back, kept on disk so it works after the app is killed. */
 internal class SavedBrightness(
     context: Context,
 ) {
     private val preferences = context.applicationContext.getSharedPreferences("brightness_previous", Context.MODE_PRIVATE)
 
-    fun load(): Saved? {
+    fun load(): Brightness? {
         if (!preferences.contains(PREVIOUS_LEVEL)) return null
-        return Saved(
-            Brightness(preferences.getBoolean(PREVIOUS_AUTO, false), preferences.getInt(PREVIOUS_LEVEL, 0)),
-            Brightness(preferences.getBoolean(APPLIED_AUTO, false), preferences.getInt(APPLIED_LEVEL, 0)),
-        )
+        return Brightness(preferences.getBoolean(PREVIOUS_AUTO, false), preferences.getInt(PREVIOUS_LEVEL, 0))
     }
 
     /** On disk when it returns true. */
-    fun save(saved: Saved): Boolean =
+    fun save(previous: Brightness): Boolean =
         preferences
             .edit()
-            .putBoolean(PREVIOUS_AUTO, saved.previous.auto)
-            .putInt(PREVIOUS_LEVEL, saved.previous.level)
-            .putBoolean(APPLIED_AUTO, saved.applied.auto)
-            .putInt(APPLIED_LEVEL, saved.applied.level)
+            .putBoolean(PREVIOUS_AUTO, previous.auto)
+            .putInt(PREVIOUS_LEVEL, previous.level)
             .commit()
 
     fun clear() {
@@ -105,8 +94,6 @@ internal class SavedBrightness(
     private companion object {
         const val PREVIOUS_AUTO = "previous_auto"
         const val PREVIOUS_LEVEL = "previous_level"
-        const val APPLIED_AUTO = "applied_auto"
-        const val APPLIED_LEVEL = "applied_level"
     }
 }
 
@@ -130,31 +117,26 @@ internal class BrightnessPresets(
 
     fun canRestore(): Boolean = saved.load() != null
 
-    /** The values from before this change, or null when nothing or not everything was changed. */
+    /** The values Restore will put back, or null when nothing or not everything was changed. */
     suspend fun apply(preset: Preset): Brightness? =
         mutex.withLock {
             val before = settings.read() ?: return null
-            val level = if (preset == Preset.TwentyPercent) settingFor(20) else before.level
-            val target = Brightness(auto = false, level = level)
-            // Still showing our own last change: keep the older values, or a second tap would lose them.
-            val previous = saved.load()?.takeIf { it.applied == before }?.previous ?: before
+            // Only Restore forgets the saved values: a later preset must not replace the original.
+            val previous = saved.load() ?: before
             val done =
                 confirmed {
                     // No change before the previous values are on disk.
-                    if (!saved.save(Saved(previous, target))) return@confirmed false
-                    val written =
-                        settings.writeAuto(false) && (preset != Preset.TwentyPercent || settings.writeLevel(level))
-                    // The phone may round the level: remember what it says, also after a half-done change.
-                    saved.save(Saved(previous, settings.read() ?: target))
-                    written
+                    saved.save(previous) &&
+                        settings.writeAuto(false) &&
+                        (preset != Preset.TwentyPercent || settings.writeLevel(settingFor(20)))
                 }
-            before.takeIf { done }
+            previous.takeIf { done }
         }
 
     /** True when both saved values are back; only then are they forgotten. */
     suspend fun restore(): Boolean =
         mutex.withLock {
-            val previous = saved.load()?.previous ?: return false
+            val previous = saved.load() ?: return false
             confirmed {
                 val done = settings.writeLevel(previous.level) && settings.writeAuto(previous.auto)
                 if (done) saved.clear()

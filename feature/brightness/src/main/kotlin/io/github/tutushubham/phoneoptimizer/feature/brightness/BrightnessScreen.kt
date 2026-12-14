@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -48,7 +49,6 @@ import io.github.tutushubham.designsystem.FoldOrientation
 import io.github.tutushubham.designsystem.StateCard
 import io.github.tutushubham.designsystem.TabletopLayout
 import io.github.tutushubham.designsystem.TwoPane
-import io.github.tutushubham.designsystem.WidthClass
 import io.github.tutushubham.designsystem.rememberAdaptiveInfo
 import io.github.tutushubham.device.SystemScreen
 import io.github.tutushubham.device.SystemScreens
@@ -60,6 +60,9 @@ import io.github.tutushubham.model.AccessState
 import io.github.tutushubham.safety.HistoryStore
 import io.github.tutushubham.safety.Safety
 import kotlinx.coroutines.launch
+
+// docs/ux-flows.md 6.4.
+private val MaxColumnWidth = 560.dp
 
 private fun brightnessPresets(context: Context) =
     BrightnessPresets(
@@ -150,20 +153,20 @@ internal fun BrightnessRoute(
     fun apply(preset: Preset) =
         whenGranted {
             scope.launch {
-                val before = presets.apply(preset)
+                val previous = presets.apply(preset)
                 read()
                 snackbar.currentSnackbarData?.dismiss()
-                if (before == null) {
+                if (previous == null) {
                     snackbar.showSnackbar(resources.getString(R.string.brightness_failed))
                     return@launch
                 }
                 haptics.performHapticFeedback(HapticFeedbackType.Confirm)
                 val applied =
                     if (preset == Preset.TwentyPercent) R.string.brightness_applied_20 else R.string.brightness_applied_auto_off
-                val auto = resources.getString(if (before.auto) R.string.brightness_on else R.string.brightness_off)
+                val auto = resources.getString(if (previous.auto) R.string.brightness_on else R.string.brightness_off)
                 val result =
                     snackbar.showSnackbar(
-                        resources.getString(applied, percentOf(before.level), auto),
+                        resources.getString(applied, percentOf(previous.level), auto),
                         actionLabel = resources.getString(R.string.brightness_snackbar_restore),
                         duration = SnackbarDuration.Long,
                     )
@@ -187,7 +190,7 @@ internal fun BrightnessRoute(
     }
 }
 
-/** Book and wide windows: state beside the buttons. Otherwise one column, split at a horizontal fold. */
+/** Book posture: state beside the buttons. Otherwise one centred column, split at a horizontal fold. */
 @Composable
 internal fun BrightnessScreen(
     ui: BrightnessUi,
@@ -227,15 +230,17 @@ internal fun BrightnessScreen(
             }
         }
     }
-    val fold = info.fold?.takeIf { it.avoid }
-    if (fold?.orientation != FoldOrientation.Horizontal && (fold != null || info.widthClass != WidthClass.Compact)) {
+    if (info.fold?.takeIf { it.avoid }?.orientation == FoldOrientation.Vertical) {
         TwoPane(first = state, second = buttons, info = info)
     } else {
-        TabletopLayout(
-            top = { Box(Modifier.padding(16.dp)) { state() } },
-            bottom = { Box(Modifier.padding(16.dp)) { buttons() } },
-            info = info,
-        )
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+            TabletopLayout(
+                top = { Box(Modifier.padding(16.dp)) { state() } },
+                bottom = { Box(Modifier.padding(16.dp)) { buttons() } },
+                modifier = Modifier.widthIn(max = MaxColumnWidth).fillMaxSize(),
+                info = info,
+            )
+        }
     }
 }
 
