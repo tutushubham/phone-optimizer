@@ -42,11 +42,28 @@ internal enum class Shortcut(
     val screen: SystemScreen,
     @param:StringRes val headline: Int,
     @param:StringRes val info: Int,
+    /** The short label of the Home card's button. */
+    @param:StringRes val button: Int,
 ) {
-    Display(SystemScreen.Display, R.string.shortcut_display, R.string.shortcut_display_info),
-    BatterySaver(SystemScreen.BatterySaver, R.string.shortcut_saver, R.string.shortcut_saver_info),
-    AllApps(SystemScreen.AllApps, R.string.shortcut_all_apps, R.string.shortcut_all_apps_info),
-    AppBattery(SystemScreen.BatteryOptimization, R.string.shortcut_app_battery, R.string.shortcut_app_battery_info),
+    Display(SystemScreen.Display, R.string.shortcut_display, R.string.shortcut_display_info, R.string.home_display),
+    BatterySaver(
+        SystemScreen.BatterySaver,
+        R.string.shortcut_saver,
+        R.string.shortcut_saver_info,
+        R.string.shortcut_saver,
+    ),
+    AllApps(
+        SystemScreen.AllApps,
+        R.string.shortcut_all_apps,
+        R.string.shortcut_all_apps_info,
+        R.string.shortcut_all_apps,
+    ),
+    AppBattery(
+        SystemScreen.BatteryOptimization,
+        R.string.shortcut_app_battery,
+        R.string.shortcut_app_battery_info,
+        R.string.home_app_battery,
+    ),
 }
 
 /** F2.3: battery saver as the phone reports it. */

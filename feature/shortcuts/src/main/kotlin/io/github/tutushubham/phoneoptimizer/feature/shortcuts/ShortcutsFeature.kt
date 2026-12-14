@@ -1,15 +1,8 @@
 package io.github.tutushubham.phoneoptimizer.feature.shortcuts
 
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedCard
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalContext
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import dagger.Binds
@@ -17,6 +10,7 @@ import dagger.Module
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import dagger.multibindings.IntoSet
+import io.github.tutushubham.device.SystemScreens
 import io.github.tutushubham.feature.DistributionClass
 import io.github.tutushubham.feature.FeatureEntry
 import io.github.tutushubham.feature.FeatureNavigator
@@ -46,12 +40,10 @@ class ShortcutsFeature
 
         @Composable
         override fun HomeCard(onOpen: () -> Unit) {
-            OutlinedCard(onClick = onOpen, modifier = Modifier.fillMaxWidth()) {
-                Column(Modifier.padding(16.dp)) {
-                    Text(stringResource(R.string.shortcuts_title), style = MaterialTheme.typography.titleMedium)
-                    Text(stringResource(R.string.shortcuts_home_summary), style = MaterialTheme.typography.bodyMedium)
-                }
-            }
+            val context = LocalContext.current
+            // The Activity context keeps the settings screen in the app's task, so back returns here.
+            val screens = remember(context) { SystemScreens(context) }
+            ShortcutsHomeCard(open = screens::open, onOpen = onOpen)
         }
     }
 

@@ -1,0 +1,145 @@
+package io.github.tutushubham.phoneoptimizer
+
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.material3.Button
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.unit.IntRect
+import androidx.compose.ui.unit.dp
+import io.github.tutushubham.designsystem.AdaptiveInfo
+import io.github.tutushubham.designsystem.Fold
+import io.github.tutushubham.designsystem.FoldOrientation
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+
+/** Column counts by width and no control in a fold's safe zone (FD1, FD4). mdpi: one pixel is one dp. */
+@RunWith(RobolectricTestRunner::class)
+@Config(qualifiers = "w900dp-h1000dp-mdpi")
+class HomeLayoutTest {
+    @get:Rule
+    val compose = createComposeRule()
+
+    private val names = listOf("One", "Two", "Three", "Four")
+
+    private fun show(
+        width: Int,
+        fold: Fold? = null,
+    ) {
+        val cards =
+            names.map<String, @Composable () -> Unit> { name ->
+                { Button(onClick = {}, modifier = Modifier.fillMaxWidth()) { Text(name) } }
+            }
+        compose.setContent { HomeLayout(cards, AdaptiveInfo.of(width.dp, 1000.dp, fold)) }
+    }
+
+    // The fold changes on a live composition: what a card remembers and the column's scroll must survive.
+    @Test
+    fun cardStateAndScrollSurviveFoldingAndResizing() {
+        val book = Fold(IntRect(450, 0, 450, 1000), FoldOrientation.Vertical, halfOpened = true)
+        val tabletop = Fold(IntRect(0, 500, 900, 500), FoldOrientation.Horizontal, halfOpened = true)
+        val flat = AdaptiveInfo.of(360.dp, 1000.dp, null)
+        var info by mutableStateOf(flat)
+        val cards =
+            names.map<String, @Composable () -> Unit> { name ->
+                {
+                    var taps by remember { mutableIntStateOf(0) }
+                    Button(onClick = { taps++ }, modifier = Modifier.fillMaxWidth().height(400.dp)) {
+                        Text("$name $taps")
+                    }
+                }
+            }
+        compose.setContent { HomeLayout(cards, info) }
+        names.forEach { compose.onNodeWithText("$it 0").performScrollTo().performClick() }
+        val scrolled =
+            compose
+                .onNodeWithText("Four 1")
+                .fetchSemanticsNode()
+                .positionInWindow.y
+        val postures =
+            listOf(
+                AdaptiveInfo.of(900.dp, 1000.dp, book),
+                flat,
+                AdaptiveInfo.of(900.dp, 1000.dp, tabletop),
+                flat,
+                AdaptiveInfo.of(700.dp, 1000.dp, null),
+                AdaptiveInfo.of(900.dp, 1000.dp, null),
+                flat,
+            )
+        // A wider grid has less to scroll, so the position is checked for the folds, before the resizes.
+        postures.forEachIndexed { step, next ->
+            info = next
+            names.forEach { compose.onNodeWithText("$it 1").assertExists() }
+            if (next == flat && step < 4) {
+                assertEquals(
+                    scrolled,
+                    compose
+                        .onNodeWithText("Four 1")
+                        .fetchSemanticsNode()
+                        .positionInWindow.y,
+                    1f,
+                )
+            }
+        }
+    }
+
+    private fun bounds(): List<Rect> = names.map { compose.onNodeWithText(it).fetchSemanticsNode().boundsInWindow }
+
+    private fun columns() = bounds().map { it.left }.distinct().size
+
+    @Test
+    fun compactIsOneColumn() {
+        show(360)
+        assertEquals(1, columns())
+    }
+
+    @Test
+    fun mediumPairsTheFirstTwoAndGivesTheRestTheWidth() {
+        show(700)
+        val (one, two, three, four) = bounds()
+        assertEquals(one.top, two.top)
+        assertTrue(one.right < two.left)
+        assertTrue(three.top > one.bottom && four.top > three.bottom)
+        assertEquals(one.left, three.left)
+        assertEquals(two.right, three.right)
+    }
+
+    @Test
+    fun expandedIsThreeColumns() {
+        show(900)
+        assertEquals(3, columns())
+        assertEquals(bounds()[0].width, bounds()[3].width, 1f)
+    }
+
+    @Test
+    fun bookKeepsCardsOutOfTheHinge() {
+        show(900, Fold(IntRect(450, 0, 450, 1000), FoldOrientation.Vertical, halfOpened = true))
+        val (one, two, three, four) = bounds()
+        assertTrue(one.right <= 434f && two.right <= 434f)
+        assertTrue(three.left >= 466f && four.left >= 466f)
+    }
+
+    @Test
+    fun tabletopKeepsTheFirstCardAboveTheFoldAndTheRestBelow() {
+        show(900, Fold(IntRect(0, 500, 900, 500), FoldOrientation.Horizontal, halfOpened = true))
+        val all = bounds()
+        assertTrue(all.first().bottom <= 484f)
+        assertTrue(all.drop(1).all { it.top >= 516f })
+    }
+}

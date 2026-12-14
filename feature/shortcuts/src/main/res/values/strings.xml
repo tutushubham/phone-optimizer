@@ -1,6 +1,7 @@
 <resources>
     <string name="shortcuts_title">Shortcuts</string>
-    <string name="shortcuts_home_summary">Display, Battery saver, All apps, App battery usage</string>
+    <string name="home_display">Display</string>
+    <string name="home_app_battery">App battery</string>
     <string name="shortcut_display">Display settings</string>
     <string name="shortcut_display_info">Opens Display settings. You choose the refresh rate.</string>
     <string name="shortcut_saver">Battery saver</string>

@@ -104,18 +104,6 @@ private fun levelText(level: Int?): String =
     if (level == null) stringResource(R.string.battery_level_unknown) else stringResource(R.string.battery_level, level)
 
 @Composable
-internal fun summary(reading: BatteryReading?): String =
-    if (reading == null) {
-        stringResource(R.string.battery_reading)
-    } else {
-        stringResource(
-            R.string.battery_summary,
-            levelText(reading.status.levelPercent?.value),
-            statusText(reading.status.charging),
-        )
-    }
-
-@Composable
 internal fun BatteryScreen(
     reading: BatteryReading?,
     designCapacityMah: Int?,
@@ -226,7 +214,7 @@ private fun PlugLine(plug: Plug) {
 
 // TalkBack hears level steps of 5% and status changes, at most every 5 s.
 @Composable
-private fun Announcement(status: BatteryStatus) {
+internal fun Announcement(status: BatteryStatus) {
     val step = status.levelPercent?.value?.let { it / ANNOUNCE_STEP * ANNOUNCE_STEP }
     val words =
         if (step == null) {
