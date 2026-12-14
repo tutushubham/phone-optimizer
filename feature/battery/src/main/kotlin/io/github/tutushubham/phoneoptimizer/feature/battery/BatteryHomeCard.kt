@@ -17,6 +17,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -26,6 +27,9 @@ import androidx.compose.ui.unit.dp
 import io.github.tutushubham.designsystem.DsTokens
 import io.github.tutushubham.device.BatteryHealth
 import io.github.tutushubham.device.BatteryStatus
+import io.github.tutushubham.device.ChargingState
+
+internal const val CHARGING_ICON = "battery-charging-icon"
 
 /** The Battery card on Home (docs/screens/home.md): one focus target, the same values as the Battery screen. */
 @Composable
@@ -75,11 +79,14 @@ private fun StatusLine(status: BatteryStatus) {
     val line = stringResource(R.string.battery_home_status, charging, shown)
     val words = stringResource(R.string.battery_home_status, charging, spoken)
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Icon(
-            painterResource(android.R.drawable.ic_lock_idle_charging),
-            contentDescription = null,
-            modifier = Modifier.padding(end = 8.dp).size(20.dp),
-        )
+        // The plug means charging; every other state is said by the words alone.
+        if (status.charging == ChargingState.Charging) {
+            Icon(
+                painterResource(android.R.drawable.ic_lock_idle_charging),
+                contentDescription = null,
+                modifier = Modifier.padding(end = 8.dp).size(20.dp).testTag(CHARGING_ICON),
+            )
+        }
         Text(
             line,
             style = MaterialTheme.typography.bodyLarge,

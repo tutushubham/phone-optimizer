@@ -1,12 +1,16 @@
 package io.github.tutushubham.phoneoptimizer.feature.battery
 
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import io.github.tutushubham.device.BatteryHealth
@@ -61,6 +65,17 @@ class BatteryHomeCardTest {
         compose.onNodeWithText("Not reported by this phone").assertExists()
         compose.onNodeWithText("temperature not reported by this phone", substring = true).assertExists()
         compose.onAllNodesWithText("0", substring = true).assertCountEquals(0)
+    }
+
+    @Test
+    fun theChargingIconShowsOnlyWhileCharging() {
+        var status by mutableStateOf(empty.copy(charging = ChargingState.Charging))
+        compose.setContent { MaterialTheme { BatteryHomeCard(BatteryReading(status, null)) {} } }
+        compose.onNodeWithTag(CHARGING_ICON, useUnmergedTree = true).assertExists()
+        listOf(ChargingState.Discharging, ChargingState.NotCharging, ChargingState.Full, null).forEach {
+            status = empty.copy(charging = it)
+            compose.onNodeWithTag(CHARGING_ICON, useUnmergedTree = true).assertDoesNotExist()
+        }
     }
 
     @Test

@@ -20,7 +20,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MediumTopAppBar
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.movableContentOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
@@ -61,6 +65,11 @@ internal fun HomeLayout(
     cards: List<@Composable () -> Unit>,
     info: AdaptiveInfo,
 ) {
+    // Each card is composed once and moved between postures and width classes, so its state comes with it.
+    val latest by rememberUpdatedState(cards)
+    val moved = remember(cards.size) { List(cards.size) { index -> movableContentOf { latest[index]() } } }
+    // Held here, so the column is where it was after a fold and unfold.
+    val scroll = rememberScrollState()
     Column(Modifier.fillMaxSize()) {
         MediumTopAppBar(
             title = { Text(stringResource(R.string.app_name), modifier = Modifier.semantics { heading() }) },
@@ -84,8 +93,8 @@ internal fun HomeLayout(
 
             fold?.orientation == FoldOrientation.Horizontal -> {
                 TabletopLayout(
-                    top = { Box(Modifier.padding(horizontal = 16.dp)) { cards.first()() } },
-                    bottom = { Stack(cards.drop(1), Modifier.padding(16.dp)) },
+                    top = { Box(Modifier.padding(horizontal = 16.dp)) { moved.first()() } },
+                    bottom = { Stack(moved.drop(1), Modifier.padding(16.dp)) },
                     modifier = body,
                     info = info,
                 )
@@ -93,15 +102,15 @@ internal fun HomeLayout(
 
             fold != null -> {
                 TwoPane(
-                    first = { Stack(cards.take(2)) },
-                    second = { Stack(cards.drop(2)) },
+                    first = { Stack(moved.take(2)) },
+                    second = { Stack(moved.drop(2)) },
                     modifier = body,
                     info = info,
                 )
             }
 
             else -> {
-                Grid(cards, info.widthClass, body.verticalScroll(rememberScrollState()).padding(16.dp))
+                Grid(moved, info.widthClass, body.verticalScroll(scroll).padding(16.dp))
             }
         }
     }
