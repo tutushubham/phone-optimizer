@@ -1,0 +1,32 @@
+<resources>
+    <string name="brightness_title">Brightness</string>
+    <string name="brightness_home_summary">Auto off, 20%, and restore your previous values</string>
+    <string name="brightness_note">This changes your screen brightness. Restore puts it back.</string>
+    <string name="brightness_auto_on">Auto-brightness: On</string>
+    <string name="brightness_auto_off">Auto-brightness: Off</string>
+    <string name="brightness_level">Brightness: %1$d%%</string>
+    <string name="brightness_setting">Setting %1$d of 255</string>
+    <string name="brightness_unknown">Brightness not reported by this phone</string>
+    <string name="brightness_preset_auto_off">Turn auto-brightness off</string>
+    <string name="brightness_preset_20">Set brightness to 20%</string>
+    <string name="brightness_restore">Restore previous brightness</string>
+    <string name="brightness_nothing_to_restore">Nothing to restore</string>
+    <string name="brightness_applied_20">Brightness set to 20%%. Previous: %1$d%%, auto %2$s.</string>
+    <string name="brightness_applied_auto_off">Auto-brightness turned off. Previous: %1$d%%, auto %2$s.</string>
+    <string name="brightness_on">on</string>
+    <string name="brightness_off">off</string>
+    <string name="brightness_restored">Previous brightness restored.</string>
+    <string name="brightness_failed">The phone did not accept the change.</string>
+    <string name="brightness_snackbar_restore">Restore</string>
+    <string name="brightness_access_title">Permission to change brightness</string>
+    <string name="brightness_access_body">Android calls it \"Modify system settings\". Without it, change brightness in Display settings.</string>
+    <string name="brightness_allow">Allow</string>
+    <string name="brightness_open_display">Open Display settings</string>
+    <string name="brightness_display_unavailable">Display settings are not available on this phone</string>
+    <string name="brightness_disclosure_title">Change your screen brightness</string>
+    <string name="brightness_disclosure_body">Phone Optimizer asks for \"Modify system settings\" to turn auto-brightness off, set the brightness and restore your previous values. It changes no other setting.</string>
+    <string name="brightness_disclosure_accept">Continue</string>
+    <string name="brightness_disclosure_decline">Not now</string>
+    <string name="brightness_disclosure_settings_note">Turn the access on in system settings.</string>
+    <string name="brightness_disclosure_settings">Open settings</string>
+</resources>

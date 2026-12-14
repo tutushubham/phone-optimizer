@@ -162,7 +162,7 @@ Each cell is a design intent; per-screen details are in `screens/<name>.md` unde
 | Shortcuts | 4 rows | 2x2 grid | 2x2 grid, one column per pane | top: title + battery saver state; bottom: the four targets |
 | Tools | list | list left, selected tool in the detail pane (placeholder when none) | list left of the fold, tool right | top: title; bottom: list (an open tool applies its own tabletop rule) |
 | Cache helper | list + sticky bar | list left, queue card and instructions right | list left, queue right | top: title, "Selected 4", current instruction; bottom: list + Start/Next/Skip/Stop |
-| Brightness | state card, preset group | one column max 560dp, centered | state card left, presets right | top: state card; bottom: presets and slider |
+| Brightness | state card, preset group | one column max 560dp, centered | state card left, presets right | top: state card; bottom: presets |
 | Photo finder (see 11 for `play`) | groups list, compare pager | groups left, compare (2-4 photos side by side) right | groups left, compare right; no photo crosses the fold | top half: photos; bottom half: Keep/Remove, Previous/Next, Review (no gesture-only control) |
 | Large files, Junk scan, Batch cache clear, Stop apps (`full`) | list + sticky bar | list left, totals + Review right | list left, totals/confirm right | top: totals and progress; bottom: list; ConfirmSheet is limited to the bottom half |
 | History | list | list left, entry right | list left, entry right | top: entry summary; bottom: list |
@@ -180,7 +180,7 @@ Rule: anything the user did or is waiting on survives a fold/unfold, a cover/inn
 | Home | scroll, open side pane | open side pane |
 | Battery, Memory | scroll, "About these numbers" expanded | scroll |
 | Cache helper | selection, search text, sort, scroll, queue running flag, queue position, which apps were done or skipped | selection, queue position and done set (the user leaves for system screens during the queue) |
-| Brightness | slider drag in progress | previous brightness and mode (F5.2 already persists) |
+| Brightness | a refused grant | previous brightness and mode (F5.2 already persists) |
 | Photo finder (`full`) | mode, scan progress (scan continues, not restarted), open group, compare index, keep/remove choices, open ConfirmSheet | mode, choices; an interrupted scan restarts with a note |
 | Large files, Junk scan, Batch cache clear, Stop apps (`full`) | selection, expanded categories, scroll, scan progress, open ConfirmSheet; an action in flight keeps running and the result screen is restored | selection; the result is in History (X10) |
 | History | scroll, filter chips, selected entry | filter, selected entry |
