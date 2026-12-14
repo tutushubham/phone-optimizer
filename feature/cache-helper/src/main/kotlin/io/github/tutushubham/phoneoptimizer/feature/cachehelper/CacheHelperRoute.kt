@@ -19,12 +19,17 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import io.github.tutushubham.access.AccessProvider
 import io.github.tutushubham.access.usageAccess
+import io.github.tutushubham.disclosure.DisclosureResult
+import io.github.tutushubham.disclosure.DisclosureTarget
+import io.github.tutushubham.disclosure.DisclosureText
+import io.github.tutushubham.disclosure.rememberDisclosureRequester
 import io.github.tutushubham.model.AccessState
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -61,6 +66,31 @@ internal fun CacheHelperRoute(
         }
     }
 
+    // Declining changes nothing: the list stays without sizes and the queue works.
+    val disclosure =
+        rememberDisclosureRequester(
+            target =
+                DisclosureTarget.Special(
+                    remember(access) {
+                        object : AccessProvider by access {
+                            override fun request() = access.request().also { accessFailed = !it }
+                        }
+                    },
+                ),
+            text =
+                DisclosureText(
+                    title = stringResource(R.string.cache_disclosure_title),
+                    body = stringResource(R.string.cache_disclosure_body),
+                    acceptLabel = stringResource(R.string.cache_disclosure_accept),
+                    declineLabel = stringResource(R.string.cache_disclosure_decline),
+                    settingsNote = stringResource(R.string.cache_disclosure_settings_note),
+                    settingsLabel = stringResource(R.string.cache_disclosure_settings),
+                ),
+        ) { result ->
+            // Without the permission in the manifest there is nothing to disclose or to request.
+            if (result == DisclosureResult.Denied && access.state.value == AccessState.Unavailable) accessFailed = true
+        }
+
     fun openCurrent(queue: GuidedQueue) {
         val packageName = queue.current ?: return
         val opened = open(context, packageName)
@@ -87,7 +117,7 @@ internal fun CacheHelperRoute(
         actions =
             CacheHelperActions(
                 onState = { state = it },
-                onAllow = { accessFailed = !access.request() },
+                onAllow = { disclosure.launch() },
                 onStart = {
                     val before =
                         apps

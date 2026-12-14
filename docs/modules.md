@@ -40,7 +40,7 @@ There is no Billing module until a paywall exists; `Entitlements` in `feature-ap
 | `:feature:shortcuts` | built | F2 | Buttons via `SystemScreens`; fallback message when unresolved | device, designsystem, feature-api | U (null resolver), UI |
 | `:feature:memory` | built | F6 | `MemoryReader`; no kill button | device, designsystem, feature-api | U, UI |
 | `:feature:brightness` | built | F5 | Presets, previous values stored, WRITE_SETTINGS declared here and asked through `access` and `disclosure`; removable from `play` in one line | access, designsystem, device, disclosure, safety, feature-api | U (20% mapping, restore), UI, M |
-| `:feature:cache-helper` | planned | F4 | Launcher-intent app list (`<queries>` here, not QUERY_ALL_PACKAGES), optional usage-access sizes, guided queue, list-detail on medium+ | access, device, designsystem, feature-api | U (queue order), I, M |
+| `:feature:cache-helper` | planned | F4 | Launcher-intent app list (`<queries>` here, not QUERY_ALL_PACKAGES), optional usage-access sizes, guided queue, list-detail on medium+ | access, device, designsystem, disclosure, feature-api | U (queue order), I, M |
 | `:feature:widget` | built | F3 | Battery widget + shortcut buttons on `widgetkit`, same in both flavors. Buttons open `phoneoptimizer://widget/<id>`, handled by `:app`. Elevated actions would arrive through `WidgetAction` contributions (`full` only, none yet) | widgetkit, device | M, U (states, sizes, links) |
 | `:feature:photo-finder` | planned | F10 | Picker mode (PS): hashing, similar labelling, compare, system delete request | scan, designsystem, safety, feature-api | U, M |
 

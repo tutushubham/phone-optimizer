@@ -48,6 +48,7 @@ tasks.matching { it.name == "check" }.configureEach { dependsOn("testDebugScreen
 dependencies {
     implementation(libs.factory.access)
     implementation(libs.factory.designsystem)
+    implementation(libs.factory.disclosure)
     implementation(libs.factory.feature.api)
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.compose.ui)
