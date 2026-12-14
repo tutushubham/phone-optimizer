@@ -3,13 +3,17 @@ package io.github.tutushubham.phoneoptimizer.feature.brightness
 import android.content.Context
 import android.provider.Settings
 import androidx.activity.ComponentActivity
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeUp
 import androidx.lifecycle.Lifecycle
 import androidx.test.core.app.ApplicationProvider
 import io.github.tutushubham.device.SystemScreen
@@ -99,5 +103,14 @@ class BrightnessScreenTest {
         tap("Restore previous brightness")
         compose.waitUntil { level() == 163 && mode() == 1 }
         assertEquals(30_000, Settings.System.getInt(resolver, Settings.System.SCREEN_OFF_TIMEOUT))
+    }
+
+    @Test
+    @Config(qualifiers = "w320dp-h480dp", fontScale = 2f)
+    fun onASmallScreenWithTheLargestFontRestoreIsReachedByScrolling() {
+        show()
+        repeat(6) { compose.onRoot().performTouchInput { swipeUp() } }
+
+        compose.onNodeWithText("Restore previous brightness").assertIsDisplayed()
     }
 }
