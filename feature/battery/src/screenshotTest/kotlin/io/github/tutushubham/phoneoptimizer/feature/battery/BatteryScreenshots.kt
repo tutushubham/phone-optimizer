@@ -124,3 +124,25 @@ fun Tabletop() {
         fold = Fold(IntRect(0, 420, 700, 420), FoldOrientation.Horizontal, halfOpened = true),
     )
 }
+
+@Composable
+private fun HomeShot(status: BatteryStatus = normal) {
+    DsTheme(colorScheme = lightColorScheme(), darkTheme = false, dynamicColor = false) {
+        Surface { BatteryHomeCard(BatteryReading(status, Plug.Usb), onOpen = {}) }
+    }
+}
+
+@PreviewTest
+@Preview(widthDp = 360)
+@Composable
+fun HomeCard() = HomeShot()
+
+@PreviewTest
+@Preview(widthDp = 360)
+@Composable
+fun HomeCardHotWithSaver() = HomeShot(normal.copy(health = BatteryHealth.Overheat, powerSaveOn = true))
+
+@PreviewTest
+@Preview(widthDp = 360, fontScale = 2f)
+@Composable
+fun HomeCardNotReportedLargeText() = HomeShot(nothing)

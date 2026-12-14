@@ -3,7 +3,13 @@
     <string name="battery_reading">Reading the battery</string>
     <string name="battery_level">%1$d%%</string>
     <string name="battery_level_unknown">Level not reported</string>
-    <string name="battery_summary">%1$s, %2$s</string>
+    <!-- Home card (docs/screens/home.md). -->
+    <string name="battery_home_missing">Not reported by this phone</string>
+    <string name="battery_home_status">%1$s, %2$s</string>
+    <string name="battery_home_no_temperature">temperature not reported by this phone</string>
+    <string name="battery_home_saver">Battery saver is on</string>
+    <string name="battery_home_hot">Phone reports overheating</string>
+    <string name="battery_home_cool">Let it cool</string>
     <string name="battery_announcement">Battery %1$d%% or more, %2$s</string>
     <string name="battery_charging">Charging</string>
     <string name="battery_discharging">Discharging</string>

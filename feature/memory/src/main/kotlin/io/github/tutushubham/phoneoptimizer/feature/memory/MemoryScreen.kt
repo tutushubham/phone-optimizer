@@ -84,7 +84,8 @@ internal fun rememberMemoryStatus(): MemoryStatus? {
     val context = LocalContext.current
     val reader = remember(context) { MemoryReader(context) }
     val owner = LocalLifecycleOwner.current
-    var status by remember { mutableStateOf<MemoryStatus?>(null) }
+    // Read once at once, so the first frame has a value; getMemoryInfo is instant.
+    var status by remember(reader) { mutableStateOf<MemoryStatus?>(reader.read()) }
     LaunchedEffect(reader, owner) {
         owner.repeatOnLifecycle(Lifecycle.State.RESUMED) {
             while (true) {
