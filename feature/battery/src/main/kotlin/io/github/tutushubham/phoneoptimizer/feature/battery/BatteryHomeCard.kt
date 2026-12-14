@@ -1,0 +1,118 @@
+package io.github.tutushubham.phoneoptimizer.feature.battery
+
+import androidx.compose.animation.Crossfade
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Card
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.text
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.unit.dp
+import io.github.tutushubham.designsystem.DsTokens
+import io.github.tutushubham.device.BatteryHealth
+import io.github.tutushubham.device.BatteryStatus
+import io.github.tutushubham.device.ChargingState
+
+internal const val CHARGING_ICON = "battery-charging-icon"
+
+/** The Battery card on Home (docs/screens/home.md): one focus target, the same values as the Battery screen. */
+@Composable
+internal fun BatteryHomeCard(
+    reading: BatteryReading?,
+    onOpen: () -> Unit,
+) {
+    Box {
+        Card(onClick = onOpen, modifier = Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.large) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(stringResource(R.string.battery_title), style = MaterialTheme.typography.titleMedium)
+                if (reading == null) {
+                    Text(stringResource(R.string.battery_reading), style = MaterialTheme.typography.titleLarge)
+                } else {
+                    Values(reading.status)
+                }
+            }
+        }
+        if (reading != null) Announcement(reading.status)
+    }
+}
+
+@Composable
+private fun Values(status: BatteryStatus) {
+    Crossfade(status.levelPercent?.value, label = "level") {
+        if (it == null) {
+            Text(stringResource(R.string.battery_home_missing), style = MaterialTheme.typography.titleLarge)
+        } else {
+            Text(stringResource(R.string.battery_level, it), style = MaterialTheme.typography.displaySmall)
+        }
+    }
+    StatusLine(status)
+    if (status.powerSaveOn) {
+        Text(stringResource(R.string.battery_home_saver), style = MaterialTheme.typography.bodyLarge)
+    }
+    if (status.health == BatteryHealth.Overheat) Hot()
+}
+
+@Composable
+private fun StatusLine(status: BatteryStatus) {
+    val locale = LocalConfiguration.current.locales[0]
+    val charging = statusText(status.charging)
+    val degrees = status.temperatureCelsius?.value?.let { String.format(locale, "%.1f", it) }
+    val missing = stringResource(R.string.battery_home_no_temperature)
+    val shown = degrees?.let { stringResource(R.string.battery_celsius, it) } ?: missing
+    val spoken = degrees?.let { stringResource(R.string.battery_celsius_spoken, it) } ?: missing
+    val line = stringResource(R.string.battery_home_status, charging, shown)
+    val words = stringResource(R.string.battery_home_status, charging, spoken)
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        // The plug means charging; every other state is said by the words alone.
+        if (status.charging == ChargingState.Charging) {
+            Icon(
+                painterResource(android.R.drawable.ic_lock_idle_charging),
+                contentDescription = null,
+                modifier = Modifier.padding(end = 8.dp).size(20.dp).testTag(CHARGING_ICON),
+            )
+        }
+        Text(
+            line,
+            style = MaterialTheme.typography.bodyLarge,
+            modifier = if (words == line) Modifier else Modifier.clearAndSetSemantics { text = AnnotatedString(words) },
+        )
+    }
+}
+
+@Composable
+private fun Hot() {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.medium,
+        color = DsTokens.status.cautionContainer,
+        contentColor = DsTokens.status.onCautionContainer,
+    ) {
+        Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(
+                painterResource(android.R.drawable.stat_sys_warning),
+                contentDescription = null,
+                modifier = Modifier.padding(end = 8.dp).size(20.dp),
+            )
+            Column {
+                Text(stringResource(R.string.battery_home_hot), style = MaterialTheme.typography.titleSmall)
+                Text(stringResource(R.string.battery_home_cool), style = MaterialTheme.typography.bodyMedium)
+            }
+        }
+    }
+}

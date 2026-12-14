@@ -1,10 +1,11 @@
 package io.github.tutushubham.phoneoptimizer.feature.memory
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -46,15 +47,25 @@ class MemoryFeature
 
         @Composable
         override fun HomeCard(onOpen: () -> Unit) {
-            val figures = rememberMemoryStatus()?.figures()
-            OutlinedCard(onClick = onOpen, modifier = Modifier.fillMaxWidth()) {
-                Column(Modifier.padding(16.dp)) {
-                    Text(stringResource(R.string.memory_title), style = MaterialTheme.typography.titleMedium)
-                    Text(headline(figures), style = MaterialTheme.typography.bodyMedium)
-                }
-            }
+            MemoryHomeCard(rememberMemoryStatus()?.figures(), onOpen)
         }
     }
+
+@Composable
+internal fun MemoryHomeCard(
+    figures: MemoryFigures?,
+    onOpen: () -> Unit,
+) {
+    Card(onClick = onOpen, modifier = Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.large) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(stringResource(R.string.memory_title), style = MaterialTheme.typography.titleMedium)
+            Text(
+                if (figures == null) stringResource(R.string.memory_home_missing) else headline(figures),
+                style = MaterialTheme.typography.titleLarge,
+            )
+        }
+    }
+}
 
 @Module
 @InstallIn(SingletonComponent::class)

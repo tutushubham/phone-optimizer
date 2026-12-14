@@ -68,8 +68,23 @@ android {
 
     testOptions {
         unitTests.isIncludeAndroidResources = true
+        // Home layout shots; reference images change only after the owner has seen the diff.
+        @Suppress("UnstableApiUsage")
+        screenshotTests.create("screenshotTest") {
+            engineVersion =
+                libs.versions.screenshot
+                    .get()
+            targetVariants.add("fullDebug")
+            dependencies {
+                implementation(project.dependencies.platform(libs.androidx.compose.bom))
+                implementation(libs.androidx.compose.ui.tooling)
+                implementation(libs.screenshot.validation.api)
+            }
+        }
     }
 }
+
+tasks.matching { it.name == "check" }.configureEach { dependsOn("testFullDebugScreenshotTestDefaultTestSuite") }
 
 dependencies {
     implementation(libs.factory.designsystem)

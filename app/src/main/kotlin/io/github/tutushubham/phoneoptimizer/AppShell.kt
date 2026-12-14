@@ -1,21 +1,7 @@
 package io.github.tutushubham.phoneoptimizer
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
@@ -55,32 +41,4 @@ fun AppShell(registry: FeatureRegistry) {
                 registry.destinations(this, navigator)
             },
     )
-}
-
-/** Home lists exactly the registry's entries, in its order, or says that this build has none. */
-@Composable
-private fun HomeScreen(
-    registry: FeatureRegistry,
-    onOpen: (NavKey) -> Unit,
-) {
-    Column(
-        modifier =
-            Modifier
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .safeDrawingPadding()
-                .padding(24.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        Text(
-            stringResource(R.string.app_name),
-            style = MaterialTheme.typography.headlineMedium,
-            modifier = Modifier.semantics { heading() },
-        )
-        if (registry.entries.isEmpty()) {
-            Text(stringResource(R.string.home_empty), style = MaterialTheme.typography.bodyLarge)
-        } else {
-            registry.entries.forEach { entry -> entry.HomeCard { onOpen(entry.route) } }
-        }
-    }
 }
