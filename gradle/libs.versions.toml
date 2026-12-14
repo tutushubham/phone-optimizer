@@ -37,6 +37,8 @@ androidx-lifecycle-viewmodel-compose = { group = "androidx.lifecycle", name = "l
 androidx-lifecycle-viewmodel-navigation3 = { group = "androidx.lifecycle", name = "lifecycle-viewmodel-navigation3", version.ref = "lifecycle" }
 androidx-compose-ui-tooling = { group = "androidx.compose.ui", name = "ui-tooling" }
 screenshot-validation-api = { group = "com.android.tools.screenshot", name = "screenshot-validation-api", version.ref = "screenshot" }
+factory-disclosure = { group = "io.github.tutushubham", name = "disclosure", version = "0.1.0-SNAPSHOT" }
+factory-safety = { group = "io.github.tutushubham", name = "safety", version = "0.1.0-SNAPSHOT" }
 factory-testing = { group = "io.github.tutushubham", name = "testing", version = "0.1.0-SNAPSHOT" }
 kotlinx-serialization-core = { group = "org.jetbrains.kotlinx", name = "kotlinx-serialization-core", version.ref = "kotlinxSerialization" }
 hilt-android = { group = "com.google.dagger", name = "hilt-android", version.ref = "hilt" }

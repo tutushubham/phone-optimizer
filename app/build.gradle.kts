@@ -98,6 +98,8 @@ dependencies {
     implementation(project(":feature:battery"))
     implementation(project(":feature:cache-helper"))
     implementation(project(":feature:widget"))
+    // O3: "fullImplementation" here drops F5 and WRITE_SETTINGS from play.
+    implementation(project(":feature:brightness"))
     implementation(libs.androidx.lifecycle.viewmodel.navigation3)
     implementation(libs.androidx.navigation3.runtime)
     implementation(libs.androidx.navigation3.ui)

@@ -69,7 +69,6 @@ Haptics (use platform constants via `HapticFeedback`/`View.performHapticFeedback
 | Confirm of a destructive action (after user taps the final confirm) | `Confirm` / `CONFIRM` | 30 |
 | Action completed with result | `Confirm` once | 30 |
 | Action failed or blocked | `Reject` / `REJECT` | 30 |
-| Slider/preset step (brightness) | `SegmentTick` / `SEGMENT_TICK` | 34 |
 | Long-press to multi-select | `LongPress` | all |
 - One haptic per user-visible event. None for scrolling, polling updates, live battery refresh, or background-completed work. None when the setting "Haptic feedback" in app Settings is off; also none when the OS has touch feedback off (automatic by using the platform API).
 - If TalkBack is on, skip decorative haptics (system already provides feedback) except Confirm/Reject.
@@ -94,7 +93,6 @@ Feature specs use the pattern names below; the library components that implement
 | Buttons | `Button`, `FilledTonalButton`, `OutlinedButton`, `TextButton`, `ButtonGroup`, `SplitButton` | stable | all |
 | Toggle/choice | `Switch`, `Checkbox`, `RadioButton`, `SegmentedButton`/`ToggleButton`, `FilterChip` | stable | Settings, previews |
 | Lists | `ListItem` in `LazyColumn`, `HorizontalDivider` | stable | most |
-| Sliders | `Slider` | stable | Brightness |
 | Dialogs | `AlertDialog` (confirm), `ModalBottomSheet` (preview+confirm) | stable | destructive flows |
 | Feedback | `Snackbar` (with Undo), `LinearProgressIndicator`, `CircularProgressIndicator`; `LoadingIndicator` optional | stable / experimental | all |
 | Pager/Stepper | `HorizontalPager` + dots | stable | Onboarding |
