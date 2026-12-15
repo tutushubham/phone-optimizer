@@ -42,7 +42,7 @@ internal fun PermissionsScreen(
         access.refresh()
         onPauseOrDispose {}
     }
-    val states by access.states.collectAsState(initial = access.providers.associate { it.id to it.state.value })
+    val states by access.states.collectAsState(initial = access.providers.associate { it.id to access.state(it.id) })
     var failed by rememberSaveable { mutableStateOf<String?>(null) }
     Column(
         modifier.verticalScroll(rememberScrollState()).padding(DsTokens.spacing.m),

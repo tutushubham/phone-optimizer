@@ -128,7 +128,7 @@ internal fun accessSummary(access: AccessManager): String {
         access.refresh()
         onPauseOrDispose {}
     }
-    val states by access.states.collectAsState(initial = access.providers.associate { it.id to it.state.value })
+    val states by access.states.collectAsState(initial = access.providers.associate { it.id to access.state(it.id) })
     return stringResource(
         R.string.permissions_summary,
         states.values.count { it == AccessState.Granted },
