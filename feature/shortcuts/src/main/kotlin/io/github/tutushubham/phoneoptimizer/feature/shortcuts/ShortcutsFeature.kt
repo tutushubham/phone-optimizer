@@ -14,6 +14,7 @@ import io.github.tutushubham.device.SystemScreens
 import io.github.tutushubham.feature.DistributionClass
 import io.github.tutushubham.feature.FeatureEntry
 import io.github.tutushubham.feature.FeatureNavigator
+import io.github.tutushubham.feature.HelpEntry
 import io.github.tutushubham.feature.Tier
 import io.github.tutushubham.model.FeatureId
 import kotlinx.serialization.Serializable
@@ -30,6 +31,11 @@ class ShortcutsFeature
         override val title = R.string.shortcuts_title
         override val icon = android.R.drawable.ic_menu_manage
         override val tier = Tier.L0
+        override val help =
+            listOf(
+                HelpEntry(R.string.shortcuts_help_does_q, R.string.shortcuts_help_does_a),
+                HelpEntry(R.string.shortcuts_help_cannot_q, R.string.shortcuts_help_cannot_a),
+            )
         override val distributionClass = DistributionClass.PS
         override val route: NavKey = ShortcutsKey
         override val order = 30

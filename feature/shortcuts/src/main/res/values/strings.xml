@@ -13,4 +13,8 @@
     <string name="shortcut_unavailable">Not available on this phone</string>
     <string name="state_on">On</string>
     <string name="state_off">Off</string>
+    <string name="shortcuts_help_does_q">What does it do?</string>
+    <string name="shortcuts_help_does_a">Opens the system settings screen you pick, in one tap.</string>
+    <string name="shortcuts_help_cannot_q">What can it not do?</string>
+    <string name="shortcuts_help_cannot_a">It does not change any setting. You make the change on the system screen.</string>
 </resources>

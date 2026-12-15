@@ -10,4 +10,8 @@
     <string name="memory_low_no">No (reported)</string>
     <string name="memory_not_reported">Not reported</string>
     <string name="memory_explainer">Android keeps apps in memory so they open fast and frees them when needed. Memory that looks used is usually cache released on demand.</string>
+    <string name="memory_help_does_q">What does it do?</string>
+    <string name="memory_help_does_a">Shows the total, available and used memory as the phone reports it.</string>
+    <string name="memory_help_cannot_q">What can it not do?</string>
+    <string name="memory_help_cannot_a">Android manages memory; this screen only reports it. It cannot free memory.</string>
 </resources>

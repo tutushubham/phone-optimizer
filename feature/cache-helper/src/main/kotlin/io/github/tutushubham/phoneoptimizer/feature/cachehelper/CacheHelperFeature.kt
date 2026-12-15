@@ -20,6 +20,7 @@ import dagger.multibindings.IntoSet
 import io.github.tutushubham.feature.DistributionClass
 import io.github.tutushubham.feature.FeatureEntry
 import io.github.tutushubham.feature.FeatureNavigator
+import io.github.tutushubham.feature.HelpEntry
 import io.github.tutushubham.feature.Tier
 import io.github.tutushubham.model.FeatureId
 import kotlinx.serialization.Serializable
@@ -36,6 +37,11 @@ class CacheHelperFeature
         override val title = R.string.cache_title
         override val icon = android.R.drawable.ic_menu_manage
         override val tier = Tier.L0
+        override val help =
+            listOf(
+                HelpEntry(R.string.cache_help_does_q, R.string.cache_help_does_a),
+                HelpEntry(R.string.cache_help_cannot_q, R.string.cache_help_cannot_a),
+            )
         override val distributionClass = DistributionClass.PS
         override val route: NavKey = CacheHelperKey
         override val order = 40

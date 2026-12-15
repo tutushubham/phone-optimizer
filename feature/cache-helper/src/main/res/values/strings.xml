@@ -32,4 +32,8 @@
     <string name="cache_done">Opened %1$d of %2$d.</string>
     <string name="cache_measured">%1$s: %2$s before, %3$s now (measured)</string>
     <string name="cache_finish">Back to the list</string>
+    <string name="cache_help_does_q">What does it do?</string>
+    <string name="cache_help_does_a">Opens the storage screen of each app you select, one after another. You tap Clear cache.</string>
+    <string name="cache_help_cannot_q">What can it not do?</string>
+    <string name="cache_help_cannot_a">It cannot clear a cache by itself. App sizes need usage access.</string>
 </resources>

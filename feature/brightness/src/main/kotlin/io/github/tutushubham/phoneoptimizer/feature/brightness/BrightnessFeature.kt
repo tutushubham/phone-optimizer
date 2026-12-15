@@ -20,6 +20,7 @@ import dagger.multibindings.IntoSet
 import io.github.tutushubham.feature.DistributionClass
 import io.github.tutushubham.feature.FeatureEntry
 import io.github.tutushubham.feature.FeatureNavigator
+import io.github.tutushubham.feature.HelpEntry
 import io.github.tutushubham.feature.Tier
 import io.github.tutushubham.model.AccessId
 import kotlinx.serialization.Serializable
@@ -36,6 +37,11 @@ class BrightnessFeature
         override val title = R.string.brightness_title
         override val icon = android.R.drawable.ic_menu_day
         override val tier = Tier.L1
+        override val help =
+            listOf(
+                HelpEntry(R.string.brightness_help_does_q, R.string.brightness_help_does_a),
+                HelpEntry(R.string.brightness_help_cannot_q, R.string.brightness_help_cannot_a),
+            )
         override val distributionClass = DistributionClass.PS
         override val route: NavKey = BrightnessKey
         override val order = 50

@@ -11,6 +11,7 @@ import dagger.multibindings.IntoSet
 import io.github.tutushubham.feature.DistributionClass
 import io.github.tutushubham.feature.FeatureEntry
 import io.github.tutushubham.feature.FeatureNavigator
+import io.github.tutushubham.feature.HelpEntry
 import io.github.tutushubham.feature.Tier
 import io.github.tutushubham.model.FeatureId
 import kotlinx.serialization.Serializable
@@ -27,6 +28,11 @@ class BatteryFeature
         override val title = R.string.battery_title
         override val icon = android.R.drawable.ic_lock_idle_charging
         override val tier = Tier.L0
+        override val help =
+            listOf(
+                HelpEntry(R.string.battery_help_does_q, R.string.battery_help_does_a),
+                HelpEntry(R.string.battery_help_cannot_q, R.string.battery_help_cannot_a),
+            )
         override val distributionClass = DistributionClass.PS
         override val route: NavKey = BatteryKey
         override val order = 10

@@ -21,6 +21,7 @@ import dagger.multibindings.IntoSet
 import io.github.tutushubham.feature.DistributionClass
 import io.github.tutushubham.feature.FeatureEntry
 import io.github.tutushubham.feature.FeatureNavigator
+import io.github.tutushubham.feature.HelpEntry
 import io.github.tutushubham.feature.Tier
 import io.github.tutushubham.model.FeatureId
 import kotlinx.serialization.Serializable
@@ -37,6 +38,11 @@ class MemoryFeature
         override val title = R.string.memory_title
         override val icon = android.R.drawable.ic_menu_info_details
         override val tier = Tier.L0
+        override val help =
+            listOf(
+                HelpEntry(R.string.memory_help_does_q, R.string.memory_help_does_a),
+                HelpEntry(R.string.memory_help_cannot_q, R.string.memory_help_cannot_a),
+            )
         override val distributionClass = DistributionClass.PS
         override val route: NavKey = MemoryKey
         override val order = 20
