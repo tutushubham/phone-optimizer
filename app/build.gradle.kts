@@ -93,6 +93,8 @@ dependencies {
     implementation(libs.androidx.compose.material3)
     implementation(libs.androidx.activity.compose)
     implementation(libs.factory.feature.api)
+    implementation(libs.factory.settings)
+    implementation(libs.factory.access)
     implementation(project(":feature:shortcuts"))
     implementation(project(":feature:memory"))
     implementation(project(":feature:battery"))
@@ -108,6 +110,7 @@ dependencies {
     ksp(libs.hilt.compiler)
 
     testImplementation(libs.junit)
+    testImplementation(libs.factory.testing)
     testImplementation(libs.robolectric)
     testImplementation(libs.androidx.compose.ui.test.junit4)
     testImplementation(libs.hilt.android.testing)

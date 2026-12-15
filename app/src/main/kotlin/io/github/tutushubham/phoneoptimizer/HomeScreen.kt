@@ -19,6 +19,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MediumTopAppBar
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -46,13 +47,14 @@ private val Gap = 12.dp
 internal fun HomeScreen(
     registry: FeatureRegistry,
     onOpen: (NavKey) -> Unit,
+    onSettings: (() -> Unit)? = null,
     info: AdaptiveInfo = rememberAdaptiveInfo(),
 ) {
     val cards =
         registry.entries.map<_, @Composable () -> Unit> { entry ->
             { key(entry.id) { entry.HomeCard { onOpen(entry.route) } } }
         }
-    HomeLayout(cards, info)
+    HomeLayout(cards, info, onSettings)
 }
 
 /**
@@ -64,6 +66,7 @@ internal fun HomeScreen(
 internal fun HomeLayout(
     cards: List<@Composable () -> Unit>,
     info: AdaptiveInfo,
+    onSettings: (() -> Unit)? = null,
 ) {
     // Each card is composed once and moved between postures and width classes, so its state comes with it.
     val latest by rememberUpdatedState(cards)
@@ -73,6 +76,7 @@ internal fun HomeLayout(
     Column(Modifier.fillMaxSize()) {
         MediumTopAppBar(
             title = { Text(stringResource(R.string.app_name), modifier = Modifier.semantics { heading() }) },
+            actions = { onSettings?.let { TextButton(onClick = it) { Text(stringResource(R.string.home_settings)) } } },
         )
         val body =
             Modifier

@@ -29,4 +29,8 @@
     <string name="brightness_disclosure_decline">Not now</string>
     <string name="brightness_disclosure_settings_note">Turn the access on in system settings.</string>
     <string name="brightness_disclosure_settings">Open settings</string>
+    <string name="brightness_help_does_q">What does it do?</string>
+    <string name="brightness_help_does_a">Sets the screen brightness to a preset you choose.</string>
+    <string name="brightness_help_cannot_q">What can it not do?</string>
+    <string name="brightness_help_cannot_a">It needs the Modify system settings access. Without it a preset cannot be applied.</string>
 </resources>

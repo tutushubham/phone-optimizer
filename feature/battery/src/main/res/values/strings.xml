@@ -56,4 +56,8 @@
     <string name="battery_about_reported">These values are what Android reports. The app does not change or correct them.</string>
     <string name="battery_about_missing">Some phones leave values out. They are shown as not reported, never guessed.</string>
     <string name="battery_about_counter">The charge counter is the charge left now, so it falls as the battery drains.</string>
+    <string name="battery_help_does_q">What does it do?</string>
+    <string name="battery_help_does_a">Shows the battery level, status and temperature as the phone reports them.</string>
+    <string name="battery_help_cannot_q">What can it not do?</string>
+    <string name="battery_help_cannot_a">It shows only what the phone reports; a value the phone does not report is shown as not reported.</string>
 </resources>

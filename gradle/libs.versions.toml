@@ -24,6 +24,7 @@ factory-designsystem = { group = "io.github.tutushubham", name = "designsystem",
 factory-feature-api = { group = "io.github.tutushubham", name = "feature-api", version = "0.1.0-SNAPSHOT" }
 factory-device = { group = "io.github.tutushubham", name = "device", version = "0.1.0-SNAPSHOT" }
 factory-access = { group = "io.github.tutushubham", name = "access", version = "0.1.0-SNAPSHOT" }
+factory-settings = { group = "io.github.tutushubham", name = "settings", version = "0.1.0-SNAPSHOT" }
 factory-widgetkit = { group = "io.github.tutushubham", name = "widgetkit", version = "0.1.0-SNAPSHOT" }
 androidx-glance-appwidget-testing = { group = "androidx.glance", name = "glance-appwidget-testing", version.ref = "glance" }
 androidx-compose-bom = { group = "androidx.compose", name = "compose-bom", version.ref = "composeBom" }

@@ -8,8 +8,10 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
+import io.github.tutushubham.access.AccessManager
 import io.github.tutushubham.feature.FeatureNavigator
 import io.github.tutushubham.feature.FeatureRegistry
+import io.github.tutushubham.prefs.SettingsRepository
 import kotlinx.serialization.Serializable
 
 /** The start destination. `@Serializable` and not private, so `rememberNavBackStack` can save and restore it. */
@@ -21,9 +23,15 @@ data object HomeKey : NavKey
  * [registry]. The shell never names a feature; back at Home leaves the app.
  */
 @Composable
-fun AppShell(registry: FeatureRegistry) {
+fun AppShell(
+    registry: FeatureRegistry,
+    settings: SettingsRepository,
+    access: AccessManager,
+    about: AboutFacts,
+) {
     val backStack = rememberNavBackStack(HomeKey)
     val navigator = remember(backStack) { FeatureNavigator(backStack) }
+    val deps = remember(registry, settings, access, about) { SettingsDeps(registry, settings, access, about) }
     NavDisplay(
         backStack = backStack,
         onBack = navigator::back,
@@ -36,8 +44,9 @@ fun AppShell(registry: FeatureRegistry) {
         entryProvider =
             entryProvider {
                 addEntryProvider(HomeKey, HomeKey.toString()) { _: NavKey ->
-                    HomeScreen(registry, onOpen = navigator::push)
+                    HomeScreen(registry, onOpen = navigator::push, onSettings = { navigator.push(SettingsKey) })
                 }
+                settingsDestinations(deps, navigator)
                 registry.destinations(this, navigator)
             },
     )
