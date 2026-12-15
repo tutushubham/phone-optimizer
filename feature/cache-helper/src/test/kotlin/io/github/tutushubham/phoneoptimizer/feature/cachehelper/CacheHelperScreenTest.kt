@@ -38,13 +38,18 @@ import org.robolectric.util.ReflectionHelpers
 
 private class Access(
     initial: AccessState,
+    private val opens: Boolean = false,
 ) : AccessProvider {
+    var requests = 0
     override val id = AccessId.UsageAccess
     override val state = MutableStateFlow(initial)
 
     override fun refresh() = Unit
 
-    override fun request() = false
+    override fun request(): Boolean {
+        requests++
+        return opens
+    }
 }
 
 @RunWith(RobolectricTestRunner::class)
@@ -60,11 +65,13 @@ class CacheHelperScreenTest {
         )
     private val opened = mutableListOf<String>()
 
-    private fun route(access: AccessState) =
+    private fun route(access: AccessState) = route(Access(access))
+
+    private fun route(access: Access) =
         StateRestorationTester(compose).also {
             it.setContent {
                 CacheHelperRoute(
-                    access = Access(access),
+                    access = access,
                     load = { _, sizes -> if (sizes) apps else apps.map { app -> app.copy(cacheBytes = null) } },
                     open = { _, packageName -> opened.add(packageName) },
                 )
@@ -142,7 +149,44 @@ class CacheHelperScreenTest {
         text("Sizes need usage access").assertExists()
         text("(reported)").assertDoesNotExist()
         compose.onNodeWithText("Size").assertDoesNotExist()
+    }
+
+    @Test
+    fun allowDisclosesFirstAndDecliningKeepsTheQueueWithoutSizes() {
+        val access = Access(AccessState.Needed, opens = true)
+        route(access)
         compose.onNodeWithText("Allow").performClick()
+        text("asks for \"Usage access\"").assertExists()
+        assertEquals(0, access.requests)
+
+        compose.onNodeWithText("Not now").performClick()
+
+        assertEquals(0, access.requests)
+        text("asks for \"Usage access\"").assertDoesNotExist()
+        text("could not be opened").assertDoesNotExist()
+        text("Sizes need usage access").assertExists()
+        text("(reported)").assertDoesNotExist()
+        compose.onNodeWithText("Alpha").performClick()
+        text("Start guided clearing").performClick()
+        text("App 1 of 1: Alpha").assertExists()
+        assertEquals(listOf("a"), opened)
+    }
+
+    @Test
+    fun acceptingTheDisclosureRequestsTheAccessOnce() {
+        val access = Access(AccessState.Needed, opens = true)
+        route(access)
+        compose.onNodeWithText("Allow").performClick()
+        compose.onNodeWithText("Continue").performClick()
+        assertEquals(1, access.requests)
+        text("could not be opened").assertDoesNotExist()
+    }
+
+    @Test
+    fun aSettingsScreenThatCannotOpenIsReported() {
+        route(Access(AccessState.Needed, opens = false))
+        compose.onNodeWithText("Allow").performClick()
+        compose.onNodeWithText("Continue").performClick()
         text("could not be opened").assertExists()
     }
 

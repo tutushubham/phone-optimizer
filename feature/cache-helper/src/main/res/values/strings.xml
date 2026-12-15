@@ -11,6 +11,12 @@
     <string name="cache_access_body">Optional. The guided queue works without it.</string>
     <string name="cache_access_failed">Usage access could not be opened on this phone.</string>
     <string name="cache_access_allow">Allow</string>
+    <string name="cache_disclosure_title">Show cache sizes</string>
+    <string name="cache_disclosure_body">Phone Optimizer asks for \"Usage access\" to read the cache size Android reports for each app in this list, and uses it only to show and sort those sizes. It does not read which apps you use or when.</string>
+    <string name="cache_disclosure_accept">Continue</string>
+    <string name="cache_disclosure_decline">Not now</string>
+    <string name="cache_disclosure_settings_note">Turn the access on in system settings.</string>
+    <string name="cache_disclosure_settings">Open settings</string>
     <string name="cache_selected">Selected %1$d</string>
     <string name="cache_select_hint">Tick the apps you want to go through.</string>
     <string name="cache_start">Start guided clearing</string>

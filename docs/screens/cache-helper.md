@@ -14,7 +14,7 @@ Reduce tapping when clearing caches app by app. The app opens each App Info; the
 |---|---|
 | Loading list | Real list from launcher query; indeterminate bar only after 400 ms |
 | Sizes available | Size per app labelled "Reported"; Size sort enabled |
-| Sizes unavailable | No size text; Size sort hidden; banner "Sizes need usage access" with Allow (F4.2) |
+| Sizes unavailable | No size text; Size sort hidden; banner "Sizes need usage access" with Allow (F4.2); Allow shows the disclosure sheet first, Not now changes nothing |
 | Nothing selected | Start disabled with hint text |
 | Queue running | Each step opens App Info (`ACTION_APPLICATION_DETAILS_SETTINGS`); on return the card shows Next, Open storage screen, Skip, Previous and Stop and "Tap Storage, then Clear cache" |
 | App uninstalled mid-queue | Auto-skipped with note |
