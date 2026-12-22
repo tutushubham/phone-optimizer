@@ -11,7 +11,7 @@ Show what the app did and what the result was: what, when, how many, result. Loc
 | Interrupted entry | "Interrupted: 3 of 8" |
 | Undone | Entry shows "Restored" if the action was undone |
 | Retention reached | Oldest dropped silently beyond 200 entries or 90 days; stated in the header text |
-| Clear history | Confirm dialog; entries gone |
+| Clear history | Settings > Data > Clear history: confirm dialog; entries gone, nothing else touched; a failure is said |
 ## Posture, flavor and ads
 - Posture: tabletop: entry summary on top, list at the bottom. Kept: scroll, filter chips, selected entry (also after process death).
 - Flavor: filter chips only for features present in the build.

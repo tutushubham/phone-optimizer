@@ -28,11 +28,15 @@ import io.github.tutushubham.model.HistoryEntry
 import io.github.tutushubham.model.Measurement
 import io.github.tutushubham.model.Source
 import io.github.tutushubham.prefs.Settings
+import io.github.tutushubham.prefs.SettingsRepository
+import io.github.tutushubham.prefs.ThemeMode
 import io.github.tutushubham.safety.HistoryStore
 import io.github.tutushubham.testing.InMemorySettingsRepository
 import io.github.tutushubham.testing.bookFold
 import io.github.tutushubham.testing.tabletopFold
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -60,6 +64,15 @@ private class FakeHistory(
 
     override suspend fun add(entry: HistoryEntry) {
         entries.value = listOf(entry) + entries.value
+    }
+
+    var clears = 0
+    var broken = false
+
+    override suspend fun clear() {
+        clears++
+        if (broken) throw java.io.IOException("full")
+        entries.value = emptyList()
     }
 }
 
@@ -180,5 +193,69 @@ class HistoryTest {
     private fun Counter() {
         var taps by remember { mutableIntStateOf(0) }
         Button(onClick = { taps++ }) { Text("Taps $taps") }
+    }
+
+    private fun askToClear() {
+        tap("Settings")
+        rule.onNodeWithText("Clear history").performScrollTo().performClick()
+    }
+
+    @Test
+    fun nothingIsClearedUntilConfirmedAndTheQuestionSurvivesRecreation() {
+        val history = FakeHistory(entries)
+        val tester = StateRestorationTester(rule)
+        tester.setContent {
+            PhoneOptimizerApp(registry, InMemorySettingsRepository(), AccessManager(emptyList()), Settings(), history = history)
+        }
+        askToClear()
+        rule.onNodeWithText("Clear history?").assertExists()
+        assert(history.clears == 0)
+        tester.emulateSavedInstanceStateRestore()
+        rule.onNodeWithText("Clear history?").assertExists()
+        rule.onNodeWithText("Cancel").performClick()
+        rule.onNodeWithText("Clear history?").assertDoesNotExist()
+        rule.onNodeWithText("3 entries").assertExists()
+        assert(history.clears == 0)
+
+        rule.onNodeWithText("Clear history").performClick()
+        rule.onNodeWithText("Clear").performClick()
+        rule.onNodeWithText("Nothing to clear").assertExists()
+        assert(history.clears == 1 && history.entries.value.isEmpty())
+        // Nothing left: the row asks no more.
+        rule.onNodeWithText("Clear history").performClick()
+        rule.onNodeWithText("Clear history?").assertDoesNotExist()
+    }
+
+    @Test
+    fun aClearThatFailsIsSaidAndKeepsTheLog() {
+        val history = FakeHistory(entries).apply { broken = true }
+        app(history)
+        askToClear()
+        rule.onNodeWithText("Clear").performClick()
+        rule.onNodeWithText("History could not be cleared.").assertExists()
+        rule.onNodeWithText("3 entries").assertExists()
+    }
+
+    // The real store: the log goes, the app's settings stay.
+    @Test
+    fun clearingTheStoredLogLeavesTheStoredSettings() {
+        val context = rule.activity.applicationContext
+        val history = HistoryStore(context)
+        val settings = SettingsRepository(context)
+        runBlocking {
+            settings.setThemeMode(ThemeMode.Dark)
+            history.add(entry("alpha", ActionStatus.Done, 1, Instant.now().toString()))
+        }
+        rule.setContent {
+            PhoneOptimizerApp(registry, settings, AccessManager(emptyList()), Settings(), history = history)
+        }
+        tap("Settings")
+        rule.waitUntil(5_000) { rule.onAllNodes(hasText("1 entry", substring = true)).fetchSemanticsNodes().isNotEmpty() }
+        rule.onNodeWithText("Clear history").performScrollTo().performClick()
+        rule.onNodeWithText("Clear").performClick()
+        rule.waitUntil(5_000) { runBlocking { HistoryStore(context).entries.first() }.isEmpty() }
+        runBlocking { assert(SettingsRepository(context).settings.first().themeMode == ThemeMode.Dark) }
+        // The settings file is shared by the whole test run.
+        runBlocking { settings.setThemeMode(ThemeMode.System) }
     }
 }

@@ -34,6 +34,16 @@
     <!-- History (docs/screens/history.md, X10) -->
     <string name="settings_data">Data</string>
     <string name="history_title">History</string>
+    <string name="history_clear">Clear history</string>
+    <string name="history_clear_question">Clear history?</string>
+    <string name="history_clear_text">This deletes every entry of the app\'s history from this phone. It cannot be undone, and it does not undo the actions.</string>
+    <string name="history_clear_confirm">Clear</string>
+    <string name="history_clear_failed">History could not be cleared.</string>
+    <string name="history_nothing_to_clear">Nothing to clear</string>
+    <plurals name="history_entries">
+        <item quantity="one">%1$d entry</item>
+        <item quantity="other">%1$d entries</item>
+    </plurals>
     <string name="history_empty">Nothing here yet. Actions that change things appear here.</string>
     <string name="history_retention">Kept on this phone only: the latest 200 entries of the last 90 days. Older ones are dropped.</string>
     <string name="history_filter_all">All</string>

@@ -38,7 +38,7 @@ fun AppShell(
 ) {
     val backStack = rememberNavBackStack(HomeKey)
     val navigator = remember(backStack) { FeatureNavigator(backStack) }
-    val deps = remember(registry, settings, access, about) { SettingsDeps(registry, settings, access, about) }
+    val deps = remember(registry, settings, access, about, history) { SettingsDeps(registry, settings, access, about, history) }
     NavDisplay(
         backStack = backStack,
         onBack = navigator::back,
