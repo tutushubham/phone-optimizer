@@ -50,6 +50,10 @@ private class FakeHistory : HistoryStore {
     override suspend fun add(entry: HistoryEntry) {
         list += entry
     }
+
+    override suspend fun clear() {
+        list.clear()
+    }
 }
 
 @RunWith(RobolectricTestRunner::class)
