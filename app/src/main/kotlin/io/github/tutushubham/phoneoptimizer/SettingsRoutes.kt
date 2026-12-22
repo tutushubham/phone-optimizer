@@ -8,10 +8,13 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
@@ -28,6 +31,7 @@ import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import io.github.tutushubham.access.AccessManager
 import io.github.tutushubham.designsystem.AdaptiveInfo
+import io.github.tutushubham.designsystem.DsTokens
 import io.github.tutushubham.designsystem.rememberAdaptiveInfo
 import io.github.tutushubham.feature.FeatureNavigator
 import io.github.tutushubham.feature.FeatureRegistry
@@ -143,7 +147,22 @@ internal fun AboutRoute(
 ) {
     val context = LocalContext.current
     val info = remember(facts) { facts.toInfo() }
-    AboutScreen(info, onContact = { openContact(context, it) }, adaptive = adaptive)
+    // The library's contact row is always a button, so a placeholder is shown as plain text instead.
+    val placeholder = ReleaseGate.isPlaceholder(facts.contactValue)
+    AboutScreen(
+        if (placeholder) info.copy(contact = null) else info,
+        onContact = { openContact(context, it) },
+        adaptive = adaptive,
+        footer = { if (placeholder) ContactPlaceholder(facts) },
+    )
+}
+
+@Composable
+private fun ContactPlaceholder(facts: AboutFacts) {
+    Column(Modifier.fillMaxWidth().padding(DsTokens.spacing.m).semantics(mergeDescendants = true) {}) {
+        Text(facts.contactLabel, style = MaterialTheme.typography.bodyLarge)
+        Text(facts.contactValue, style = MaterialTheme.typography.bodyMedium)
+    }
 }
 
 private fun openContact(

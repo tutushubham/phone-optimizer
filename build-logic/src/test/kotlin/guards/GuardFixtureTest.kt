@@ -62,6 +62,32 @@ class GuardFixtureTest {
             if (text == null) emptyMap() else mapOf("res/values/strings.xml" to "<resources><string name=\"title\">$text</string></resources>"),
         )
 
+    // X5: the value is read from strings.xml the way the app build reads it.
+    private fun contact(value: String?) =
+        runner(
+            """
+            tasks.register<guards.ReleaseContactGate>("guard") {
+                contact.set(
+                    providers.fileContents(layout.projectDirectory.file("strings.xml")).asText.map {
+                        guards.ReleaseContactGate.stringResource(it, "contact")
+                    },
+                )
+            }
+            """.trimIndent(),
+            mapOf("strings.xml" to "<resources>${value?.let { "<string name=\"contact\">$it</string>" }.orEmpty()}</resources>"),
+        )
+
+    @Test
+    fun releaseContactFailsOnThePlaceholderAndPassesOnAnAddress() {
+        assertFails(contact("NOT SET: the owner supplies this before release"), "not an address")
+        // The same project and task again: the value is an input, so the earlier result is not reused.
+        contact("someone@example.org").build()
+        assertFails(contact("NOT SET: the owner supplies this before release"), "not an address")
+    }
+
+    @Test
+    fun releaseContactFailsWhenMissing() = assertFails(contact(null), "not an address")
+
     private fun assertFails(runner: GradleRunner, expected: String) {
         val output = runner.buildAndFail().output
         assertTrue(output, output.contains(expected))

@@ -32,5 +32,5 @@
     <string name="brightness_help_does_q">What does it do?</string>
     <string name="brightness_help_does_a">Sets the screen brightness to a preset you choose.</string>
     <string name="brightness_help_cannot_q">What can it not do?</string>
-    <string name="brightness_help_cannot_a">It needs the Modify system settings access. Without it a preset cannot be applied.</string>
+    <string name="brightness_help_cannot_a">It needs Display settings access, which Android calls \"Modify system settings\". Without it a preset cannot be applied.</string>
 </resources>
