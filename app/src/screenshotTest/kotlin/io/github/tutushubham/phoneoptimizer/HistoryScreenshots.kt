@@ -13,6 +13,7 @@ import io.github.tutushubham.model.ActionStatus
 import io.github.tutushubham.model.FeatureId
 import io.github.tutushubham.model.HistoryEntry
 import java.time.Instant
+import java.util.TimeZone
 
 private val registry = FeatureRegistry(emptyList())
 
@@ -23,10 +24,13 @@ private fun entry(
 ) = HistoryEntry(FeatureId("x"), Instant.parse(at), ActionResult(status, count))
 
 @Composable
-private fun Shot(entries: List<HistoryEntry>) =
+private fun Shot(entries: List<HistoryEntry>) {
+    // The references must not depend on where they are rendered.
+    TimeZone.setDefault(TimeZone.getTimeZone("UTC"))
     DsTheme(lightColorScheme()) {
         Surface(color = MaterialTheme.colorScheme.background) { HistoryContent(entries, registry) }
     }
+}
 
 @PreviewTest
 @Preview(widthDp = 360, heightDp = 400)
