@@ -24,6 +24,7 @@ class DisclosureCoverageTest {
         mapOf(
             "android.permission.WRITE_SETTINGS" to ("brightness_disclosure_body" to "Modify system settings"),
             "android.permission.PACKAGE_USAGE_STATS" to ("cache_disclosure_body" to "Usage access"),
+            "android.permission.MANAGE_EXTERNAL_STORAGE" to ("all_files_disclosure_body" to "all files access"),
         )
 
     // Normal or own-signature permissions, brought in by libraries: Android never asks the user for them.
