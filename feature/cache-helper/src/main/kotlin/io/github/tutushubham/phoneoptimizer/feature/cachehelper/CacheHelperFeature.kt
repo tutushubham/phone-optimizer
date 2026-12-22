@@ -22,6 +22,7 @@ import io.github.tutushubham.feature.FeatureEntry
 import io.github.tutushubham.feature.FeatureNavigator
 import io.github.tutushubham.feature.HelpEntry
 import io.github.tutushubham.feature.Tier
+import io.github.tutushubham.model.AccessId
 import io.github.tutushubham.model.FeatureId
 import kotlinx.serialization.Serializable
 import javax.inject.Inject
@@ -45,6 +46,9 @@ class CacheHelperFeature
         override val distributionClass = DistributionClass.PS
         override val route: NavKey = CacheHelperKey
         override val order = 40
+
+        // For app sizes; the walk through App Info works without it.
+        override val requiredAccess = setOf(AccessId.UsageAccess)
 
         override fun EntryProviderScope<NavKey>.destinations(navigator: FeatureNavigator) {
             addEntryProvider(CacheHelperKey, "cache-helper") { _: NavKey -> CacheHelperRoute() }

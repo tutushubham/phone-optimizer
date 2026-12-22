@@ -4,6 +4,7 @@ import guards.CopyGuard
 import guards.DependencyResources
 import guards.DistributionPolicy
 import guards.ManifestGuard
+import guards.ReleaseContactGate
 
 plugins {
     alias(libs.plugins.android.application)
@@ -18,6 +19,16 @@ plugins {
 // One policy file drives every distribution guard and the D5 registry gate (docs/architecture.md 5.3, 8).
 val policyFile = rootProject.layout.projectDirectory.file("distribution-policy")
 val distributionPolicy = DistributionPolicy.parse(providers.fileContents(policyFile).asText.get())
+
+// X5: every task that produces a release artifact depends on this; debug builds do not.
+val releaseContactGate =
+    tasks.register<ReleaseContactGate>("releaseContactGate") {
+        contact.set(
+            providers.fileContents(layout.projectDirectory.file("src/main/res/values/strings.xml")).asText.map {
+                ReleaseContactGate.stringResource(it, "about_contact_placeholder")
+            },
+        )
+    }
 
 ktlint {
     version.set(libs.versions.ktlint.get())
@@ -158,5 +169,9 @@ androidComponents {
                 }
         }
         tasks.named("check") { dependsOn(guards) }
+        if (variant.buildType == "release") {
+            val producers = setOf("assemble$suffix", "bundle$suffix", "package$suffix", "package${suffix}Bundle")
+            tasks.matching { it.name in producers }.configureEach { dependsOn(releaseContactGate) }
+        }
     }
 }

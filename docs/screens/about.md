@@ -7,7 +7,7 @@ App icon (the adaptive icon concept), name, `versionName (versionCode)`, "Made b
 ## States
 | State | Behavior |
 |---|---|
-| Contact not provided | Row shows the marked placeholder "NOT SET: the owner supplies this before release"; the release check (`PO_RELEASE_CHECK=1`, `ReleaseGate`) fails until it is filled (X5 AC) |
+| Contact not provided | Row shows the marked placeholder "NOT SET: the owner supplies this before release"; the row is plain text, not a button; Gradle task `releaseContactGate` fails release assemble and bundle until it is an address (X5 AC) |
 | Advanced layer excluded | Flavor line says "not included" |
 | Licenses list long | Scrolls; each entry expandable |
 ## Copy

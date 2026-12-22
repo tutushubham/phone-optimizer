@@ -40,6 +40,8 @@ import io.github.tutushubham.feature.Tier
 import io.github.tutushubham.model.AccessId
 import io.github.tutushubham.model.AccessState
 import io.github.tutushubham.model.FeatureId
+import io.github.tutushubham.phoneoptimizer.feature.brightness.BrightnessFeature
+import io.github.tutushubham.phoneoptimizer.feature.cachehelper.CacheHelperFeature
 import io.github.tutushubham.prefs.SettingsRepository
 import io.github.tutushubham.prefs.ThemeMode
 import io.github.tutushubham.settings.License
@@ -53,7 +55,6 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.Serializable
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -191,8 +192,8 @@ class SettingsHelpAboutTest {
         tapButton("Permission manager")
 
         rule.onNodeWithText("1 of 2 on").assertExists()
-        rule.onNodeWithText("Needed by: OK").assertExists()
-        rule.onNodeWithText("No feature in this build needs it").assertExists()
+        rule.onNodeWithText("Used by: OK").assertExists()
+        rule.onNodeWithText("No feature in this build uses it").assertExists()
         tapButton("Open usage access settings")
         assertEquals(1, usage.requests)
         tapButton("Open display settings access")
@@ -223,6 +224,17 @@ class SettingsHelpAboutTest {
             button.assertIsDisplayed()
             assertTrue(button.getUnclippedBoundsInRoot().right <= width)
         }
+    }
+
+    // The real features' own declarations, not the probe's.
+    @Test
+    fun permissionManagerNamesTheRealFeatureThatUsesEachAccess() {
+        rule.setContent { PermissionsScreen(access, FeatureRegistry(listOf(CacheHelperFeature(), BrightnessFeature()))) }
+
+        listOf(CacheHelperFeature(), BrightnessFeature()).forEach {
+            rule.onNodeWithText("Used by: ${context.getString(it.title)}").assertExists()
+        }
+        rule.onNodeWithText("No feature in this build uses it").assertDoesNotExist()
     }
 
     @Test
@@ -292,6 +304,7 @@ class SettingsHelpAboutTest {
         rule.onNodeWithText("Made by Shubham Bhattacharyya").assertExists()
         rule.onNodeWithText("Email the developer").assertExists()
         rule.onNodeWithText("NOT SET", substring = true).assertExists()
+        rule.onNode(hasText("Email the developer") and hasClickAction()).assertDoesNotExist()
         assertEquals(BuildConfig.FLAVOR == "full", rule.onAllFlavorLine())
     }
 
@@ -318,22 +331,13 @@ class SettingsHelpAboutTest {
     }
 
     @Test
-    fun theContactPlaceholderIsFlaggedBeforeReleaseAndARealAddressIsNot() {
+    fun theContactPlaceholderIsNotAnAddressAndARealOneIs() {
         val facts = aboutFacts(context)
-        assertNotNull(ReleaseGate.problem(facts))
-        assertNull(ReleaseGate.problem(facts.copy(contactValue = "someone@example.org")))
-        assertNotNull(ReleaseGate.problem(facts.copy(contactValue = " ")))
+        assertTrue(ReleaseGate.isPlaceholder(facts.contactValue))
+        assertTrue(ReleaseGate.isPlaceholder(" "))
         assertNull(mailtoUri(facts.contactValue))
         assertEquals("mailto:someone@example.org", mailtoUri("someone@example.org"))
         assertNull(mailtoUri("not an address@"))
-    }
-
-    // Run by the release procedure: `PO_RELEASE_CHECK=1 ./gradlew testFullReleaseUnitTest`. Skipped in ordinary builds,
-    // where the placeholder is expected.
-    @Test
-    fun releaseCheckFailsWhileTheContactIsNotFilled() {
-        org.junit.Assume.assumeTrue("set PO_RELEASE_CHECK=1 to check a release", System.getenv("PO_RELEASE_CHECK") == "1")
-        assertNull(ReleaseGate.problem(aboutFacts(context)))
     }
 
     @Test
