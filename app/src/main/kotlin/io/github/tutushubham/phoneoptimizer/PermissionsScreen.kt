@@ -21,9 +21,13 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import io.github.tutushubham.access.AccessManager
+import io.github.tutushubham.access.AccessProvider
 import io.github.tutushubham.designsystem.CardState
 import io.github.tutushubham.designsystem.DsTokens
 import io.github.tutushubham.designsystem.StateCard
+import io.github.tutushubham.disclosure.DisclosureTarget
+import io.github.tutushubham.disclosure.DisclosureText
+import io.github.tutushubham.disclosure.rememberDisclosureRequester
 import io.github.tutushubham.feature.FeatureRegistry
 import io.github.tutushubham.model.AccessId
 import io.github.tutushubham.model.AccessState
@@ -55,7 +59,8 @@ internal fun PermissionsScreen(
         )
         access.providers.forEach { provider ->
             val state = states[provider.id] ?: AccessState.Unavailable
-            val name = stringResource(accessName(provider.id))
+            val copy = FlavorAccess.copy[provider.id]
+            val name = stringResource(copy?.name ?: accessName(provider.id))
             val needing = registry.entries.filter { provider.id in it.requiredAccess }.map { stringResource(it.title) }
             StateCard(
                 state = state.toCard(),
@@ -71,14 +76,50 @@ internal fun PermissionsScreen(
                     )
                 },
             ) {
-                if (state != AccessState.Unavailable) {
-                    val open = stringResource(accessOpen(provider.id))
-                    OutlinedButton(onClick = { failed = if (provider.request()) null else name }) { Text(open) }
+                // A flavor's own access is not offered while no feature uses it; once on, it can always be turned off.
+                val offered = copy == null || state == AccessState.Granted || needing.isNotEmpty()
+                if (state != AccessState.Unavailable && offered) {
+                    val open = stringResource(copy?.open ?: accessOpen(provider.id))
+                    // The disclosure is for granting. A granted access goes straight to the system screen.
+                    val onClick =
+                        if (copy != null && state != AccessState.Granted) {
+                            disclosed(provider, copy.disclosure) { opened -> failed = name.takeUnless { opened } }
+                        } else {
+                            { failed = if (provider.request()) null else name }
+                        }
+                    OutlinedButton(onClick = onClick) { Text(open) }
                 }
             }
         }
         failed?.let { Text(stringResource(R.string.permission_open_failed), style = MaterialTheme.typography.bodyMedium) }
     }
+}
+
+/** A click that shows the disclosure first; the system screen is requested only when the user accepts it. */
+@Composable
+private fun disclosed(
+    provider: AccessProvider,
+    copy: DisclosureCopy,
+    onOpened: (Boolean) -> Unit,
+): () -> Unit {
+    val target =
+        object : AccessProvider by provider {
+            override fun request(): Boolean = provider.request().also(onOpened)
+        }
+    val requester =
+        rememberDisclosureRequester(
+            target = DisclosureTarget.Special(target),
+            text =
+                DisclosureText(
+                    title = stringResource(copy.title),
+                    body = stringResource(copy.body),
+                    acceptLabel = stringResource(copy.accept),
+                    declineLabel = stringResource(copy.decline),
+                    settingsNote = stringResource(copy.settingsNote),
+                    settingsLabel = stringResource(copy.settings),
+                ),
+        ) { provider.refresh() }
+    return requester::launch
 }
 
 /** Off is neutral for an access that is optional; the others are needed to use a feature. */
