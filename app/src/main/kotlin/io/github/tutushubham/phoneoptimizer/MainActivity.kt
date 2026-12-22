@@ -3,6 +3,8 @@ package io.github.tutushubham.phoneoptimizer
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
+import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.fillMaxSize
@@ -14,6 +16,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -22,6 +25,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import dagger.hilt.android.AndroidEntryPoint
@@ -73,6 +77,7 @@ fun PhoneOptimizerApp(
     val about = aboutFacts(LocalContext.current)
     var showMissing by rememberSaveable { mutableStateOf(missingScreen) }
     val dark = current.themeMode.isDark()
+    SystemBarsFor(dark)
     DsTheme(
         colorScheme = if (dark) darkColorScheme(primary = SeedPrimary) else lightColorScheme(primary = SeedPrimary),
         darkTheme = dark,
@@ -90,5 +95,23 @@ fun PhoneOptimizerApp(
                 text = { Text(stringResource(R.string.widget_missing_screen)) },
             )
         }
+    }
+}
+
+// The scrims enableEdgeToEdge() uses by default for a three-button navigation bar.
+private val LightScrim = Color(0xE6FFFFFF).toArgb()
+private val DarkScrim = Color(0x801B1B1B).toArgb()
+
+/** The system bar icons follow the app's theme, which may differ from the system's. */
+@Composable
+private fun SystemBarsFor(dark: Boolean) {
+    val activity = LocalActivity.current as? ComponentActivity ?: return
+    DisposableEffect(activity, dark) {
+        val transparent = android.graphics.Color.TRANSPARENT
+        activity.enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.auto(transparent, transparent) { dark },
+            navigationBarStyle = SystemBarStyle.auto(LightScrim, DarkScrim) { dark },
+        )
+        onDispose {}
     }
 }

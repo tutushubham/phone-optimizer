@@ -2,6 +2,7 @@ package io.github.tutushubham.phoneoptimizer
 
 import android.content.pm.PackageManager
 import androidx.activity.ComponentActivity
+import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.clickable
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -27,6 +28,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import androidx.test.core.app.ApplicationProvider
@@ -170,6 +172,37 @@ class SettingsHelpAboutTest {
         rule.onNodeWithText("Dark true").assertExists()
         tapButton("Settings")
         rule.onNodeWithText("Dark").assertExists()
+    }
+
+    private fun assertSystemBarIcons(dark: Boolean) =
+        rule.runOnIdle {
+            val bars = WindowInsetsControllerCompat(rule.activity.window, rule.activity.window.decorView)
+            // "Light bars" means dark icons, readable only on a light theme.
+            assertEquals(!dark, bars.isAppearanceLightStatusBars)
+            assertEquals(!dark, bars.isAppearanceLightNavigationBars)
+        }
+
+    private fun launchTheme(mode: ThemeMode) {
+        val stored =
+            io.github.tutushubham.prefs
+                .Settings(themeMode = mode)
+        // As MainActivity does: the bars start out following the system.
+        rule.runOnUiThread { rule.activity.enableEdgeToEdge() }
+        launch(InMemorySettingsRepository(stored), stored)
+    }
+
+    @Test
+    @Config(qualifiers = "+notnight")
+    fun aDarkThemeOnALightSystemHasLightSystemBarIcons() {
+        launchTheme(ThemeMode.Dark)
+        assertSystemBarIcons(dark = true)
+    }
+
+    @Test
+    @Config(qualifiers = "+night")
+    fun aLightThemeOnADarkSystemHasDarkSystemBarIcons() {
+        launchTheme(ThemeMode.Light)
+        assertSystemBarIcons(dark = false)
     }
 
     @Test
