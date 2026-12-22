@@ -17,7 +17,7 @@ Package convention: public contracts in the root package or `api`, implementatio
 | `haptics` | built | L2 | `Haptics` (toggle, confirm, reject, segment tick, long press) and `Sound` (completion); honors Settings and system settings | prefs | U, M |
 | `access` | built | L2 | `AccessProvider` contract (`id`, `state`, `refresh()`, `request()`), `AccessManager(providers)`, L1 providers needing no restricted permission: WRITE_SETTINGS, usage access | model, device | U, C, M |
 | `disclosure` | built | L2 | Prominent disclosure sheet shown before an access is requested: `rememberDisclosureRequester`, `DisclosureSheet`. One access at a time, so it is not `onboarding` (the whole flow), and it asks for consent, not confirmation of an action (`ConfirmSheet`). Holds no text | access, designsystem | U, UI |
-| `safety` | planned | L2 | X10 pipeline: `PlannedAction` -> `Preview` -> `Confirmation` -> execute -> `HistoryStore`; `ProtectedList`; history screen, confirm/preview UI | model, designsystem, prefs, haptics | U (no execute without confirm), UI, S |
+| `safety` | planned | L2 | X10 pipeline: `PlannedAction` -> `Preview` -> `Confirmation` -> execute -> `HistoryStore`; `ProtectedList`; confirm/preview UI (the history screen is in `:app`) | model, designsystem, prefs, haptics | U (no execute without confirm), UI, S |
 | `widgetkit` | built | L2 | Glance helpers: colour bridge, status-and-buttons layout, periodic refresh, `WidgetAction` extension point | none (takes the app's `ColorScheme`); Glance, WorkManager | U, UI, M |
 | `ads-ui` | planned | L2 | `AdSlot`, local providers, `AdRenderer`, "Ad" label and spacing rules; frame via `AdSlotFrame`, geometry via the adaptive scaffold; `architecture.md` 6.1 | designsystem, ads-api | UI, S |
 | `ads-fake` | planned | L2 | `FakeAdsProvider`, `FakeConsentProvider` (scriptable, labelled "Test ad"); `architecture.md` 6.1 | ads-ui | U, S |
@@ -60,7 +60,7 @@ All are planned. Nothing outside `advanced/*` and `:app` may depend on these. Th
 ### B3. Shell
 | Module | Responsibility |
 |---|---|
-| `:app` | Application id and package `io.github.tutushubham.phoneoptimizer`; Application, `MainActivity` (resizable, no orientation lock), nav host, Hilt root, home from `FeatureRegistry`, supplies `AboutInfo`, flavors `full`/`play`, `src/full/FullBindings` (advanced modules, NoOp ads), `src/play/PlayBindings` (ads binding), base manifest with no `INTERNET` and no sensitive permission, signing config for personal sideload (no secrets in repo) |
+| `:app` | Application id and package `io.github.tutushubham.phoneoptimizer`; Application, `MainActivity` (resizable, no orientation lock), nav host, Hilt root, home from `FeatureRegistry`, supplies `AboutInfo`, the History screen and Home's latest action over `safety`'s `HistoryStore` (X10; `screens/history.md`), flavors `full`/`play`, `src/full/FullBindings` (advanced modules, NoOp ads), `src/play/PlayBindings` (ads binding), base manifest with no `INTERNET` and no sensitive permission, signing config for personal sideload (no secrets in repo) |
 | `build-logic` | Small convention plugins for the app and the guard tasks driven by the `distribution-policy` file (the library repo's `build-logic` is separate; duplication of a few plugin lines is accepted until it hurts) |
 
 ## Requirement coverage

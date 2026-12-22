@@ -21,6 +21,7 @@ import androidx.compose.material3.MediumTopAppBar
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.movableContentOf
@@ -39,6 +40,8 @@ import io.github.tutushubham.designsystem.TwoPane
 import io.github.tutushubham.designsystem.WidthClass
 import io.github.tutushubham.designsystem.rememberAdaptiveInfo
 import io.github.tutushubham.feature.FeatureRegistry
+import io.github.tutushubham.safety.HistoryStore
+import kotlinx.coroutines.flow.emptyFlow
 
 private val Gap = 12.dp
 
@@ -49,10 +52,20 @@ internal fun HomeScreen(
     onOpen: (NavKey) -> Unit,
     onSettings: (() -> Unit)? = null,
     info: AdaptiveInfo = rememberAdaptiveInfo(),
+    history: HistoryStore? = null,
 ) {
-    val cards =
+    val entries by remember(history) { history?.entries ?: emptyFlow() }.collectAsState(initial = emptyList())
+    val features =
         registry.entries.map<_, @Composable () -> Unit> { entry ->
             { key(entry.id) { entry.HomeCard { onOpen(entry.route) } } }
+        }
+    // Absent while the log is empty, and in a build with no features.
+    val latest = entries.firstOrNull().takeIf { features.isNotEmpty() }
+    val cards =
+        if (latest == null) {
+            features
+        } else {
+            features + @Composable { LatestActionCard(latest, registry) { onOpen(HistoryKey) } }
         }
     HomeLayout(cards, info, onSettings)
 }
@@ -70,7 +83,8 @@ internal fun HomeLayout(
 ) {
     // Each card is composed once and moved between postures and width classes, so its state comes with it.
     val latest by rememberUpdatedState(cards)
-    val moved = remember(cards.size) { List(cards.size) { index -> movableContentOf { latest[index]() } } }
+    val slots = remember { mutableMapOf<Int, @Composable () -> Unit>() }
+    val moved = List(cards.size) { index -> slots.getOrPut(index) { movableContentOf { latest[index]() } } }
     // Held here, so the column is where it was after a fold and unfold.
     val scroll = rememberScrollState()
     Column(Modifier.fillMaxSize()) {

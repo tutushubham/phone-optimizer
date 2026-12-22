@@ -2,6 +2,7 @@ package io.github.tutushubham.phoneoptimizer
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
@@ -12,11 +13,16 @@ import io.github.tutushubham.access.AccessManager
 import io.github.tutushubham.feature.FeatureNavigator
 import io.github.tutushubham.feature.FeatureRegistry
 import io.github.tutushubham.prefs.SettingsRepository
+import io.github.tutushubham.safety.HistoryStore
 import kotlinx.serialization.Serializable
 
 /** The start destination. `@Serializable` and not private, so `rememberNavBackStack` can save and restore it. */
 @Serializable
 data object HomeKey : NavKey
+
+/** The action log (X10), opened from Settings and from Home's latest action. */
+@Serializable
+data object HistoryKey : NavKey
 
 /**
  * The app shell: one back stack (Navigation 3) with Home at the root and every feature's destinations from
@@ -28,6 +34,7 @@ fun AppShell(
     settings: SettingsRepository,
     access: AccessManager,
     about: AboutFacts,
+    history: HistoryStore,
 ) {
     val backStack = rememberNavBackStack(HomeKey)
     val navigator = remember(backStack) { FeatureNavigator(backStack) }
@@ -44,9 +51,17 @@ fun AppShell(
         entryProvider =
             entryProvider {
                 addEntryProvider(HomeKey, HomeKey.toString()) { _: NavKey ->
-                    HomeScreen(registry, onOpen = navigator::push, onSettings = { navigator.push(SettingsKey) })
+                    HomeScreen(
+                        registry,
+                        onOpen = navigator::push,
+                        onSettings = { navigator.push(SettingsKey) },
+                        history = history,
+                    )
                 }
                 settingsDestinations(deps, navigator)
+                addEntryProvider(HistoryKey, "history") { _: NavKey ->
+                    SubScreen(stringResource(R.string.history_title)) { HistoryRoute(history, registry) }
+                }
                 registry.destinations(this, navigator)
             },
     )

@@ -105,6 +105,10 @@ private fun SettingsRoute(
         repository = deps.settings,
         onHelp = { navigator.push(HelpKey()) },
         onAbout = { navigator.push(AboutKey) },
+        data =
+            SettingsSection(stringResource(R.string.settings_data)) {
+                SettingsRow(stringResource(R.string.history_title), onClick = { navigator.push(HistoryKey) })
+            },
         // No provider, no row: a build that cannot ask for anything has no Access group.
         access =
             if (deps.access.providers.isEmpty()) {

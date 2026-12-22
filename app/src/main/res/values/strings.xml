@@ -31,4 +31,26 @@
     <string name="about_contact_placeholder">NOT SET: the owner supplies this before release</string>
     <string name="about_privacy">No internet permission. Nothing leaves this phone. No analytics.</string>
     <string name="about_flavor_full">Advanced tools: not included</string>
+    <!-- History (docs/screens/history.md, X10) -->
+    <string name="settings_data">Data</string>
+    <string name="history_title">History</string>
+    <string name="history_empty">Nothing here yet. Actions that change things appear here.</string>
+    <string name="history_retention">Kept on this phone only: the latest 200 entries of the last 90 days. Older ones are dropped.</string>
+    <string name="history_filter_all">All</string>
+    <string name="history_pick">Choose an entry to see its details.</string>
+    <string name="history_back">Back to the list</string>
+    <string name="history_latest">Latest action</string>
+    <string name="history_other">Other action</string>
+    <string name="history_status">Status: %1$s</string>
+    <string name="history_done">Done</string>
+    <string name="history_partial">Partly done</string>
+    <string name="history_interrupted">Interrupted</string>
+    <string name="history_cancelled">Cancelled</string>
+    <string name="history_restored">Restored</string>
+    <string name="history_measured">%1$d (measured)</string>
+    <string name="history_unmeasured">No measurable change</string>
+    <plurals name="history_count">
+        <item quantity="one">%1$d item</item>
+        <item quantity="other">%1$d items</item>
+    </plurals>
 </resources>

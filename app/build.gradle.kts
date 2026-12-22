@@ -95,6 +95,7 @@ dependencies {
     implementation(libs.factory.feature.api)
     implementation(libs.factory.settings)
     implementation(libs.factory.access)
+    implementation(libs.factory.safety)
     implementation(project(":feature:shortcuts"))
     implementation(project(":feature:memory"))
     implementation(project(":feature:battery"))
