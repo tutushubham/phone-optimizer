@@ -168,18 +168,18 @@ Feature specs name the pattern; the library component has no app meaning.
 | Ad slot | `AdSlotFrame` | `label` (default "Ad"), content slot; draws frame, label and the 24dp top clearance of `ux-flows.md` AS3 when an ad is loaded; the frame is one focus target (AS9), a clickable creative stays its own stop; collapses to zero height, with no clearance, when content is empty. Callers place it last and outside `spacedBy`; gutters and the fold come from the pane (AS4) |
 | Posture layout | `HingeSafe`, `TabletopLayout(top, bottom)`, `TwoPane(first, second)` | section 13 |
 
-## 12. Catalog / sample app for the library (screens to specify and later build)
+## 12. Catalog / sample app for the library
 A small app inside the library repo, used for standalone tests (L1, L2), screenshot tests and the owner's design review. It contains no Phone Optimizer content. Screen list:
 | # | Screen | Shows | Checks |
 |---|---|---|---|
-| 1 | Index | list of the screens below, version, build info | navigation, TalkBack order |
-| 2 | Tokens | color roles light/dark, dynamic vs static, contrast pairs with measured ratios, type scale, spacing, shape, elevation, motion specs | contrast table (A2), 200% font |
-| 3 | Components | every component in every state (default, disabled, locked, error, long text, RTL) incl. `StateCard` four states, `SelectableList`, `ConfirmSheet`, `ResultCard`, `SourceLabel`, `EmptyState` | A1-A6, screenshot tests |
-| 4 | Ad slot | `AdSlotFrame` with a fake creative, no creative, long label, 200% font; spacing guides drawn | AS1-AS4, collapse to zero |
-| 5 | Adaptive shell | nav bar, rail, list-detail with placeholder, two-pane, supporting pane | no back arrow in two-pane, placeholder |
+| 1 | Index | one row per library or screen | navigation, TalkBack order |
+| 2 | Tokens | color roles light/dark, contrast pairs with measured ratios, type scale, spacing, shape | contrast table (A2) |
+| 3 | Components and lists | `StateCard` states, `SourceLabel`, `ResultCard`, `LockedBadge`, `EmptyState`; on the lists screen `SelectableList` (locked, read-only, long text) and the `ConfirmSheet` body, inline | A1-A6, screenshot tests |
+| 4 | Ad slot | `AdSlotFrame` with a fake creative, no creative, long label; spacing guides drawn | AS1-AS4, collapse to zero |
+| 5 | Adaptive shell | nav bar or rail; a list alone on a compact window, beside a placeholder where two panes fit | bar or rail by width, placeholder |
 | 6 | Posture lab | **fold simulator**: width presets 360/411/600/840dp, posture selector (closed, flat, book, tabletop), draggable fold bounds and occlusion toggle, safe-zone overlay | H1-H5 without hardware; also the injection harness for screenshot tests |
-| 7 | Brand swap | two unrelated brand schemes (not the Phone Optimizer teal) applied live | proves no app branding in the library |
-| 8 | Accessibility | toggles for font scale (1.0 to 2.0), RTL, reduced motion, high contrast text, dark mode | A4, A5, RTL |
+Each remaining library has its own row and screen. Large font, RTL and dark are checked with screenshot and Compose tests and the system settings, so there is no in-app accessibility or brand-swap screen: the library ships no brand, and the app passes its scheme to the theme.
+
 The posture lab is a test aid, not a user feature. It is how FD1, FD3 and FD4 are checked before any emulator or foldable is used.
 
 ## 13. Posture and hinge components (specified here, built in the library)

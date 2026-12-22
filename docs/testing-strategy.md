@@ -46,12 +46,12 @@ T0 to T5 need no new hardware; T6 comes later. Acceptance mapping: FD1, FD2, FD4
 A criterion that names the A063 stays open until the owner accepts the emulator result or it has run on the phone.
 
 ## 4. Screenshot matrix
-Done now: `catalog` renders its library screens at 400, 610 and 900 dp wide, mostly one height each, with book and tabletop folds, dark and font scale 2.0 variants; app screenshot tests exist for features that have a `screenshotTest` source set (battery). The rest of this section is the target for a screen or component when it is next touched.
+Done now: `catalog` renders its library screens at 400, 610 and 900 dp wide, mostly one height each, with book and tabletop folds, and dark, RTL and font scale 2.0 variants of some; app screenshot tests exist for features that have a `screenshotTest` source set (battery). Catalog screens that show live system values (device, access) have no reference images; Compose tests cover what they do. The rest of this section is the target for a screen or component when it is next touched.
 The posture lab in the `catalog` app is the injection harness.
 - Screen level, Standard posture: widths 400, 610, 900 dp x heights 400, 500, 1000 dp (the `testing-setup` matrix).
 - Posture: book and tabletop at 610 and 900 dp wide, with simulated fold bounds and occlusion.
-- Variations at 400 x 500: dark theme, font scale 1.5, RTL, and the `play` ad-slot states (fake creative, no creative, long label).
-- Component level: each component in every state (default, disabled, locked, error, long text), in light and dark and at font scale 1.5 (design-system.md section 12, screens 3 to 8).
+- Variations at 400 x 500: dark theme, font scale 2.0, RTL, and the `play` ad-slot states (fake creative, no creative, long label).
+- Component level: each component in every state (default, disabled, locked, error, long text), in light and dark and at font scale 2.0 (design-system.md section 12, screens 3 to 6).
 - Honest-claims and accessibility checks: the string lint (X9) over resources; touch targets of 48 dp; contrast table in the catalog (A1 to A6).
 
 ## 5. Plan per library module
@@ -59,7 +59,7 @@ Test types per module are in the Tests column of `modules.md`. Rules beyond that
 | Module | Must be proven |
 |---|---|
 | `model`, `scan`, `feature-api` | U: value semantics, cancellation of a `Scanner`, `PathPolicy` never allows other apps' private data, registry requires a `distributionClass` |
-| `designsystem` | S and UI for every component state; T0 matrix for `navigationFor`; brand-swap catalog screen proves no app branding; manifest has no permissions |
+| `designsystem` | S and UI for every component state; T0 matrix for `navigationFor`; the theme takes the app's color scheme, so no app branding is in the library; manifest has no permissions |
 | `prefs`, `device` | U with fakes; `device` readers also I on A063; "not available" instead of a crash for unresolved settings intents |
 | `haptics` | U for settings and system-haptic gating; M for feel |
 | `access`, `onboarding` | C for `AccessProvider`; UI for skip and re-prompt at first use; consent step slot present only when supplied; I for WRITE_SETTINGS and usage-access state on A063 |
