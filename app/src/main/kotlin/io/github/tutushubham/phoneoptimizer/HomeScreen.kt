@@ -83,8 +83,8 @@ internal fun HomeLayout(
 ) {
     // Each card is composed once and moved between postures and width classes, so its state comes with it.
     val latest by rememberUpdatedState(cards)
-    val slots = remember { mutableMapOf<Int, @Composable () -> Unit>() }
-    val moved = List(cards.size) { index -> slots.getOrPut(index) { movableContentOf { latest[index]() } } }
+    // Remembered per position: the latest-action card arriving at the end leaves the others' state alone.
+    val moved = List(cards.size) { index -> key(index) { remember { movableContentOf { latest[index]() } } } }
     // Held here, so the column is where it was after a fold and unfold.
     val scroll = rememberScrollState()
     Column(Modifier.fillMaxSize()) {

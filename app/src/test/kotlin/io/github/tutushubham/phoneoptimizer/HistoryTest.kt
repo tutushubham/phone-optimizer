@@ -1,8 +1,13 @@
 package io.github.tutushubham.phoneoptimizer
 
 import androidx.activity.ComponentActivity
+import androidx.compose.material3.Button
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasClickAction
@@ -159,5 +164,21 @@ class HistoryTest {
             info = it
             rule.onNodeWithText("Status: Interrupted").assertExists()
         }
+    }
+
+    @Test
+    fun cardStateSurvivesTheLatestActionCardArriving() {
+        var cards by mutableStateOf<List<@Composable () -> Unit>>(listOf({ Counter() }))
+        rule.setContent { HomeLayout(cards, AdaptiveInfo.of(360.dp, 740.dp, null)) }
+        rule.onNodeWithText("Taps 0").performClick()
+        cards = cards + @Composable { Text("Added") }
+        rule.onNodeWithText("Added").assertExists()
+        rule.onNodeWithText("Taps 1").assertExists()
+    }
+
+    @Composable
+    private fun Counter() {
+        var taps by remember { mutableIntStateOf(0) }
+        Button(onClick = { taps++ }) { Text("Taps $taps") }
     }
 }
