@@ -32,15 +32,12 @@ internal fun AboutFacts.toInfo() =
 
 /**
  * X5: the contact row must carry a real address before the first release. Until then it shows the marked
- * placeholder from `strings.xml`, and [ReleaseGate] reports it.
+ * placeholder from `strings.xml`, and the Gradle task `releaseContactGate` fails a release build.
  */
 internal object ReleaseGate {
     private const val MARK = "NOT SET"
 
     fun isPlaceholder(contact: String): Boolean = contact.isBlank() || contact.startsWith(MARK)
-
-    /** What stops a release, or null. */
-    fun problem(facts: AboutFacts): String? = if (isPlaceholder(facts.contactValue)) "About contact is still the placeholder (X5)" else null
 }
 
 /** The address behind a contact row, or null when the row is not an address. */

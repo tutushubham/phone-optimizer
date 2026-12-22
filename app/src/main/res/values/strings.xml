@@ -10,8 +10,8 @@
     <string name="permissions_title">Permission manager</string>
     <string name="permissions_summary">%1$d of %2$d on</string>
     <string name="permissions_row_none">No access can be managed in this build</string>
-    <string name="permissions_needed_by">Needed by: %1$s</string>
-    <string name="permissions_needed_by_none">No feature in this build needs it</string>
+    <string name="permissions_needed_by">Used by: %1$s</string>
+    <string name="permissions_needed_by_none">No feature in this build uses it</string>
     <string name="permission_state_on">On</string>
     <string name="permission_state_off">Off</string>
     <string name="permission_state_unavailable">Not available in this build</string>
