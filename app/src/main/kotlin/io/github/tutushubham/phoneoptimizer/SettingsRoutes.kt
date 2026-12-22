@@ -37,6 +37,7 @@ import io.github.tutushubham.feature.FeatureNavigator
 import io.github.tutushubham.feature.FeatureRegistry
 import io.github.tutushubham.model.AccessState
 import io.github.tutushubham.prefs.SettingsRepository
+import io.github.tutushubham.safety.HistoryStore
 import io.github.tutushubham.settings.AboutContact
 import io.github.tutushubham.settings.AboutScreen
 import io.github.tutushubham.settings.HelpDetail
@@ -68,6 +69,7 @@ internal class SettingsDeps(
     val settings: SettingsRepository,
     val access: AccessManager,
     val about: AboutFacts,
+    val history: HistoryStore,
 )
 
 /** Registers the four destinations next to the features' own. */
@@ -109,6 +111,11 @@ private fun SettingsRoute(
         repository = deps.settings,
         onHelp = { navigator.push(HelpKey()) },
         onAbout = { navigator.push(AboutKey) },
+        data =
+            SettingsSection(stringResource(R.string.settings_data)) {
+                SettingsRow(stringResource(R.string.history_title), onClick = { navigator.push(HistoryKey) })
+                ClearHistoryRow(deps.history)
+            },
         // No provider, no row: a build that cannot ask for anything has no Access group.
         access =
             if (deps.access.providers.isEmpty()) {

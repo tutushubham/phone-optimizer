@@ -36,6 +36,7 @@ import io.github.tutushubham.feature.FeatureRegistry
 import io.github.tutushubham.phoneoptimizer.feature.widget.openWidgetLink
 import io.github.tutushubham.prefs.Settings
 import io.github.tutushubham.prefs.SettingsRepository
+import io.github.tutushubham.safety.HistoryStore
 import io.github.tutushubham.settings.isDark
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -72,6 +73,7 @@ fun PhoneOptimizerApp(
     access: AccessManager,
     stored: Settings,
     missingScreen: Boolean = false,
+    history: HistoryStore = HistoryStore(LocalContext.current),
 ) {
     val current by remember(settings) { settings.settings }.collectAsState(initial = stored)
     val about = aboutFacts(LocalContext.current)
@@ -84,7 +86,7 @@ fun PhoneOptimizerApp(
         dynamicColor = true,
     ) {
         Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-            AppShell(registry, settings, access, about)
+            AppShell(registry, settings, access, about, history)
         }
         if (showMissing) {
             AlertDialog(
