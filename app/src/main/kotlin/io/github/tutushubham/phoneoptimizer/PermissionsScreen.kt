@@ -76,11 +76,17 @@ internal fun PermissionsScreen(
                     )
                 },
             ) {
-                if (state != AccessState.Unavailable) {
+                // A flavor's own access is not offered while no feature uses it; once on, it can always be turned off.
+                val offered = copy == null || state == AccessState.Granted || needing.isNotEmpty()
+                if (state != AccessState.Unavailable && offered) {
                     val open = stringResource(copy?.open ?: accessOpen(provider.id))
+                    // The disclosure is for granting. A granted access goes straight to the system screen.
                     val onClick =
-                        copy?.let { disclosed(provider, it.disclosure) { opened -> failed = name.takeUnless { opened } } }
-                            ?: { failed = if (provider.request()) null else name }
+                        if (copy != null && state != AccessState.Granted) {
+                            disclosed(provider, copy.disclosure) { opened -> failed = name.takeUnless { opened } }
+                        } else {
+                            { failed = if (provider.request()) null else name }
+                        }
                     OutlinedButton(onClick = onClick) { Text(open) }
                 }
             }
