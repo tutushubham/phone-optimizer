@@ -18,7 +18,7 @@ Owner: QA Director with the Android Architect. Inputs: `requirements.md` (X, D, 
 | UI | Compose behavior | JVM (Robolectric, `test` source set) | Semantic matchers first, `testTag` only if more than three matchers are needed; always verify state restoration |
 | S | Screenshot | JVM | Compose Preview Screenshot Testing (official, experimental) through an AGP test suite. Applied to apps only: library UI is covered in `catalog`. Reference images are updated only after the owner has viewed the diffs |
 | C | Contract suite | JVM | One reusable suite per contract (`AccessProvider`, `AdsProvider`, `ConsentProvider`, `FeatureEntry` registry) run against every implementation, fakes included |
-| I | Instrumented | A063 | **Not in use yet**: no `androidTest` source exists. Until the first app feature that needs one adds it, every I check in this document is a manual check from the checklist on [#57](https://github.com/tutushubham/phone-optimizer/issues/57) |
+| I | Instrumented | A063 or emulator | **Not in use yet**: no `androidTest` source exists. Until the first app feature that needs one adds it, every I check in this document is a manual check from the checklist on [#57](https://github.com/tutushubham/phone-optimizer/issues/57) |
 | M | Manual | A063, `catalog` app for libraries | Checklist as a comment on the card; a check that has not run is listed there and the card stays in Testing. Used where no automated check exists (haptics, widget placement, system screens) |
 | E2E | End to end | A063 | Manual until instrumented tests exist. Then about 5% of all tests: a few whole journeys; UI Automator only where system UI is involved |
 
@@ -32,10 +32,18 @@ Only the pure Kotlin library modules (`model`, `scan`) produce a JaCoCo coverage
 | T2 | Screenshot tests (S) with the matrix in section 4 | Clipping, overlap, ad-slot geometry, hinge avoidance with simulated bounds | Real hinge behavior, device cutouts |
 | T3 | Robolectric + Compose tests with `@Config` size qualifiers and `DeviceConfigurationOverride`; `androidx.window:window-testing` `FoldingFeature` factories test the `FoldingFeature` to `Fold` mapping (`WindowFoldProviderTest`) and drive layouts through `MutableFoldProvider` | Posture changes recompose correctly, state restoration across recreation | The live path from `WindowInfoTracker` to `WindowFoldProvider` (the publisher rule does not work under Robolectric, #7; checked on VER-1 #33); manufacturer behavior |
 | T4 | A063 (not foldable, API 35): instrumented activity-recreation test (FD3); `adb shell wm size` / `wm density` to widen the dp width toward medium and expanded, always restored afterwards | Real rendering at larger dp widths, performance | Hinge, posture |
-| T5 (later, **owner approval**) | Emulator with a foldable or resizable image and fold-posture controls; needs the `emulator` package and a system image (about 1 to 2 GB) through `android sdk` / `android emulator`, which this machine deliberately does not have | Live fold and unfold, posture transitions, multi-window, resize | Real hardware quirks |
+| T5 | Emulator (allowed test target, owner 2026-12-22). AVD `factory-api35` (API 35, `google_apis` x86_64, phone profile), headless; a foldable or resizable image is not installed and needs its own approval | Device checks over adb: permission grant and denial, system screens, `dumpsys battery` plug states, `wm size`, font scale, process death, widget placement, reboot and app update; live fold and unfold only once a foldable image exists | Real hardware and vendor behavior (below), real timing and performance |
 | T6 (later) | A real foldable, borrowed or bought by the owner | All of the above on hardware: hinge, cutouts, thermal, performance | n/a |
 
-T0 to T4 need no new hardware; T5 and T6 come later. Acceptance mapping: FD1, FD2, FD4, FD5 need T0 to T3, with the live posture path checked on VER-1 #33; FD3 needs T3 and T4, then T5 and T6; FD6 is this document. Residual risk is accepted until T5 and T6 are done.
+T0 to T5 need no new hardware; T6 comes later. Acceptance mapping: FD1, FD2, FD4, FD5 need T0 to T3, with the live posture path checked on VER-1 #33; FD3 needs T3 and T4, then T5 and T6; FD6 is this document. Residual risk is accepted until T5 and T6 are done.
+
+**Emulator or A063.** A check marked M or I may run on the emulator; its result names the target, API level and commit. It does not replace these, which still need the A063:
+- battery, cycle-count, memory and cache values as this hardware reports them, and a real charger or cable;
+- haptics, sound, and the brightness range and slider of the real panel;
+- Nothing OS system screens behind shortcuts and permission requests, its launcher's widget and app list, and its background and battery restrictions on the widget;
+- TalkBack, start time and performance.
+
+A criterion that names the A063 stays open until the owner accepts the emulator result or it has run on the phone.
 
 ## 4. Screenshot matrix
 Done now: `catalog` renders its library screens at 400, 610 and 900 dp wide, mostly one height each, with book and tabletop folds, dark and font scale 2.0 variants; app screenshot tests exist for features that have a `screenshotTest` source set (battery). The rest of this section is the target for a screen or component when it is next touched.
