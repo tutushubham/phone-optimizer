@@ -16,6 +16,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
@@ -27,6 +28,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -116,26 +118,33 @@ internal fun HistoryContent(
             },
         )
     }
-    val detail: @Composable () -> Unit = {
+    // [modifier] scrolls the detail where no layout around it does; TabletopLayout's top must not scroll itself.
+    val detail: @Composable (Modifier) -> Unit = { modifier ->
         if (open == null) {
             Text(stringResource(R.string.history_pick), modifier = Modifier.padding(16.dp))
         } else {
-            EntryDetail(open, registry)
+            key(open.id) { EntryDetail(open, registry, modifier) }
         }
     }
     val fold = info.fold?.takeIf { it.avoid }
     when {
         fold?.orientation == FoldOrientation.Horizontal -> {
-            TabletopLayout(detail, list, Modifier.fillMaxSize(), info, scrollBottom = false)
+            TabletopLayout({ detail(Modifier) }, list, Modifier.fillMaxSize(), info, scrollBottom = false)
         }
 
         fold != null || info.widthClass != WidthClass.Compact -> {
-            TwoPane(list, detail, Modifier.fillMaxSize(), info, scrollPanes = false)
+            TwoPane(
+                list,
+                { detail(Modifier.verticalScroll(rememberScrollState())) },
+                Modifier.fillMaxSize(),
+                info,
+                scrollPanes = false,
+            )
         }
 
         open != null -> {
             BackHandler { selected = null }
-            Column {
+            Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
                 TextButton(onClick = { selected = null }, modifier = Modifier.padding(horizontal = 8.dp)) {
                     Text(stringResource(R.string.history_back))
                 }
@@ -211,8 +220,9 @@ private fun EntryRow(
 private fun EntryDetail(
     entry: HistoryEntry,
     registry: FeatureRegistry,
+    modifier: Modifier = Modifier,
 ) {
-    Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(
             titleText(entry, registry),
             style = MaterialTheme.typography.titleLarge,

@@ -3,12 +3,12 @@ Req: X10 | Access: L0 | Route: Settings > History; latest entry on Home
 ## Purpose
 Show what the app did and what the result was: what, when, how many, result. Local only.
 ## Layout
-`LazyColumn` of entries grouped by day: icon, title ("Batch cache clear"), result line ("8 apps, freed 312 MB (measured)"), time. Tap opens entry detail: feature, date and time, status, count, and the measured value when there is one. Item names and failures are not stored: a result screen lists its failures from the run it has just made. Medium+: list and detail panes. Filter chips by feature.
+`LazyColumn` of entries grouped by day: icon, title ("Batch cache clear"), result line ("8 items, 312 (measured)" or "8 items, No measurable change"; the log keeps no unit), time. Tap opens entry detail: feature, date and time, status, count, and the measured value when there is one. Item names and failures are not stored: a result screen lists its failures from the run it has just made. Medium+: list and detail panes. Filter chips by feature.
 ## States
 | State | Behavior |
 |---|---|
 | Empty | "Nothing here yet. Actions that change things appear here." |
-| Interrupted entry | "Interrupted: 3 of 8" |
+| Interrupted entry | "Interrupted: 3 items" (the log keeps no total) |
 | Undone | Entry shows "Restored" if the action was undone |
 | Retention reached | Oldest dropped silently beyond 200 entries or 90 days; stated in the header text |
 | Clear history | Settings > Data > Clear history: confirm dialog; entries gone, nothing else touched; a failure is said |
