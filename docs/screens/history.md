@@ -9,6 +9,7 @@ Show what the app did and what the result was: what, when, how many, result. Loc
 |---|---|
 | Empty | "Nothing here yet. Actions that change things appear here." |
 | Interrupted entry | "Interrupted: 3 items" (the log keeps no total) |
+| Unverified entry | "Not verified: at least 2 items" (the action may have done more than was confirmed) |
 | Undone | Entry shows "Restored" if the action was undone |
 | Retention reached | Oldest dropped silently beyond 200 entries or 90 days; stated in the header text |
 | Clear history | Settings > Data > Clear history: confirm dialog; entries gone, nothing else touched; a failure is said |
@@ -18,6 +19,6 @@ Show what the app did and what the result was: what, when, how many, result. Loc
 - Ads: none (results).
 - A11y: each entry one focus item with day, time, result; time in locale format; filter chips with selected state announced. Fold rules: `ux-flows.md` 6.3 (H5, H6) and 6.5.
 ## Events
-Defines the local entry fields: feature, timestamp, count, result (measured value or "No measurable change"), status (done, partial, interrupted, cancelled, undone).
+Defines the local entry fields: feature, timestamp, count, result (measured value or "No measurable change"), status (done, partial, interrupted, cancelled, undone, unverified).
 ## Acceptance
 Last actions listed (I, X10); the log holds no file or app names, and entries stay on the device.

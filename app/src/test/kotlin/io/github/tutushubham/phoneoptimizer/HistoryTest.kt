@@ -142,6 +142,12 @@ class HistoryTest {
     }
 
     @Test
+    fun anUnverifiedEntryDoesNotClaimAnExactCount() {
+        rule.setContent { HistoryContent(listOf(entry("alpha", ActionStatus.Unverified, 2)), registry) }
+        rule.onNodeWithText("Not verified: at least 2 items").assertExists()
+    }
+
+    @Test
     fun chipsAreOnlyForPresentFeaturesWithEntriesAndFilter() {
         rule.setContent { HistoryContent(entries, registry) }
         // "beta" has no entry and "gone" is not in the build: All and alpha's chip, plus alpha's two rows.

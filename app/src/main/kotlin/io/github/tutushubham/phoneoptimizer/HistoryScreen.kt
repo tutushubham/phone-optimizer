@@ -269,6 +269,7 @@ private fun statusText(status: ActionStatus): String =
             ActionStatus.Interrupted -> R.string.history_interrupted
             ActionStatus.Cancelled -> R.string.history_cancelled
             ActionStatus.Undone -> R.string.history_restored
+            ActionStatus.Unverified -> R.string.history_unverified
         },
     )
 
@@ -289,11 +290,13 @@ private fun resultText(entry: HistoryEntry): String {
     val count = pluralStringResource(R.plurals.history_count, result.count, result.count)
     val value =
         measuredText(entry) ?: stringResource(R.string.history_unmeasured)
+    // An unverified count is what was confirmed; the action may have done more.
     return when (result.status) {
         ActionStatus.Done -> "$count, $value"
         ActionStatus.Partial -> "${statusText(result.status)}: $count, $value"
         ActionStatus.Interrupted -> "${statusText(result.status)}: $count"
         ActionStatus.Cancelled, ActionStatus.Undone -> statusText(result.status)
+        ActionStatus.Unverified -> stringResource(R.string.history_unverified_result, count)
     }
 }
 
