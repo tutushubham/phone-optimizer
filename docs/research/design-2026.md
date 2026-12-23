@@ -1,6 +1,6 @@
 # Visual redesign: research and direction (checked 2026-12-24)
 
-Status: **proposed**, waiting for the owner. Mockups: [`../design/directions.png`](../design/directions.png) (source `directions.html`; sample values). Once agreed, the direction is folded into `design-system.md` and `screens/`.
+Status: the owner chose direction A on 2026-12-24; it is `design-system.md` 5a. Mockups: [`../design/directions.png`](../design/directions.png) (source `directions.html`; sample values).
 
 ## Product frame
 - **Who:** the owner, and developers the app is shown to as a portfolio piece.
