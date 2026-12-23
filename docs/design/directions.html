@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Phone Optimizer design directions</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Roboto,"Segoe UI",sans-serif;background:#e9e7e3;color:#171a19;padding:32px;width:1500px}
+h1{font-size:28px}h2{font-size:20px;margin:28px 0 4px}.sub{color:#55605d;margin-bottom:14px;font-size:14px}
+.row{display:flex;gap:24px;flex-wrap:wrap}
+figure{width:336px}figcaption{font-size:13px;color:#45504d;margin-top:8px;line-height:1.4}figcaption b{color:#171a19;display:block;font-size:14px}
+.p{width:336px;height:700px;border-radius:40px;border:8px solid #111;overflow:hidden;position:relative;padding:20px 16px}
+.a{background:radial-gradient(120% 70% at 50% 0,#12403f 0,#0a1718 55%,#070d0e 100%);color:#e8f4f2}
+.a .c{background:#ffffff0d;border:1px solid #ffffff14;border-radius:24px;padding:14px;margin-top:10px}
+.a .m{color:#9db9b5}
+.b{background:#f6f1e7;color:#22201b}.b .c{border-top:1px solid #22201b;padding:12px 0;margin-top:6px}.b .m{color:#6d675a}
+.cc{background:#fff7f4;color:#2b1a2f}.cc .m{color:#6f5a72}
+.t{font-size:22px;font-weight:600;display:flex;justify-content:space-between;align-items:center}
+.t small{font-size:18px;opacity:.7}
+.m{font-size:12px}.n{font-variant-numeric:tabular-nums;font-weight:300;letter-spacing:-1px}
+.flex{display:flex;gap:10px}.flex>*{flex:1}
+.chip{display:inline-block;font-size:11px;border-radius:99px;padding:3px 9px;background:#7ee0d21f;color:#9ef0e2;margin-top:6px}
+.btn{display:block;text-align:center;border-radius:99px;padding:13px;font-weight:600;font-size:14px;margin-top:12px;background:#7ee0d2;color:#06201d}
+svg{display:block;width:100%}svg text{font-family:inherit;fill:currentColor}
+.leg{display:flex;justify-content:space-around;font-size:12px;margin-top:2px}.dot{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px}
+.tile{border-radius:18px;padding:12px;font-size:12px;overflow:hidden}
+</style></head><body>
+<h1>Phone Optimizer: design directions</h1>
+<p class="sub">Mockups with sample values, not the app. Every shape is sized by a number the phone reports or the app measures: no score, no "boost".</p>
+
+<h2>Pick a direction (same Home screen, three ways)</h2>
+<div class="row">
+<figure><div class="p a">
+<div class="t">Your phone <small>⚙</small></div>
+<svg viewBox="0 0 300 270" style="margin-top:8px"><g fill="none" stroke-width="18" stroke-linecap="round" transform="rotate(-90 150 135)">
+<g opacity=".13" stroke="#fff"><circle cx="150" cy="135" r="120"/><circle cx="150" cy="135" r="94"/><circle cx="150" cy="135" r="68"/></g>
+<circle cx="150" cy="135" r="120" stroke="#7ee0d2" pathLength="100" stroke-dasharray="82 100"/>
+<circle cx="150" cy="135" r="94" stroke="#b7a4ff" pathLength="100" stroke-dasharray="61 100"/>
+<circle cx="150" cy="135" r="68" stroke="#ffc58a" pathLength="100" stroke-dasharray="82 100"/></g>
+<text x="150" y="140" text-anchor="middle" font-size="40" font-weight="300">23 GB</text><text x="150" y="162" text-anchor="middle" font-size="12" opacity=".65">storage free</text></svg>
+<div class="leg"><span><i class="dot" style="background:#7ee0d2"></i>Storage 82% used</span><span><i class="dot" style="background:#b7a4ff"></i>Memory 61%</span><span><i class="dot" style="background:#ffc58a"></i>Battery 82%</span></div>
+<div class="flex"><div class="c"><div class="m">Battery</div><div class="n" style="font-size:30px">82%</div><div class="m">⚡ Charging · 34 °C</div></div>
+<div class="c"><div class="m">Memory free</div><div class="n" style="font-size:30px">2.9 GB</div><svg viewBox="0 0 110 22"><polyline fill="none" stroke="#b7a4ff" stroke-width="2.5" points="0,14 15,12 30,16 45,8 60,10 75,7 90,11 110,9"/></svg></div></div>
+<div class="c"><b>Storage map</b><div class="m">See what takes the space</div>
+<div style="display:flex;height:40px;gap:3px;margin-top:8px"><i style="flex:46;background:#7ee0d2;border-radius:10px"></i><i style="flex:27;background:#b7a4ff;border-radius:10px"></i><i style="flex:15;background:#ffc58a;border-radius:10px"></i><i style="flex:12;background:#ffffff33;border-radius:10px"></i></div></div>
+</div><figcaption><b>A · Living instrument (recommended)</b>Dark, luminous gauges around one hero number. Reads as a precise tool; the rings fill once, on arrival. Light theme follows the same layout.</figcaption></figure>
+
+<figure><div class="p b">
+<div class="t" style="font-weight:400">Today on this phone <small>⚙</small></div>
+<div class="n" style="font-size:96px;margin-top:16px">23<span style="font-size:30px"> GB</span></div><div class="m">free of 128 GB · measured</div>
+<svg viewBox="0 0 300 60" style="margin:14px 0"><g stroke="#22201b"><path d="M0 40H300" fill="none"/></g><g fill="#22201b"><rect x="0" y="18" width="140" height="22"/><rect x="143" y="18" width="62" height="22" fill="#b4532a"/><rect x="208" y="18" width="34" height="22" fill="#2f6f73"/></g><text x="0" y="56" font-size="10">Media</text><text x="143" y="56" font-size="10">Apps</text><text x="208" y="56" font-size="10">Other</text></svg>
+<div class="c"><div class="m">Battery</div><div class="n" style="font-size:40px">82% · 34 °C</div><svg viewBox="0 0 300 50"><polyline fill="none" stroke="#b4532a" stroke-width="1.5" points="0,40 40,36 80,37 120,28 160,26 200,18 250,16 300,12"/></svg><div class="m">Level since you opened the app</div></div>
+<div class="c"><div class="m">Memory</div><div class="n" style="font-size:40px">2.9 GB free</div></div>
+<div class="c"><div class="m">Shortcuts</div><div style="font-size:16px;margin-top:4px">Display · Battery saver · All apps →</div></div>
+</div><figcaption><b>B · Field notes</b>Paper-like editorial layout, huge thin numbers, fine-line charts. Calm and unusual for a utility; least "wow" in motion.</figcaption></figure>
+
+<figure><div class="p cc">
+<div class="t">Hello, phone <small>⚙</small></div>
+<svg viewBox="0 0 300 220" style="margin-top:10px"><path fill="#ffb59d" d="M150 6c22 0 30 20 50 24s44-2 52 18-10 34-6 56 26 34 14 54-34 12-52 24-26 34-58 34-40-22-58-34-40-4-52-24 10-32 14-54-14-36-6-56 32-14 52-18S128 6 150 6Z"/><text x="150" y="112" text-anchor="middle" font-size="58" font-weight="800">82%</text><text x="150" y="140" text-anchor="middle" font-size="14">battery · charging</text></svg>
+<div class="flex" style="margin-top:12px"><div class="tile" style="background:#d9c8ff;height:150px;border-radius:36px 14px 36px 14px">Storage free<div style="font-size:34px;font-weight:800">23<br>GB</div></div><div class="tile" style="background:#bdeee3;height:150px;border-radius:75px">&nbsp;<div style="text-align:center;margin-top:20px">Memory free<div style="font-size:30px;font-weight:800">2.9 GB</div></div></div></div>
+<div class="flex" style="margin-top:10px"><div class="tile" style="background:#ffe08a;border-radius:99px;text-align:center;padding:18px">Display</div><div class="tile" style="background:#2b1a2f;color:#fff;border-radius:99px;text-align:center;padding:18px">Battery saver</div></div>
+<div class="tile" style="background:#fff;margin-top:10px">Latest: deleted 37 files, 1.8 GB (measured)</div>
+</div><figcaption><b>C · Shape play</b>Full Material 3 Expressive: morphing shapes, loud colour, springy. Friendliest; risks looking like a toy.</figcaption></figure>
+</div>
+
+<h2>Direction A across the app</h2>
+<div class="row">
+<figure><div class="p a">
+<div class="t">← Battery</div>
+<svg viewBox="0 0 300 260" style="margin-top:14px"><defs><clipPath id="cell"><rect x="80" y="20" width="140" height="230" rx="34"/></clipPath><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9ef0e2"/><stop offset="1" stop-color="#1f8f86"/></linearGradient></defs>
+<rect x="125" y="6" width="50" height="14" rx="6" fill="#ffffff33"/><rect x="80" y="20" width="140" height="230" rx="34" fill="#ffffff0d" stroke="#ffffff40" stroke-width="2"/>
+<path clip-path="url(#cell)" fill="url(#g)" d="M70 66q35-16 70 0t90 0V260H70Z"/><text x="150" y="150" text-anchor="middle" font-size="52" font-weight="300" style="fill:#06201d">82%</text><text x="150" y="176" text-anchor="middle" font-size="13" style="fill:#06201d">⚡ Charging · USB</text></svg>
+<div class="c"><div class="m">Temperature, since you opened this screen</div><div class="n" style="font-size:28px">34.1 °C</div><svg viewBox="0 0 280 50"><path d="M0 40L40 36 80 38 120 28 160 30 200 20 240 22 280 16V50H0Z" fill="#ffc58a26"/><path d="M0 40L40 36 80 38 120 28 160 30 200 20 240 22 280 16" fill="none" stroke="#ffc58a" stroke-width="2.5"/></svg><span class="chip">Reported by phone</span></div>
+<div class="flex"><div class="c"><div class="m">Voltage</div><div class="n" style="font-size:22px">4,212 mV</div></div><div class="c"><div class="m">Cycle count</div><div style="font-size:15px;margin-top:6px">Not reported</div></div></div>
+</div><figcaption><b>Battery: the cell is the chart</b>Liquid level equals the real level; the surface ripples only while charging.</figcaption></figure>
+
+<figure><div class="p a">
+<div class="t">← Storage map</div><div class="m">Checked 12,400 files · measured</div>
+<div style="display:grid;grid-template-columns:3fr 2fr;grid-template-rows:200px 110px 84px;gap:6px;margin-top:14px;color:#06201d">
+<div class="tile" style="background:#7ee0d2;grid-row:span 2">Videos<div class="n" style="font-size:34px">31 GB</div>214 files</div>
+<div class="tile" style="background:#b7a4ff">Photos<div class="n" style="font-size:28px">18 GB</div></div>
+<div class="tile" style="background:#ffc58a">Downloads<div class="n" style="font-size:24px">6.2 GB</div></div>
+<div class="tile" style="background:#f49ab4">Installer files<div class="n" style="font-size:24px">1.6 GB</div>☑ selected</div>
+<div class="tile" style="background:#ffffff26;color:#e8f4f2">Logs, temp<div class="n" style="font-size:22px">212 MB</div>☑ selected</div></div>
+<div class="c"><b>2 groups selected</b><div class="m">37 files · 1.8 GB (estimate) · nothing is preselected</div><div class="btn">Review 37 files</div></div>
+<div class="m" style="margin-top:12px">Also as a list ☰ · Not searched: other apps' private data</div>
+</div><figcaption><b>Junk scan and Large files: a treemap</b>Area equals bytes. Tap a tile to zoom into it; a list view carries the same data for TalkBack and 200% text.</figcaption></figure>
+
+<figure><div class="p a" style="text-align:center">
+<div class="t">Done <small>✕</small></div>
+<svg viewBox="0 0 300 280" style="margin-top:30px"><circle cx="150" cy="140" r="96" fill="#7ee0d214" stroke="#7ee0d2" stroke-width="3"/><g fill="#7ee0d2"><circle cx="40" cy="60" r="7" opacity=".7"/><circle cx="262" cy="82" r="11" opacity=".45"/><rect x="236" y="220" width="14" height="14" rx="4" opacity=".6"/><rect x="46" y="212" width="9" height="9" rx="3"/><circle cx="150" cy="14" r="5"/></g><path d="M112 142l26 26 52-56" fill="none" stroke="#7ee0d2" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<div class="n" style="font-size:52px">1.8 GB</div><div>freed · measured</div><div class="m" style="margin-top:4px">37 files deleted, 0 failed</div>
+<div class="c" style="text-align:left"><div class="m">Free space</div>
+<div style="margin-top:8px" class="m">Before 21.2 GB</div><div style="height:12px;width:80%;background:#ffffff33;border-radius:9px"></div>
+<div style="margin-top:8px" class="m">After 23.0 GB</div><div style="height:12px;width:87%;background:#7ee0d2;border-radius:9px"></div></div>
+<div class="btn">Back to storage map</div>
+</div><figcaption><b>The cleanup moment</b>After a real delete, the tiles shrink away into this result. Plays once, only with a measured number; a plain fade under reduced motion.</figcaption></figure>
+
+<figure><div class="p a">
+<div class="t">← History</div>
+<div class="c"><div class="m">Space freed, measured, last 90 days</div><div class="n" style="font-size:40px">4.6 GB</div>
+<svg viewBox="0 0 280 120"><g fill="#7ee0d2"><rect x="6" y="80" width="26" height="30" rx="7"/><rect x="46" y="96" width="26" height="14" rx="7"/><rect x="86" y="50" width="26" height="60" rx="7"/><rect x="126" y="104" width="26" height="6" rx="3"/><rect x="166" y="68" width="26" height="42" rx="7"/><rect x="206" y="14" width="26" height="96" rx="7"/></g><g font-size="10" opacity=".6"><text x="8" y="120">Jul</text><text x="88" y="120">Sep</text><text x="208" y="120">Dec</text></g></svg></div>
+<div class="c"><b>Junk scan</b><div class="m">Today 14:02 · 37 files · 1.8 GB measured</div></div>
+<div class="c"><b>Guided cache clear</b><div class="m">Yesterday · 4 apps · 312 MB measured</div></div>
+<div class="c"><b>Large files</b><div class="m">12 Dec · 3 files · 1.4 GB measured</div></div>
+<div class="c"><b>Brightness preset</b><div class="m">10 Dec · Restored</div></div>
+</div><figcaption><b>History: proof over promises</b>Bars show only measured results.</figcaption></figure>
+</div>
+</body></html>
