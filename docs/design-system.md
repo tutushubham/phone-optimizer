@@ -34,8 +34,8 @@ Sources (accessed 2026-11-27):
 Version rule: pin the exact Material3 version in `tech-stack.md` (Architect). Use 1.5.0; a 1.4.x pin is acceptable but loses the expressive APIs.
 
 ## 2. Color
-- **Dynamic color** (Android 12+, device is API 35): default ON, from the wallpaper. Settings toggle "Use wallpaper colors" (an extension of X3).
-- **Static fallback** (API under 31, or toggle off): original scheme generated from the seed colors below with Material Theme Builder (https://material-foundation.github.io/material-theme-builder/, a web tool, no dependency). Light and dark both defined. Full tonal roles are produced at build time; the Engineer pastes generated roles, the Designer then checks the contrast table.
+- **App palette is the default** (the static scheme below). **Wallpaper colors** (dynamic color, Android 12+) are opt-in through the Settings switch "Use wallpaper colors" (an extension of X3).
+- **App scheme:** generated from the seed colors below with Material Theme Builder (https://material-foundation.github.io/material-theme-builder/, a web tool, no dependency). Light and dark both defined, with the same layout. Full tonal roles are produced at build time; the Engineer pastes generated roles, the Designer then checks the contrast table.
 - Seeds: primary `#2F6F73` (deep teal), secondary `#5B6B6C` (slate), tertiary `#8A5A44` (clay), error from M3 default. Neutral surface roles from the generator.
 - Rule: use role pairs only (on-primary on primary, on-container on container). No hard-coded hex in feature code.
 - **Status colors (custom, 3 roles, each with on-color and container):** `statusOk`, `statusCaution`, `statusBlocked`. Always paired with an icon and a text label (never color alone). In dynamic mode they are fixed harmonized hues, not wallpaper-derived. Contrast must be at least 4.5:1 text, 3:1 icon, checked in both themes.
@@ -57,11 +57,20 @@ Version rule: pin the exact Material3 version in `tech-stack.md` (Architect). Us
 ## 5. Motion
 - Use `MaterialTheme.motionScheme` (expressive scheme): spatial specs (spring) for size/position changes, effects specs for color/alpha.
 - Allowed motion: shared-axis/fade between screens, list item placement, progress changes, expanding a card to detail, completion check morph (single, under 400 ms).
-- Forbidden: looping decorative animation, fake scanning sweeps, counters that count up to a number that is already known, anything implying work that is not happening.
+- Forbidden: looping decorative animation, fake scanning sweeps, counters that count up to a number that is already known, anything implying work that is not happening. A loop is allowed only while the state it shows is live (the battery surface while charging) and stops with it.
+- Gauges and charts fill once on arrival. After a real delete, the deleted tiles shrink into the measured result, once.
 - Reduced motion (A5): when system animation scale is 0 (Developer options or Remove animations), replace spring/slide with instant or 100 ms fade; progress still updates.
 - Progress honesty: determinate bar only when real counts exist ("Checked 1,200 of 5,000 photos"); otherwise indeterminate with a text of what is being read. Never an animated percentage that is not tied to counts.
 
-## 6. Haptics and sound (X7)
+## 5a. Visual language: living instrument
+Agreed by the owner 2026-12-24; mockups in `design/directions.png`, research in `research/design-2026.md`.
+- The chart is the screen: each main screen has one hero visual with a large thin number (tabular figures), then contained tiles. Dark: deep teal gradient background and luminous accents; light: the same layout.
+- **Honest visuals:** every area, angle and height is a reported or measured number. Missing data draws nothing and says "Not reported". No score.
+- Charts over time cover only what the app saw while open ("since you opened this screen"); no background collection.
+- Charts are Compose `Canvas` components in the library (ring gauge, sparkline, bar chart, treemap, fill cell); no chart dependency, no image or font assets.
+- Each chart is one focus stop with a spoken summary and keeps its labels; the storage map also has a list view; at 200% text gauges give way to rows.
+
+## 6. Haptics and sound
 Haptics (use platform constants via `HapticFeedback`/`View.performHapticFeedback`, never raw `Vibrator` patterns; this honors the system "Touch feedback/vibration" setting automatically):
 | Moment | Constant (Compose type / View constant) | Min API |
 |---|---|---|

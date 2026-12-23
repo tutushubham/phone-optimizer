@@ -3,7 +3,8 @@ Req: F1.1-F1.4 | Access: L0 | Route: Home > Battery
 ## Purpose
 Show exactly what the phone reports about the battery; explain limits.
 ## Layout
-- Header: level (large), status ("Charging", "Discharging", "Full", "Not charging"), plug type (AC/USB/wireless) with icon and text.
+- Header: a battery-shaped fill cell whose level is the real level, with the level as the large number, status ("Charging", "Discharging", "Full", "Not charging") and plug type (AC/USB/wireless) with icon and text; the surface ripples only while charging.
+- Temperature tile: value and a line of the readings since the screen opened.
 - Rows (label, value, `ProvenanceLabel` "Reported by phone"): Temperature (°C), Voltage (mV), Health (Good, Overheat, Dead, Over voltage, Failure, Cold, Unknown), Technology, Charge counter (mAh), Cycle count.
 - Section "Capacity estimate" (see states). Section "About these numbers" (expandable, 3 lines).
 - Medium: rows left, explainer right. Expanded: header + two columns.
