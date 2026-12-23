@@ -31,7 +31,14 @@ import org.robolectric.annotation.Config
 
 /** The shell through MainActivity and the real Hilt graph, with features contributed to the Hilt set. */
 @HiltAndroidTest
-@UninstallModules(ShortcutsModule::class, MemoryModule::class, BatteryModule::class, CacheHelperModule::class, BrightnessModule::class)
+@UninstallModules(
+    ShortcutsModule::class,
+    MemoryModule::class,
+    BatteryModule::class,
+    CacheHelperModule::class,
+    BrightnessModule::class,
+    FlavorFeatureModule::class,
+)
 @RunWith(RobolectricTestRunner::class)
 @Config(application = HiltTestApplication::class)
 class ShellTest {

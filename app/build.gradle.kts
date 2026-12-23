@@ -108,6 +108,7 @@ dependencies {
     implementation(libs.factory.settings)
     implementation(libs.factory.access)
     implementation(libs.factory.safety)
+    implementation(libs.factory.scan)
     implementation(project(":feature:shortcuts"))
     implementation(project(":feature:memory"))
     implementation(project(":feature:battery"))
@@ -116,6 +117,7 @@ dependencies {
     // O3: "fullImplementation" here drops F5 and WRITE_SETTINGS from play.
     implementation(project(":feature:brightness"))
     "fullImplementation"(project(":advanced:restricted-access"))
+    "fullImplementation"(project(":advanced:junk-scan"))
     implementation(libs.androidx.lifecycle.viewmodel.navigation3)
     implementation(libs.androidx.navigation3.runtime)
     implementation(libs.androidx.navigation3.ui)
