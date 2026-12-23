@@ -41,7 +41,7 @@ T0 to T5 need no new hardware; T6 comes later. Acceptance mapping: FD1, FD2, FD4
 - No folding feature is reported until `adb shell settings put global display_features 'fold-[1104,0,1104,1840]'` (the image's own bounds are 8 px taller than the display). Fold events then arrive some seconds after launch.
 - Postures: `adb emu posture 1|2|3` with `adb emu sensor set hinge-angle0 0|90|180` (closed, half-opened, open); tabletop is half-opened with `user_rotation 1`.
 - There are two displays, so `screencap` needs `-d <display id>` (`dumpsys SurfaceFlinger --display-id`).
-- Do not use the generic "7.6in Foldable" profile: it never reports half-opened, so book and tabletop do not appear.
+- Do not use the generic "7.6in Foldable" profile: WindowManager stays Flat when the system is half-opened, so book and tabletop do not appear.
 
 **Real foldable (T6).** One session on a borrowed or bought device, `fullDebug`, recording model, API level and commit:
 1. Fold delivery: open, book, tabletop, closed, each reached without any setting changed, on first launch in that posture too.
