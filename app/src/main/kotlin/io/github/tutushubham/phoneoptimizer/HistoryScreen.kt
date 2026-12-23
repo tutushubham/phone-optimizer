@@ -268,6 +268,7 @@ private fun statusText(status: ActionStatus): String =
             ActionStatus.Interrupted -> R.string.history_interrupted
             ActionStatus.Cancelled -> R.string.history_cancelled
             ActionStatus.Undone -> R.string.history_restored
+            ActionStatus.Unverified -> R.string.history_unverified
         },
     )
 
@@ -284,6 +285,8 @@ private fun resultText(entry: HistoryEntry): String {
         ActionStatus.Partial -> "${statusText(result.status)}: $count, $value"
         ActionStatus.Interrupted -> "${statusText(result.status)}: $count"
         ActionStatus.Cancelled, ActionStatus.Undone -> statusText(result.status)
+        // The count is what was confirmed; the action may have done more.
+        ActionStatus.Unverified -> stringResource(R.string.history_unverified_result, count)
     }
 }
 
