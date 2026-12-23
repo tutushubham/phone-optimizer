@@ -25,6 +25,10 @@ class DisclosureCoverageTest {
             "android.permission.WRITE_SETTINGS" to ("brightness_disclosure_body" to "Modify system settings"),
             "android.permission.PACKAGE_USAGE_STATS" to ("cache_disclosure_body" to "Usage access"),
             "android.permission.MANAGE_EXTERNAL_STORAGE" to ("all_files_disclosure_body" to "all files access"),
+            "android.permission.READ_MEDIA_IMAGES" to ("large_media_disclosure_body" to "photos and videos"),
+            "android.permission.READ_MEDIA_VIDEO" to ("large_media_disclosure_body" to "photos and videos"),
+            "android.permission.READ_MEDIA_VISUAL_USER_SELECTED" to ("large_media_disclosure_body" to "photos and videos"),
+            "android.permission.READ_EXTERNAL_STORAGE" to ("large_media_disclosure_body" to "photos and videos"),
         )
 
     // Normal or own-signature permissions, brought in by libraries: Android never asks the user for them.
