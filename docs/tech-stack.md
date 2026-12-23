@@ -25,7 +25,7 @@ Status: the owner approved the layout and the plan. Versions checked 2026-11-27 
 ## Library publishing
 | Topic | Choice | Notes |
 |---|---|---|
-| Publishing plugin | Gradle `maven-publish` (built in), AGP `singleVariant` publishing; tag `<module>/vX.Y.Z` triggers the release workflow | No new tooling |
+| Publishing plugin | Gradle `maven-publish` (built in), AGP `singleVariant` publishing; tag `vX.Y.Z` triggers the release workflow for every module | No new tooling |
 | ABI check | Kotlin Gradle plugin ABI validation (built in): `model` now; Android libraries from 1.0 | With AGP built-in Kotlin it produces no dump for Android libraries |
 | Standalone test | Per-module CI job, `catalog` sample app, screenshot gallery | `architecture.md` 2.5 |
 

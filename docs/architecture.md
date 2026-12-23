@@ -34,7 +34,7 @@ Inside a module: public API in the module root package or `api`, implementation 
 
 ## 2. Layout decision
 ### 2.1 One library repo, many modules, plus an app repo
-The library repo holds many Gradle modules, each with its own tests, `version` and published artifact (tag `<module>/vX.Y.Z`), so a second app consumes only what it needs. Cost: one clone, one CI file, one publish workflow; a cross-module change is one atomic PR. Each module builds with only its declared dependencies in its own CI job (`:mod:check`), and the dependency-direction guard enforces isolation. The repo can later be split by domain or per module with history (`git subtree split`) because modules are already independent artifacts. Honest cost: per-module tags and a small release workflow; until 1.0, lockstep bumps are allowed (2.4).
+The library repo holds many Gradle modules, each with its own tests and published artifact, all at one version (tag `vX.Y.Z`), so a second app consumes only what it needs. Cost: one clone, one CI file, one publish workflow; a cross-module change is one atomic PR. Each module builds with only its declared dependencies in its own CI job (`:mod:check`), and the dependency-direction guard enforces isolation. The repo can later be split by domain or per module with history (`git subtree split`) because modules are already independent artifacts. Honest cost: a small release workflow, and a release republishes unchanged modules (2.4).
 
 Rejected alternatives, one line each:
 - One repo per module (about 14): 14 CIs, publish workflows and READMEs plus version skew, out of proportion for one owner; the isolation it gives is already enforced by per-module CI jobs.
@@ -64,13 +64,13 @@ Rejected: Nexus (a service to run for one owner); mavenLocal as a channel (local
 ### 2.4 Versioning and compatibility policy
 | Topic | Policy |
 |---|---|
-| Scheme | SemVer per artifact. Maven coordinates `io.github.tutushubham:<module>:<version>`. `0.x` until the pilot's first release consumes the module; then `1.0.0` after an API review |
+| Scheme | SemVer, one version for every module (`libsVersion`), so no artifact points at a sibling version that was never published. Maven coordinates `io.github.tutushubham:<module>:<version>`. `0.x` until the pilot's first release; then `1.0.0` after an API review |
 | `0.x` | Minor may break; patch is fixes only. Lockstep bumps allowed for foundation modules (`model`, `designsystem`, `feature-api`) |
 | `>= 1.0` | Breaking change = major; additive = minor; fix = patch. Deprecate for one minor before removal. Binary-compatibility check in CI (Kotlin ABI validation or `binary-compatibility-validator`) |
 | Inter-module deps | Published as `api`/`implementation` on the sibling's version at release; app resolves highest. A dependent module re-releases when a dependency's major changes |
-| Toolchain | Libraries and app share one `compileSdk`/AGP/Kotlin/Compose-BOM line (recorded in each library `README` compat table); a library bumps it in a minor while `0.x`, a major after 1.0. minSdk 31 |
-| Release | Tag `<module>/vX.Y.Z` triggers publish of that module; a `bom` platform artifact lists the latest compatible set once 5 or more modules are stable (app pins one BOM version instead of N) |
-| Changelog | One `CHANGELOG.md` per module, written at release |
+| Toolchain | Libraries and app share one `compileSdk`/AGP/Kotlin/Compose-BOM line (`gradle/libs.versions.toml` at the release tag); a library bumps it in a minor while `0.x`, a major after 1.0. minSdk 31 |
+| Release | Tag `vX.Y.Z` publishes every module; a `bom` platform artifact is not needed while there is one version |
+| Changelog | None; the git history is the log |
 
 ### 2.5 Standalone tests and the catalog app
 - Each module: JVM unit tests, Robolectric Compose tests where it has UI, screenshot tests of library UI in `catalog` (the screenshot plugin is applied to apps only), and an API/contract test suite where it defines a contract (`AdsProvider`, `AccessProvider`). CI job per module runs `:module:check` with only that module's dependencies on the classpath (matrix generated from `./gradlew listModules`).

@@ -129,7 +129,7 @@ Classes: **PS** Play-safe (no restricted permission, expected to pass review); *
 - D5 The classification table is kept up to date when a feature or permission is added; a feature with no class fails CI. AC: registry test (U).
 
 ## L Libraries first
-- L1 Each reusable module is an independently consumable library with its own version, public API vs internal split, and a README of its contract. AC: a sample app depends on the module without the pilot (I).
+- L1 Each reusable module is an independently consumable library with its own artifact, public API vs internal split, and a README of its contract. AC: a sample app depends on the module without the pilot (I).
 - L2 Each module has its own unit and UI tests and passes them standalone in CI, before the pilot uses it. AC: standalone CI job per module (I).
 - L3 Modules are small and driven by feature needs; no module without a consumer in the pilot's first waves. AC: review against the build plan.
 - L4 Defects found through the pilot are fixed in the module with a regression test in the module, not patched in the app. AC: PR checklist plus a module test per fix.
