@@ -65,9 +65,9 @@ Rejected: Nexus (a service to run for one owner); mavenLocal as a channel (local
 | Topic | Policy |
 |---|---|
 | Scheme | SemVer, one version for every module (`libsVersion`), so no artifact points at a sibling version that was never published. Maven coordinates `io.github.tutushubham:<module>:<version>`. `0.x` until the pilot's first release; then `1.0.0` after an API review |
-| `0.x` | Minor may break; patch is fixes only. Lockstep bumps allowed for foundation modules (`model`, `designsystem`, `feature-api`) |
+| `0.x` | Minor may break; patch is fixes only |
 | `>= 1.0` | Breaking change = major; additive = minor; fix = patch. Deprecate for one minor before removal. Binary-compatibility check in CI (Kotlin ABI validation or `binary-compatibility-validator`) |
-| Inter-module deps | Published as `api`/`implementation` on the sibling's version at release; app resolves highest. A dependent module re-releases when a dependency's major changes |
+| Inter-module deps | Published as `api`/`implementation` on the sibling at the same version; every release publishes all of them |
 | Toolchain | Libraries and app share one `compileSdk`/AGP/Kotlin/Compose-BOM line (`gradle/libs.versions.toml` at the release tag); a library bumps it in a minor while `0.x`, a major after 1.0. minSdk 31 |
 | Release | Tag `vX.Y.Z` publishes every module; a `bom` platform artifact is not needed while there is one version |
 | Changelog | None; the git history is the log |
