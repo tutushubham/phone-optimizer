@@ -22,7 +22,14 @@ import org.robolectric.annotation.Config
 
 /** The real graph with every feature module uninstalled (a build without features): Home shows its empty state. */
 @HiltAndroidTest
-@UninstallModules(ShortcutsModule::class, MemoryModule::class, BatteryModule::class, CacheHelperModule::class, BrightnessModule::class)
+@UninstallModules(
+    ShortcutsModule::class,
+    MemoryModule::class,
+    BatteryModule::class,
+    CacheHelperModule::class,
+    BrightnessModule::class,
+    FlavorFeatureModule::class,
+)
 @RunWith(RobolectricTestRunner::class)
 @Config(application = HiltTestApplication::class)
 class EmptyShellTest {

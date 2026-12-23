@@ -45,7 +45,7 @@ There is no Billing module until a paywall exists; `Entitlements` in `feature-ap
 | `:feature:photo-finder` | planned | F10 | Picker mode (PS): hashing, similar labelling, compare, system delete request | scan, designsystem, safety, feature-api | U, M |
 
 ### B2. Advanced layer (`advanced/*`: PC or PP, `fullImplementation` only, never in `play`)
-All are planned. Nothing outside `advanced/*` and `:app` may depend on these. They plug in via `@IntoSet`. Manifest entries live in the module's own manifest and merge only into `full`. Promotion of a PC module to `play`: `architecture.md` 5.1.
+`restricted-access` and `junk-scan` are built, the others planned. Nothing outside `advanced/*` and `:app` may depend on these. They plug in via `@IntoSet`. Manifest entries live in the module's own manifest and merge only into `full`. Promotion of a PC module to `play`: `architecture.md` 5.1.
 
 | Module | Class | Responsibility | Manifest (merged only in `full`) | Depends on | Tests |
 |---|---|---|---|---|---|
@@ -54,7 +54,7 @@ All are planned. Nothing outside `advanced/*` and `:app` may depend on these. Th
 | `:advanced:media-access` | PC | `READ_MEDIA_*` providers and MediaStore `FileSource`; library-wide photo scan and media listing parts | `READ_MEDIA_IMAGES/VIDEO` | model, scan, access | U, I |
 | `:advanced:batch-cache` | PP | F7 | | elevated, restricted-access, safety, scan | U (blocks data-clearing commands), I, M |
 | `:advanced:stop-apps` | PP | F8; protected list | | elevated, safety | U (protected apps never offered), M |
-| `:advanced:junk-scan` | PP | F9; path allow-list | | restricted-access, elevated (optional), scan, safety | U (path policy), I, M |
+| `:advanced:junk-scan` | PP | F9; `JunkRules` path allow-list, scan and delete over files or a picked folder | | restricted-access, access, designsystem, disclosure, feature-api, scan, safety | U (path policy, real files), I, M |
 | `:advanced:large-files` | PC (media/Downloads) + PP (All-files part) | F11 | | media-access, restricted-access, scan, safety | U, I |
 
 ### B3. Shell

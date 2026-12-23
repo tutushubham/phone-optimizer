@@ -55,6 +55,8 @@ class FlavorAccessTest {
 
         rule.onNodeWithText(open).performScrollTo().performClick()
         rule.onNodeWithText(title).assertExists()
+        // The disclosure names the feature that uses the access and what it does with it.
+        rule.onNodeWithText("Junk scan uses", substring = true).assertExists()
         assertNull(shadowOf(app).nextStartedActivity)
         rule.onNodeWithText(app.getString(copy.disclosure.decline)).performClick()
         rule.onAllNodesWithText(title).assertCountEquals(0)

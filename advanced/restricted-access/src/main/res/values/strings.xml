@@ -3,7 +3,7 @@
     <string name="all_files_name">All files access</string>
     <string name="all_files_open">Open all files access settings</string>
     <string name="all_files_disclosure_title">Allow all files access?</string>
-    <string name="all_files_disclosure_body">Android\'s all files access lets this app read, change and delete files in your phone\'s shared storage, including photos and downloads. It does not open other apps\' private folders. Nothing leaves this phone. You can turn it off in system settings at any time.</string>
+    <string name="all_files_disclosure_body">Junk scan uses Android\'s all files access to look for temp files, log files, installer files and empty folders in your phone\'s shared storage. It deletes only what you select and confirm. The access itself is wider: it lets this app read, change and delete files there, including photos and downloads. It does not open other apps\' private folders. Nothing leaves this phone. You can turn it off in system settings at any time.</string>
     <string name="all_files_disclosure_accept">Continue to system settings</string>
     <string name="all_files_disclosure_decline">Not now</string>
     <string name="all_files_disclosure_settings_note">Android did not show a request. Turn it on in system settings.</string>

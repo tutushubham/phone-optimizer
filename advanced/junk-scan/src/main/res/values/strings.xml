@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="junk_title">Junk scan</string>
+    <string name="junk_home_summary">Find temp, log and installer files and empty folders. You choose what to delete.</string>
+    <string name="junk_scope_all">Looks in your phone\'s shared storage and this app\'s own cache.</string>
+    <string name="junk_scope_folder">Looks in %1$s and this app\'s own cache.</string>
+    <string name="junk_scope_own">Looks only in this app\'s own cache.</string>
+    <string name="junk_scanned_all">shared storage and this app\'s own cache</string>
+    <string name="junk_scanned_folder">%1$s and this app\'s own cache</string>
+    <string name="junk_scanned_own">this app\'s own cache</string>
+    <string name="junk_not_searched_all">Not searched: media folders, thumbnail caches, other apps\' folders, and leftovers of removed apps (not possible in this version).</string>
+    <string name="junk_not_searched_limited">Not searched: the rest of shared storage, empty folders, media folders, thumbnail caches, other apps\' folders, and leftovers of removed apps (not possible in this version).</string>
+    <string name="junk_access_title">All files access is off</string>
+    <string name="junk_access_body">Optional. With it the scan covers shared storage. Without it you can pick one folder.</string>
+    <string name="junk_access_unavailable">All files access cannot be turned on here. You can pick one folder.</string>
+    <string name="junk_access_allow">Allow all files access</string>
+    <string name="junk_pick">Pick a folder</string>
+    <string name="junk_pick_other">Pick another folder</string>
+    <string name="junk_pick_refused">This folder cannot be searched. Pick one in this phone\'s own storage that is not for media or app data.</string>
+    <string name="junk_pick_failed">This phone could not open a folder picker.</string>
+    <string name="junk_scan">Scan</string>
+    <string name="junk_scan_again">Scan again</string>
+    <string name="junk_cancel">Cancel</string>
+    <string name="junk_progress">Checked %1$d files, found %2$d</string>
+    <string name="junk_none">Searched %1$s: 0 files matched.</string>
+    <string name="junk_results">Searched %1$s: %2$d found.</string>
+    <string name="junk_end_cancelled">Cancelled. This is what was found until then.</string>
+    <string name="junk_end_access">Stopped: access was turned off. This is what was found until then.</string>
+    <string name="junk_end_failed">The scan stopped early. This is what was found until then.</string>
+    <plurals name="junk_unreadable">
+        <item quantity="one">%1$d folder could not be read.</item>
+        <item quantity="other">%1$d folders could not be read.</item>
+    </plurals>
+    <string name="junk_category_own_cache">This app\'s cache</string>
+    <string name="junk_category_empty">Empty folders</string>
+    <string name="junk_category_temp">Temp and log files (.tmp, .log)</string>
+    <string name="junk_category_installers">Installer files (.apk)</string>
+    <string name="junk_folder_row">Empty folder</string>
+    <string name="junk_select_hint">Nothing is selected. Tick what you want to delete.</string>
+    <string name="junk_selected">Selected %1$d, %2$s (estimate)</string>
+    <string name="junk_review">Review</string>
+    <plurals name="junk_confirm_verb">
+        <item quantity="one">Delete %1$d item</item>
+        <item quantity="other">Delete %1$d items</item>
+    </plurals>
+    <plurals name="junk_confirm_files">
+        <item quantity="one">%1$d file, %2$s (estimate)</item>
+        <item quantity="other">%1$d files, %2$s (estimate)</item>
+    </plurals>
+    <plurals name="junk_confirm_folders">
+        <item quantity="one">%1$d empty folder</item>
+        <item quantity="other">%1$d empty folders</item>
+    </plurals>
+    <string name="junk_confirm_not_affected">Not deleted: media, other apps\' private data, and anything that changed since the scan.</string>
+    <string name="junk_confirm_undo">This cannot be undone.</string>
+    <string name="junk_deleting">Handled %1$d of %2$d</string>
+    <string name="junk_stop">Stop</string>
+    <string name="junk_done_measured">Deleted %1$d of %2$d, freed %3$s (measured).</string>
+    <string name="junk_done_unmeasured">Deleted %1$d of %2$d. No measurable change in free space.</string>
+    <string name="junk_done_broken">The deletion broke off. Scan again to see what is left.</string>
+    <string name="junk_done_skipped">Stopped before the other %1$d.</string>
+    <string name="junk_done_failed">%1$d not deleted:</string>
+    <string name="junk_failure">%1$s: %2$s</string>
+    <string name="junk_failure_protected">protected</string>
+    <string name="junk_failure_access">access is off</string>
+    <string name="junk_failure_changed">changed since the scan</string>
+    <string name="junk_failure_gone">no longer there</string>
+    <string name="junk_failure_failed">Android refused</string>
+    <string name="junk_help_does_q">What does it do?</string>
+    <string name="junk_help_does_a">Lists temp and log files, installer files, empty folders and this app\'s own cache, each with its path and size. It deletes only what you select and confirm.</string>
+    <string name="junk_help_cannot_q">What can it not do?</string>
+    <string name="junk_help_cannot_a">It does not look at photos, videos or music, and it cannot see other apps\' private folders. Deleted files cannot be brought back.</string>
+</resources>

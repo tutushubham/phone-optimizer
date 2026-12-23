@@ -182,7 +182,7 @@ Rule: anything the user did or is waiting on survives a fold/unfold, a cover/inn
 | Cache helper | selection, search text, sort, scroll, queue running flag, queue position, which apps were done or skipped | selection, queue position and done set (the user leaves for system screens during the queue) |
 | Brightness | a refused grant | previous brightness and mode (F5.2 already persists) |
 | Photo finder (`full`) | mode, scan progress (scan continues, not restarted), open group, compare index, keep/remove choices, open ConfirmSheet | mode, choices; an interrupted scan restarts with a note |
-| Large files, Junk scan, Batch cache clear, Stop apps (`full`) | selection, expanded categories, scroll, scan progress, open ConfirmSheet; an action in flight keeps running and the result screen is restored | selection; the result is in History (X10) |
+| Large files, Junk scan, Batch cache clear, Stop apps (`full`) | selection, expanded categories, scroll, scan progress, open ConfirmSheet; an action in flight keeps running and the result screen is restored | selection, except Junk scan, which starts over; the result is in History (X10) |
 | History | scroll, filter chips, selected entry | filter, selected entry |
 | Settings, Permission manager, Help | open section or entry, scroll | open section or entry |
 | Onboarding | current page, per-card state shown (re-read from system) | current page |
