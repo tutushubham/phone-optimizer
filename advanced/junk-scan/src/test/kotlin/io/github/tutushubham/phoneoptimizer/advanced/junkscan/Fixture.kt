@@ -73,6 +73,9 @@ internal class FakeDocuments : ContentProvider() {
     val files = linkedMapOf<String, Long?>()
     val deleted = mutableListOf<String>()
 
+    /** Thrown by every query while set. */
+    var error: RuntimeException? = null
+
     override fun onCreate() = true
 
     override fun query(
@@ -82,6 +85,7 @@ internal class FakeDocuments : ContentProvider() {
         selectionArgs: Array<String>?,
         sortOrder: String?,
     ): Cursor {
+        error?.let { throw it }
         val id = DocumentsContract.getDocumentId(uri)
         val children = uri.lastPathSegment == "children"
         val found = files.filterKeys { if (children) it.startsWith("$id/") && '/' !in it.removePrefix("$id/") else it == id }

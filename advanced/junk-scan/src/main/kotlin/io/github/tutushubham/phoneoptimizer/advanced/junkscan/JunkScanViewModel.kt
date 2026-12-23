@@ -111,6 +111,9 @@ internal class JunkScanViewModel(
                     throw cancelled
                 } catch (_: SecurityException) {
                     end = ScanEnd.AccessLost
+                } catch (_: Exception) {
+                    // Such as a documents provider's own error: what was found until then is shown.
+                    end = ScanEnd.Failed
                 } finally {
                     current.update {
                         it.copy(

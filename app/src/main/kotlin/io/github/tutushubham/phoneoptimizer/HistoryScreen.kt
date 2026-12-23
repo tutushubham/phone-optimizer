@@ -53,6 +53,7 @@ import io.github.tutushubham.feature.FeatureRegistry
 import io.github.tutushubham.model.ActionStatus
 import io.github.tutushubham.model.HistoryEntry
 import io.github.tutushubham.safety.HistoryStore
+import io.github.tutushubham.scan.formatBytes
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
@@ -231,7 +232,7 @@ private fun EntryDetail(
         Text("${dayText(entry)}, ${timeText(entry)}")
         Text(stringResource(R.string.history_status, statusText(entry.result.status)))
         Text(pluralStringResource(R.plurals.history_count, entry.result.count, entry.result.count))
-        entry.result.measured?.let { Text(stringResource(R.string.history_measured, it.value)) }
+        measuredText(entry)?.let { Text(it) }
     }
 }
 
@@ -271,14 +272,23 @@ private fun statusText(status: ActionStatus): String =
         },
     )
 
+// The log keeps no unit: every measured value is the bytes an action freed (docs/screens/history.md).
+@Composable
+private fun measuredText(entry: HistoryEntry): String? {
+    val bytes =
+        entry.result.measured
+            ?.value
+            ?.takeIf { it >= 0 } ?: return null
+    return stringResource(R.string.history_measured, formatBytes(bytes, LocalConfiguration.current.locales[0]))
+}
+
 // The log keeps no total, so an interrupted entry says how many were done, not "of how many".
 @Composable
 private fun resultText(entry: HistoryEntry): String {
     val result = entry.result
     val count = pluralStringResource(R.plurals.history_count, result.count, result.count)
     val value =
-        result.measured?.let { stringResource(R.string.history_measured, it.value) }
-            ?: stringResource(R.string.history_unmeasured)
+        measuredText(entry) ?: stringResource(R.string.history_unmeasured)
     return when (result.status) {
         ActionStatus.Done -> "$count, $value"
         ActionStatus.Partial -> "${statusText(result.status)}: $count, $value"

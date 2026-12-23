@@ -96,7 +96,7 @@ class HistoryTest {
 
     private val entries =
         listOf(
-            entry("alpha", ActionStatus.Done, 1, "2026-12-12T12:00:00Z", measured = 7),
+            entry("alpha", ActionStatus.Done, 1, "2026-12-12T12:00:00Z", measured = 20_967_424),
             entry("alpha", ActionStatus.Interrupted, 3),
             entry("gone", ActionStatus.Undone, 2, "2026-12-09T12:00:00Z"),
         )
@@ -125,7 +125,7 @@ class HistoryTest {
         app(history)
         rule.onNodeWithText("Latest action").assertDoesNotExist()
         history.entries.value = entries
-        rule.onNodeWithText("1 item, 7 (measured)").assertExists()
+        rule.onNodeWithText("1 item, 21.0 MB (measured)").assertExists()
         rule.onNodeWithText("Interrupted: 3 items").assertDoesNotExist()
         tap("Latest action")
         rule.onNodeWithText("latest 200 entries of the last 90 days", substring = true).assertExists()
@@ -135,7 +135,7 @@ class HistoryTest {
     @Test
     fun eachStateIsSaidAndAnEntryOfAnAbsentFeatureIsStillListed() {
         rule.setContent { HistoryContent(entries, registry) }
-        rule.onNodeWithText("1 item, 7 (measured)").assertExists()
+        rule.onNodeWithText("1 item, 21.0 MB (measured)").assertExists()
         rule.onNodeWithText("Interrupted: 3 items").assertExists()
         rule.onNodeWithText("Restored").assertExists()
         rule.onNodeWithText("Other action").assertExists()
@@ -271,9 +271,9 @@ class HistoryTest {
                 HistoryContent(entries, registry, info)
             }
         }
-        rule.onNode(hasScrollToNodeAction()).performScrollToNode(hasText("1 item, 7 (measured)"))
-        tap("1 item, 7 (measured)")
-        rule.onNodeWithText("7 (measured)").performScrollTo().assertIsDisplayed()
+        rule.onNode(hasScrollToNodeAction()).performScrollToNode(hasText("1 item, 21.0 MB (measured)"))
+        tap("1 item, 21.0 MB (measured)")
+        rule.onNodeWithText("21.0 MB (measured)").performScrollTo().assertIsDisplayed()
     }
 
     @Test

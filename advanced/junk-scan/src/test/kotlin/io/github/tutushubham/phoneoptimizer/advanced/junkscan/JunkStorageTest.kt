@@ -17,6 +17,7 @@ import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import java.io.File
+import java.nio.file.Files
 
 /** F9.1, F9.3 and F9.4 on real files. */
 @RunWith(RobolectricTestRunner::class)
@@ -151,6 +152,48 @@ class JunkStorageTest {
         val forged = Finding(phone.key("DCIM/b.jpg"), Category.TempAndLog, photo.length(), photo.lastModified())
         assertEquals(DeleteFailure.Protected, phone.storage().delete(forged))
         assertTrue(photo.exists())
+    }
+
+    @Test
+    fun nothingIsDeletedThroughALink() {
+        val kept = phone.file("Documents/real/a.tmp")
+        val cached = phone.file("Android/data/$OWN_PACKAGE/files/b.bin")
+        val links =
+            mapOf(
+                // A folder above the file, the file itself, and both kinds inside the cache.
+                "Linked" to kept.parentFile!!,
+                "Download/link.tmp" to kept,
+                "Android/data/$OWN_PACKAGE/cache/folder" to cached.parentFile!!,
+                "Android/data/$OWN_PACKAGE/cache/link.bin" to cached,
+            )
+        links.forEach { (link, target) -> Files.createSymbolicLink(File(phone.root, link).toPath(), target.toPath()) }
+        // The scan does not follow them.
+        assertEquals(expected.keys + "Documents/real/a.tmp", scan().keys().keys)
+
+        fun delete(
+            path: String,
+            category: Category,
+            target: File,
+        ) = phone.storage().delete(Finding(phone.key(path), category, target.length(), target.lastModified()))
+        val cache = "Android/data/$OWN_PACKAGE/cache"
+        assertEquals(DeleteFailure.Protected, delete("Linked/a.tmp", Category.TempAndLog, kept))
+        assertEquals(DeleteFailure.Protected, delete("Download/link.tmp", Category.TempAndLog, kept))
+        assertEquals(DeleteFailure.Protected, delete("$cache/folder/b.bin", Category.OwnCache, cached))
+        assertEquals(DeleteFailure.Protected, delete("$cache/link.bin", Category.OwnCache, cached))
+        assertTrue(kept.exists() && cached.exists())
+        links.keys.forEach { assertTrue(it, Files.isSymbolicLink(File(phone.root, it).toPath())) }
+    }
+
+    @Test
+    fun aLostPickedFolderIsNotCalledGone() {
+        val documents = FakeDocuments.install()
+        documents.files += mapOf("primary:Work" to null, "primary:Work/a.tmp" to 7L)
+        val file = scan(phone.storage().folder(FakeDocuments.tree("primary:Work"))!!).findings.single { it.document != null }
+        documents.error = SecurityException("no grant")
+        assertEquals(DeleteFailure.AccessOff, phone.storage().delete(file))
+        documents.error = IllegalStateException("provider")
+        assertEquals(DeleteFailure.Failed, phone.storage().delete(file))
+        assertEquals(emptyList<String>(), documents.deleted)
     }
 
     @Test

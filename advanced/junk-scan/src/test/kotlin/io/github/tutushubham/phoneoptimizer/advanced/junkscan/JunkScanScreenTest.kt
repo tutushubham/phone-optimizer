@@ -11,12 +11,15 @@ import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import io.github.tutushubham.designsystem.AdaptiveInfo
@@ -29,6 +32,7 @@ import io.github.tutushubham.testing.bookFold
 import io.github.tutushubham.testing.tabletopFold
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -39,6 +43,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 import java.io.File
 
 /** F9.2, F9.3, X10: the screen over real files, the real `Safety` and a recorded history. */
@@ -138,6 +143,7 @@ class JunkScanScreenTest {
         row("Download/b.log").performClick()
         phone.file("Download/b.log", 9)
         tap("Review")
+        compose.mainClock.advanceTimeBy(READ_MILLIS + 100)
         tap("Delete 2 items")
         waitFor(Phase.Done)
         compose.onNodeWithText("${phone.key("Download/b.log")}: changed since the scan").assertExists()
@@ -191,6 +197,66 @@ class JunkScanScreenTest {
         compose.onNodeWithText("Stopped: access was turned off.", substring = true).assertExists()
         row("Download/a.tmp").assertExists()
         compose.onNodeWithText(phone.key("Download/empty/")).assertDoesNotExist()
+    }
+
+    @Test
+    fun aProviderErrorOrALostGrantEndsTheScanWithWhatWasFound() {
+        val documents = FakeDocuments.install()
+        documents.files += mapOf("primary:Work" to null)
+        phone.file("Android/data/$OWN_PACKAGE/cache/c.bin")
+        access.granted = false
+        access.refresh()
+        open()
+        compose.runOnIdle { model.pick(FakeDocuments.tree("primary:Work")) }
+        documents.error = IllegalStateException("provider")
+        scan()
+        compose.onNodeWithText("The scan stopped early.", substring = true).assertExists()
+        row("Android/data/$OWN_PACKAGE/cache/c.bin").assertExists()
+
+        documents.error = SecurityException("no grant")
+        tap("Scan again")
+        waitFor(Phase.Results)
+        compose.onNodeWithText("Stopped: access was turned off.", substring = true).assertExists()
+    }
+
+    private fun bounds(text: String) = compose.onNode(hasText(text) and hasClickAction()).fetchSemanticsNode().boundsInRoot
+
+    @Test
+    @Config(qualifiers = "w800dp-h640dp-mdpi")
+    // Real font sizes: the buttons are where a device has them.
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun theTapThatOpensTheQuestionInTabletopCannotAlsoAnswerIt() {
+        val keys = setOf(phone.key("Download/a.tmp"), phone.key("Download/empty/"))
+        val safety = Safety(phone.rules, history)
+        var state by mutableStateOf(results().copy(selected = keys))
+        var confirmed = 0
+        val actions =
+            JunkScanActions(
+                onReview = { state = state.copy(preview = safety.preview(JUNK_SCAN, keys)) },
+                onDismiss = { state = state.copy(preview = null) },
+                onConfirm = { confirmed++ },
+            )
+        compose.setContent { JunkScanScreen(state, actions, info = AdaptiveInfo.of(800.dp, 640.dp, tabletopFold(800, 640))) }
+
+        // A point that is on Review now and on Delete once the question is there.
+        val review = bounds("Review")
+        tap("Review")
+        val both = review.intersect(bounds("Delete 2 items"))
+        assertTrue("the buttons no longer overlap: $both", both.width > 0 && both.height > 0)
+        tap("Cancel")
+
+        fun tapThere() = compose.onRoot().performTouchInput { click(both.center) }
+        tapThere()
+        assertNotNull(state.preview)
+        tapThere()
+        tapThere()
+        assertEquals(0, confirmed)
+
+        // The early taps have not used the question up.
+        compose.mainClock.advanceTimeBy(READ_MILLIS + 100)
+        tapThere()
+        tapThere()
+        assertEquals(1, confirmed)
     }
 
     private fun results(): JunkState {

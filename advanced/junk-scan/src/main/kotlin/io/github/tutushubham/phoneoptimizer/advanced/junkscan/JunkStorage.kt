@@ -252,15 +252,10 @@ internal class JunkStorage(
         val modified: Long,
     )
 
+    // Null when the provider has no such document. Its errors, a lost access among them, are the caller's.
     private fun documents(uri: Uri): List<Doc>? {
         val columns = arrayOf(Document.COLUMN_DOCUMENT_ID, Document.COLUMN_MIME_TYPE, Document.COLUMN_SIZE, Document.COLUMN_LAST_MODIFIED)
-        val cursor =
-            try {
-                resolver.query(uri, columns, null, null, null)
-            } catch (_: RuntimeException) {
-                null
-            }
-        return cursor?.use {
+        return resolver.query(uri, columns, null, null, null)?.use {
             buildList {
                 while (it.moveToNext()) {
                     add(Doc(it.getString(0), it.getString(1) == Document.MIME_TYPE_DIR, it.getLong(2), it.getLong(3)))

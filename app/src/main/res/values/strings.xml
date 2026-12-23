@@ -57,7 +57,7 @@
     <string name="history_interrupted">Interrupted</string>
     <string name="history_cancelled">Cancelled</string>
     <string name="history_restored">Restored</string>
-    <string name="history_measured">%1$d (measured)</string>
+    <string name="history_measured">%1$s (measured)</string>
     <string name="history_unmeasured">No measurable change</string>
     <plurals name="history_count">
         <item quantity="one">%1$d item</item>

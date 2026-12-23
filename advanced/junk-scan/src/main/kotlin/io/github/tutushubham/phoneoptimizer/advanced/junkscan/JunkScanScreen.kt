@@ -19,10 +19,13 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -53,6 +56,7 @@ import io.github.tutushubham.scan.formatBytes
 import kotlinx.coroutines.delay
 
 private const val ANNOUNCE_EVERY_MILLIS = 5_000L
+internal const val READ_MILLIS = 700L
 
 internal class JunkScanActions(
     val onAllow: () -> Unit = {},
@@ -85,8 +89,8 @@ internal fun JunkScanScreen(
         val preview = state.preview
         if (split && preview != null) {
             // In the pane, so the question never crosses the fold.
-            Confirm(preview, state) { verb, summary, notAffected, undo ->
-                ConfirmSheetContent(verb, summary, actions.onConfirm, actions.onDismiss, notAffected = notAffected, undoNote = undo)
+            Confirm(preview, state, actions.onConfirm) { verb, summary, notAffected, undo, onConfirm ->
+                ConfirmSheetContent(verb, summary, onConfirm, actions.onDismiss, notAffected = notAffected, undoNote = undo)
             }
         } else {
             Controls(state, actions, pickFailed, Modifier.padding(16.dp))
@@ -144,8 +148,8 @@ internal fun JunkScanScreen(
     }
     if (!split) {
         state.preview?.let { preview ->
-            Confirm(preview, state) { verb, summary, notAffected, undo ->
-                ConfirmSheet(verb, summary, actions.onConfirm, actions.onDismiss, notAffected = notAffected, undoNote = undo)
+            Confirm(preview, state, actions.onConfirm) { verb, summary, notAffected, undo, onConfirm ->
+                ConfirmSheet(verb, summary, onConfirm, actions.onDismiss, notAffected = notAffected, undoNote = undo)
             }
         }
     }
@@ -156,28 +160,44 @@ private fun Scrolling(content: @Composable () -> Unit) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) { content() }
 }
 
+/**
+ * The question. In a pane its button can be where `Review` was, so the tap that opened it must not answer it too:
+ * an answer counts only once the question has been on screen for [READ_MILLIS]. An earlier one starts the wait again.
+ */
 @Composable
 private fun Confirm(
     preview: Preview,
     state: JunkState,
-    sheet: @Composable (verb: String, summary: List<String>, notAffected: String, undo: String) -> Unit,
+    onConfirm: () -> Unit,
+    sheet: @Composable (verb: String, summary: List<String>, notAffected: String, undo: String, onConfirm: () -> Unit) -> Unit,
 ) {
+    var early by remember(preview) { mutableIntStateOf(0) }
+    var readable by remember(preview, early) { mutableStateOf(false) }
+    LaunchedEffect(preview, early) {
+        withFrameNanos {}
+        delay(READ_MILLIS)
+        readable = true
+    }
     val count = preview.keys.size
     val folders = preview.keys.count { it.endsWith("/") }
-    sheet(
-        pluralStringResource(R.plurals.junk_confirm_verb, count, count),
-        listOfNotNull(
-            pluralStringResource(
-                R.plurals.junk_confirm_files,
-                count - folders,
-                count - folders,
-                formatBytes(state.bytesOf(preview.keys)),
-            ).takeIf { count > folders },
-            pluralStringResource(R.plurals.junk_confirm_folders, folders, folders).takeIf { folders > 0 },
-        ),
-        stringResource(R.string.junk_confirm_not_affected),
-        stringResource(R.string.junk_confirm_undo),
-    )
+    // The sheet takes one answer and then disables its button: a new one after an early tap.
+    key(early) {
+        sheet(
+            pluralStringResource(R.plurals.junk_confirm_verb, count, count),
+            listOfNotNull(
+                pluralStringResource(
+                    R.plurals.junk_confirm_files,
+                    count - folders,
+                    count - folders,
+                    formatBytes(state.bytesOf(preview.keys)),
+                ).takeIf { count > folders },
+                pluralStringResource(R.plurals.junk_confirm_folders, folders, folders).takeIf { folders > 0 },
+            ),
+            stringResource(R.string.junk_confirm_not_affected),
+            stringResource(R.string.junk_confirm_undo),
+            { if (readable) onConfirm() else early++ },
+        )
+    }
 }
 
 @Composable
