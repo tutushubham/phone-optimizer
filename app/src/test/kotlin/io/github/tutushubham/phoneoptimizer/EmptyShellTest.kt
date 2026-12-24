@@ -29,6 +29,7 @@ import org.robolectric.annotation.Config
     CacheHelperModule::class,
     BrightnessModule::class,
     FlavorFeatureModule::class,
+    LargeFilesFeatureModule::class,
 )
 @RunWith(RobolectricTestRunner::class)
 @Config(application = HiltTestApplication::class)

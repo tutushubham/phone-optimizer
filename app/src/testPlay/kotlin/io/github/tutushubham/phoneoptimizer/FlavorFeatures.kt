@@ -9,4 +9,8 @@ import dagger.hilt.components.SingletonComponent
 @InstallIn(SingletonComponent::class)
 object FlavorFeatureModule
 
+@Module
+@InstallIn(SingletonComponent::class)
+object LargeFilesFeatureModule
+
 internal val flavorFeatures = emptySet<String>()

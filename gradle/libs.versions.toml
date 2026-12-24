@@ -39,6 +39,7 @@ androidx-lifecycle-viewmodel-navigation3 = { group = "androidx.lifecycle", name 
 androidx-compose-ui-tooling = { group = "androidx.compose.ui", name = "ui-tooling" }
 screenshot-validation-api = { group = "com.android.tools.screenshot", name = "screenshot-validation-api", version.ref = "screenshot" }
 factory-disclosure = { group = "io.github.tutushubham", name = "disclosure", version = "0.1.0-SNAPSHOT" }
+factory-media = { group = "io.github.tutushubham", name = "media", version = "0.1.0-SNAPSHOT" }
 factory-safety = { group = "io.github.tutushubham", name = "safety", version = "0.1.0-SNAPSHOT" }
 factory-scan = { group = "io.github.tutushubham", name = "scan", version = "0.1.0-SNAPSHOT" }
 factory-testing = { group = "io.github.tutushubham", name = "testing", version = "0.1.0-SNAPSHOT" }

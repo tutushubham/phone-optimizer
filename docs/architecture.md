@@ -108,7 +108,7 @@ Product flavor dimension `distribution` in the **app repo**: `full` (owner build
 | F4 cache helper (launcher-intent list; usage-access sizes optional) | `feature:cache-helper` | yes | yes |
 | F5 brightness presets (WRITE_SETTINGS) | `feature:brightness` | yes | yes, removable in one line |
 | F10 photo finder, picker mode | `feature:photo-finder` | yes | yes |
-| F10 whole-library scan, F11 media/Downloads (`READ_MEDIA_*`, PC) | `advanced:media-access` + feature parts under `advanced/*` | yes | no (promote by changing one `fullImplementation` line and removing its permission from the banned list, after a Play declaration) |
+| F10 whole-library scan, F11 media/Downloads (`READ_MEDIA_*`, PC) | `advanced:large-files` (F11), `advanced:media-access` (F10) and feature parts under `advanced/*` | yes | no (promote by changing one `fullImplementation` line and removing its permission from the banned list, after a Play declaration) |
 | F11 All-files part, F9 junk scan, F7 batch cache, F8 stop apps, `QUERY_ALL_PACKAGES`, Shizuku (PP) | `advanced:*` (`elevated`, `restricted-access`, ...) | yes | never |
 | Accessibility automation (PP) | not built | n/a | n/a |
 | Ads (AdMob adapter) | `ads-admob` library, consumed `playImplementation` | no | yes (later) |

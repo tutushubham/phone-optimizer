@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="large_title">Large files</string>
+    <string name="large_home_summary">List your biggest files, open them, or delete the ones you choose.</string>
+    <string name="large_help_does_q">What does Large files show?</string>
+    <string name="large_help_does_a">Files at least as big as the size you pick, largest first: photos and videos, a folder you pick, or, with all files access, Downloads and other folders.</string>
+    <string name="large_help_cannot_q">What is not listed?</string>
+    <string name="large_help_cannot_a">Other apps\' private folders and the Android folder. Without all files access, other apps\' downloads are not shown unless they are photos or videos, or are in a folder you pick.</string>
+
+    <string name="large_source_media">Photos and videos</string>
+    <string name="large_source_folder">Chosen folder</string>
+    <string name="large_source_downloads">Downloads and other folders</string>
+    <string name="large_over">Size at least</string>
+
+    <string name="large_media_off_title">Photos and videos are not allowed</string>
+    <string name="large_media_off_body">With access, the biggest photos and videos are listed here. You can also pick a folder.</string>
+    <string name="large_media_allow">Allow photos and videos</string>
+    <string name="large_media_disclosure_title">Allow photos and videos?</string>
+    <string name="large_media_disclosure_body">Phone Optimizer reads your photos and videos to list the biggest ones with their folder and size. It removes only what you select and confirm. Nothing leaves this phone.</string>
+    <string name="large_media_disclosure_accept">Continue</string>
+    <string name="large_media_disclosure_decline">Not now</string>
+    <string name="large_media_disclosure_settings_note">Android did not show a request. Allow photos and videos in system settings.</string>
+    <string name="large_media_disclosure_settings">Open system settings</string>
+    <string name="large_some_only">Some photos only: the list covers what you allowed.</string>
+    <string name="large_choose_photos">Change what is allowed</string>
+
+    <string name="large_all_off_title">Needs all files access</string>
+    <string name="large_all_off_body">Downloads and other folders can be listed only with all files access. Photos, videos and a folder you pick work without it.</string>
+    <string name="large_all_unavailable">All files access cannot be turned on here. Photos, videos and a folder you pick still work.</string>
+    <string name="large_all_allow">Allow all files access</string>
+
+    <string name="large_folder_none">No folder picked. Android does not let you pick the whole storage or the whole Download folder; a folder inside them works.</string>
+    <string name="large_pick">Choose a folder</string>
+    <string name="large_pick_other">Choose another folder</string>
+    <string name="large_pick_refused">This folder cannot be listed. Pick one on this phone or its memory card.</string>
+    <string name="large_pick_failed">This phone could not open a folder picker.</string>
+
+    <string name="large_loading">Looking for files…</string>
+    <string name="large_cancel">Cancel</string>
+    <string name="large_cancelled">Stopped before the end.</string>
+    <string name="large_scan_again">Look again</string>
+    <string name="large_failed">The list could not be read.</string>
+    <string name="large_none">No files of %1$s or more found in %2$s.</string>
+    <plurals name="large_found">
+        <item quantity="one">%1$d file, %2$s</item>
+        <item quantity="other">%1$d files, %2$s</item>
+    </plurals>
+    <plurals name="large_unreadable">
+        <item quantity="one">%d folder could not be read.</item>
+        <item quantity="other">%d folders could not be read.</item>
+    </plurals>
+    <string name="large_gone">A file is no longer there and was removed from the list.</string>
+
+    <string name="large_row">%1$s, %2$s, %3$s</string>
+    <string name="large_open">Open</string>
+    <string name="large_open_description">Open %1$s</string>
+    <string name="large_open_title">Open this file?</string>
+    <string name="large_open_body">%1$s opens in another app, which can then read it.</string>
+    <string name="large_open_dismiss">Cancel</string>
+    <string name="large_open_failed">No app on this phone opens this file type.</string>
+
+    <string name="large_select_hint">Select files to delete them.</string>
+    <string name="large_selected">%1$d selected, %2$s</string>
+    <string name="large_review">Review</string>
+    <plurals name="large_confirm_delete">
+        <item quantity="one">Delete %d file</item>
+        <item quantity="other">Delete %d files</item>
+    </plurals>
+    <plurals name="large_confirm_trash">
+        <item quantity="one">Move %d file to trash</item>
+        <item quantity="other">Move %d files to trash</item>
+    </plurals>
+    <plurals name="large_confirm_summary">
+        <item quantity="one">%1$d file (%2$s)</item>
+        <item quantity="other">%1$d files (%2$s)</item>
+    </plurals>
+    <string name="large_confirm_not_affected">Only the files you selected.</string>
+    <string name="large_confirm_undo_none">Cannot be undone.</string>
+    <string name="large_confirm_undo_trash">They stay in the system trash, and use space, until Android empties it or a gallery app deletes them. Android will ask you too.</string>
+
+    <string name="large_deleting">Deleting %1$d of %2$d</string>
+    <string name="large_waiting">Waiting for your answer to Android.</string>
+    <string name="large_stop">Stop</string>
+    <plurals name="large_done_deleted">
+        <item quantity="one">Deleted %1$d file, %2$s (reported size).</item>
+        <item quantity="other">Deleted %1$d files, %2$s (reported size).</item>
+    </plurals>
+    <plurals name="large_done_trashed">
+        <item quantity="one">Moved %1$d file, %2$s, to the trash. Space is freed when the trash is emptied.</item>
+        <item quantity="other">Moved %1$d files, %2$s, to the trash. Space is freed when the trash is emptied.</item>
+    </plurals>
+    <plurals name="large_done_kept">
+        <item quantity="one">%d file was not removed.</item>
+        <item quantity="other">%d files were not removed.</item>
+    </plurals>
+    <plurals name="large_done_unknown">
+        <item quantity="one">%d file may or may not have been removed. Check the list.</item>
+        <item quantity="other">%d files may or may not have been removed. Check the list.</item>
+    </plurals>
+    <string name="large_done_broken">The removal broke off. Check the list.</string>
+</resources>
