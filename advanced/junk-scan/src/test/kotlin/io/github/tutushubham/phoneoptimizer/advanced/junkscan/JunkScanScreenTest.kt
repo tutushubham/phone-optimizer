@@ -1,5 +1,6 @@
 package io.github.tutushubham.phoneoptimizer.advanced.junkscan
 
+import android.content.Context
 import android.os.Looper
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -22,6 +23,7 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
+import androidx.test.core.app.ApplicationProvider
 import io.github.tutushubham.designsystem.AdaptiveInfo
 import io.github.tutushubham.model.AccessId
 import io.github.tutushubham.model.AccessState
@@ -44,6 +46,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import org.robolectric.shadows.ShadowStatFs
 import java.io.File
 
 /** F9.2, F9.3, X10: the screen over real files, the real `Safety` and a recorded history. */
@@ -93,6 +96,12 @@ class JunkScanScreenTest {
 
     private fun row(path: String) = compose.onNode(hasText(phone.key(path)) and hasClickAction())
 
+    private fun measured() =
+        history.entries.value
+            .single()
+            .result.measured
+            ?.value
+
     private fun exists(path: String) = File(phone.root, path).exists()
 
     @Test
@@ -123,7 +132,7 @@ class JunkScanScreenTest {
         // A second tap on the same question does nothing.
         compose.runOnIdle { model.confirm() }
         waitFor(Phase.Done)
-        compose.onNodeWithText("Deleted 2 of 2. No measurable change in free space.").assertExists()
+        compose.onNodeWithText("Deleted 2 of 2, freed 1.0 kB (measured).").assertExists()
         assertFalse(exists("Download/a.tmp"))
         assertFalse(exists("Download/empty"))
         assertTrue(exists("Download/b.log"))
@@ -132,7 +141,29 @@ class JunkScanScreenTest {
         assertEquals(JUNK_SCAN, entry.feature)
         assertEquals(ActionStatus.Done, entry.result.status)
         assertEquals(2, entry.result.count)
-        assertNull(entry.result.measured)
+        assertEquals(1_000L, entry.result.measured?.value)
+    }
+
+    @Test
+    fun freeSpaceThatChangesForAnotherReasonIsNotCounted() {
+        fun freeBlocks(blocks: Int) = ShadowStatFs.registerStats(phone.rules.sharedRoot, 10_000, blocks, blocks)
+        freeBlocks(100)
+        // Another app gives up space while the files are deleted: the access check runs in the middle of the run.
+        var meanwhile = {}
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val storage = junkStorage(context, phone.rules) { true.also { meanwhile() } }
+        model = JunkScanViewModel(storage, Safety(phone.rules, history), access)
+        compose.setContent { JunkScanRoute(model) }
+        scan()
+        row("Download/a.tmp").performClick()
+        row("Download/b.log").performClick()
+        meanwhile = { freeBlocks(9_000) }
+        tap("Review")
+        compose.runOnIdle { model.confirm() }
+        waitFor(Phase.Done)
+        compose.onNodeWithText("Deleted 2 of 2, freed 3.0 kB (measured).").assertExists()
+        compose.waitUntil(5_000) { history.entries.value.isNotEmpty() }
+        assertEquals(3_000L, measured())
     }
 
     @Test
@@ -148,6 +179,8 @@ class JunkScanScreenTest {
         waitFor(Phase.Done)
         compose.onNodeWithText("${phone.key("Download/b.log")}: changed since the scan").assertExists()
         assertTrue(exists("Download/b.log"))
+        // Only a.tmp was deleted, so only its size counts.
+        assertEquals(1_000L, measured())
         assertEquals(
             ActionStatus.Partial,
             history.entries.value

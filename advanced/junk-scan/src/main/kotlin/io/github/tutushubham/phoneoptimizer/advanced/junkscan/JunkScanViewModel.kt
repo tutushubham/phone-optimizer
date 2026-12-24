@@ -172,11 +172,14 @@ internal class JunkScanViewModel(
         findings: List<Finding>,
         total: Int,
     ): ActionResult {
-        val before = storage.freeBytes()
+        // Only what was deleted counts: the volume's free space also moves with what other apps write.
+        var bytes = 0L
         var progress = Deletion(total)
         for (finding in findings) {
             if (stop) break
             val failure = storage.delete(finding)
+            // [JunkStorage.delete] has just checked that a file still has this size.
+            if (failure == null) bytes += finding.sizeBytes
             progress =
                 progress.copy(
                     handled = progress.handled + 1,
@@ -185,8 +188,7 @@ internal class JunkScanViewModel(
                 )
             current.update { it.copy(deletion = progress) }
         }
-        val after = storage.freeBytes()
-        val freed = if (before != null && after != null && progress.deleted > 0) (after - before).takeIf { it > 0 } else null
+        val freed = bytes.takeIf { it > 0 }
         current.update { it.copy(deletion = progress.copy(freedBytes = freed)) }
         val status =
             when {
