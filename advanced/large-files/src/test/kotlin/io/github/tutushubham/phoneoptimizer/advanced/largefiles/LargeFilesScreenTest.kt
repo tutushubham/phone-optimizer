@@ -25,6 +25,7 @@ import androidx.core.app.ActivityOptionsCompat
 import androidx.test.core.app.ApplicationProvider
 import io.github.tutushubham.designsystem.AdaptiveInfo
 import io.github.tutushubham.media.MediaAccess
+import io.github.tutushubham.media.MediaSource
 import io.github.tutushubham.model.AccessId
 import io.github.tutushubham.model.ActionStatus
 import io.github.tutushubham.safety.Safety
@@ -35,6 +36,9 @@ import io.github.tutushubham.testing.bookFold
 import io.github.tutushubham.testing.tabletopFold
 import io.github.tutushubham.testing.testMediaItem
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flow
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Rule
@@ -81,7 +85,7 @@ class LargeFilesScreenTest {
                 }
         }
 
-    private fun open() {
+    private fun open(source: MediaSource = media) {
         val root =
             File(
                 "/" +
@@ -92,7 +96,7 @@ class LargeFilesScreenTest {
         File(root, "Download/big.zip").writeBytes(ByteArray(10))
         val store =
             LargeFilesStore("io.example.own", root.invariantSeparatorsPath, { access.granted }, context.contentResolver, Dispatchers.IO)
-        model = LargeFilesViewModel(media, FakeMediaRemover(context, media), store, Safety({ false }, history), access)
+        model = LargeFilesViewModel(source, FakeMediaRemover(context, media), store, Safety({ false }, history), access)
         compose.setContent {
             CompositionLocalProvider(LocalActivityResultRegistryOwner provides systemDialogs) { LargeFilesRoute(model) }
         }
@@ -155,6 +159,49 @@ class LargeFilesScreenTest {
                 .single()
                 .feature,
         )
+    }
+
+    @Test
+    fun whenOnlySomePhotosAreAllowedAReturnListsThemAgainAndKeepsTheQuestion() {
+        media.currentAccess = MediaAccess.Selected
+        // Like MediaStore after a permission change: nothing is emitted until collected again.
+        open(
+            object : MediaSource by media {
+                override fun largest(minBytes: Long) =
+                    flow {
+                        emit(media.largest(minBytes).first())
+                        awaitCancellation()
+                    }
+            },
+        )
+        waitFor { it.files.isNotEmpty() }
+        compose.onNodeWithText("1.jpg").performClick()
+        compose.onNodeWithText("Review").performClick()
+        media.library.value = mapOf("Camera" to listOf(testMediaItem(1, bytes = 200_000_000), testMediaItem(3, bytes = 300_000_000)))
+
+        compose.runOnIdle { model.resume() }
+        waitFor { it.files.size == 2 }
+
+        assertEquals(
+            1,
+            model.state.value.preview
+                ?.keys
+                ?.size,
+        )
+    }
+
+    @Test
+    fun aTapBeforeTheQuestionWasReadRemovesNothing() {
+        open()
+        waitFor { it.files.isNotEmpty() }
+        compose.onNodeWithText("1.jpg").performClick()
+        compose.onNodeWithText("Review").performClick()
+
+        compose.onNode(hasText("Move 1 file to trash") and hasClickAction()).performClick()
+        compose.waitForIdle()
+
+        assertEquals(0, dialogs)
+        assertNull(model.state.value.deletion)
     }
 
     @Test

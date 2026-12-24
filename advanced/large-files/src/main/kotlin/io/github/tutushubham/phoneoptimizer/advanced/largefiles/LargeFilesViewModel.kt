@@ -126,8 +126,13 @@ internal class LargeFilesViewModel(
         val now = current.value
         when {
             now.deleting -> Unit
+
             !loaded || before.mediaAccess != now.mediaAccess || before.available != now.available -> load()
+
             now.source != Source.Media -> prune()
+
+            // Which photos are allowed can change while access stays partial, and MediaStore says nothing.
+            now.mediaAccess == MediaAccess.Selected && !now.cancelled && !now.failed -> collect(now)
         }
     }
 
@@ -173,7 +178,12 @@ internal class LargeFilesViewModel(
             )
         }
         val asked = current.value
-        if (!asked.available) return
+        if (asked.available) collect(asked)
+    }
+
+    // Keeps what is on screen: show() drops only what is no longer listed.
+    private fun collect(asked: LargeState) {
+        listing?.cancel()
         listing =
             viewModelScope.launch {
                 try {
