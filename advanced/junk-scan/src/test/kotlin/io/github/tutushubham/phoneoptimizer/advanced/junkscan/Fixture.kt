@@ -34,14 +34,12 @@ internal class Phone(
 
     /** Null stands for an access that is on; a number says how many more checks it stays on. */
     var accessChecksLeft: Int? = null
-    var free = 0L
 
     fun storage() =
         JunkStorage(
             rules = rules,
             allFiles = { accessChecksLeft?.let { left -> (left > 0).also { accessChecksLeft = left - 1 } } ?: true },
             resolver = ApplicationProvider.getApplicationContext<Context>().contentResolver,
-            freeBytes = { free },
         )
 
     fun file(
