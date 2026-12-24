@@ -6,7 +6,7 @@ Owner: UX/UI Designer. Related: `design-system.md`, `ux-flows.md`, `screens/`. S
 | # | Decision | Why |
 |---|---|---|
 | D1 | Material 3 (Compose Material3 1.5.0 stable) with Expressive motion/shape bias; stable APIs only by default, experimental ones (`LoadingIndicator`, `MaterialShapes`) only with explicit opt-in behind fallbacks | Expressive core is stable in 1.5.0; some visuals are still experimental |
-| D2 | Dynamic color default on, static fallback from the teal seed `#2F6F73` (the app's brand, not the library's), light/dark/system | Owner's phone is Android 15; fallback keeps it deterministic |
+| D2 | App palette (teal seed `#2F6F73`, the app's brand, not the library's) default on; wallpaper colors opt-in; light/dark/system | The visual language depends on its own palette (owner, 2026-12-24) |
 | D3 | Three destinations (Home, Tools, Settings); Wave B under Tools > Advanced in `full`; in `play` the Advanced section is absent | Minimal, honest, scales to rail on large screens |
 | D4 | `ProvenanceLabel` on every number (Reported/Measured/Estimate/Not reported) | Makes honest claims structural (X9) |
 | D5 | Destructive pattern: preview, confirm sheet, protected rows, measured result, undo where possible, local history | X10, `prd.md` principle 3 |
@@ -23,6 +23,7 @@ Owner: UX/UI Designer. Related: `design-system.md`, `ux-flows.md`, `screens/`. S
 | D16 | The design system is a brand-neutral library: brand seed colors, icon and all copy live in the app; component names carry no app meaning (`SourceLabel`, `StateCard`, ...) | L1, L5 |
 | D17 | Privacy copy is flavor-specific; `play` never says "nothing leaves this phone" | Honest claims (X9) |
 | D18 | The library has a catalog app with a fold simulator ("posture lab"), so posture and hinge rules are testable before any foldable | FD6, L2 |
+| D19 | Visual direction "living instrument" (`design-system.md` 5a) over an editorial and an Expressive-shapes direction | Strongest presentation that still draws only real numbers (owner, 2026-12-24) |
 
 ## 2. Requirement gaps and defaults
 - F8 candidate-app source is unspecified (the running list is limited; usage stats needs usage access).

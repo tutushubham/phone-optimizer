@@ -3,7 +3,7 @@ Req: F1.4, F2.3, F6, X2, X10 | Access: L0 | Route: start destination
 ## Purpose
 At a glance: what the phone reports now, fastest shortcuts, access state, latest action. No score, no health grade.
 ## Layout
-- Compact: `MediumTopAppBar`, then cards: (1) Battery (level big, status, temperature; tap -> Battery), (2) Memory (available / total; tap -> Memory), (3) Shortcuts (4 buttons: Display, Battery saver, All apps, App battery), (4) Access summary only if something optional is off ("2 optional features are off", tap -> Permission manager), (5) Latest action from History if any.
+- Compact: `MediumTopAppBar`, then (0) hero: three concentric rings for storage used (`StatFs`), memory used and battery level, storage free as the large number, a legend with the percentages; (1) Battery and (2) Memory tiles side by side, each with a since-opened sparkline (tap -> its screen), (3) Shortcuts (4 buttons: Display, Battery saver, All apps, App battery), (4) Access summary only if something optional is off ("2 optional features are off", tap -> Permission manager), (5) Latest action from History if any.
 - Medium: 2 columns (Battery | Memory; Shortcuts full width). Expanded: 3 columns; Battery detail may open in a side pane.
 - `Card`/`ElevatedCard`, shape L. Big numbers `displaySmall`.
 ## Components
