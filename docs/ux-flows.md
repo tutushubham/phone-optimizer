@@ -116,7 +116,7 @@ flowchart LR
 - **Confirm:** a `ConfirmSheet` states verb + count + size ("Delete 12 files, 48 MB"), what is not affected, and whether undo exists. The confirm button repeats the verb. No pre-ticked "don't ask again". No countdown. The action button is not at the same spot as the cancel button's previous position (avoids accidental double tap).
 - **Progress:** determinate where counts are known, with Cancel; screen stays usable; no fake sweep.
 - **Undo:** Photos/videos use trash where available (`createTrashRequest`, Android 11+) with Snackbar "Moved 4 items to trash. Undo" and the system's trash retention stated as "about 30 days" (device-dependent). Cache clear and force stop cannot be undone: the sheet says so and force stop says "Apps may restart on their own".
-- **Result:** "Freed 312 MB (measured)" = measured before/after free space for that storage volume; if the measured number is 0 or negative (other writes occurred), the screen says "No measurable change" rather than the sum of estimates. Partial failures listed.
+- **Result:** "Freed 312 MB (measured)" = the summed size of the files actually deleted, never a change in the volume's free space, which other apps also alter. Partial failures listed.
 - **History (X10):** every action logs what, when, how many, result, locally only. Keep last 200 entries or 90 days. Clear history is a Settings action with confirm. Screen: `screens/history.md`.
 
 ## 6. Adaptive layouts, foldable postures and hinge rules
