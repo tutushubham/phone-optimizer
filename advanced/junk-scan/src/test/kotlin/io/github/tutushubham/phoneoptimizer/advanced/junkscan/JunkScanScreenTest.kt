@@ -96,6 +96,12 @@ class JunkScanScreenTest {
 
     private fun row(path: String) = compose.onNode(hasText(phone.key(path)) and hasClickAction())
 
+    private fun measured() =
+        history.entries.value
+            .single()
+            .result.measured
+            ?.value
+
     private fun exists(path: String) = File(phone.root, path).exists()
 
     @Test
@@ -157,7 +163,7 @@ class JunkScanScreenTest {
         waitFor(Phase.Done)
         compose.onNodeWithText("Deleted 2 of 2, freed 3.0 kB (measured).").assertExists()
         compose.waitUntil(5_000) { history.entries.value.isNotEmpty() }
-        assertEquals(3_000L, history.entries.value.single().result.measured?.value)
+        assertEquals(3_000L, measured())
     }
 
     @Test
@@ -174,7 +180,7 @@ class JunkScanScreenTest {
         compose.onNodeWithText("${phone.key("Download/b.log")}: changed since the scan").assertExists()
         assertTrue(exists("Download/b.log"))
         // Only a.tmp was deleted, so only its size counts.
-        assertEquals(1_000L, history.entries.value.single().result.measured?.value)
+        assertEquals(1_000L, measured())
         assertEquals(
             ActionStatus.Partial,
             history.entries.value
