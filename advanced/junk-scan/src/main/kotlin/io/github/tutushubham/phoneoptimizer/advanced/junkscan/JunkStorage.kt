@@ -4,7 +4,6 @@ import android.content.ContentResolver
 import android.content.Context
 import android.net.Uri
 import android.os.Environment
-import android.os.StatFs
 import android.provider.DocumentsContract
 import android.provider.DocumentsContract.Document
 import io.github.tutushubham.scan.FileTreeScanner
@@ -68,8 +67,6 @@ internal class JunkStorage(
     private val allFiles: () -> Boolean,
     private val resolver: ContentResolver,
     private val io: CoroutineDispatcher = Dispatchers.IO,
-    /** Free space of the volume that holds shared storage and this app's cache; null when it cannot be read. */
-    val freeBytes: () -> Long?,
 ) {
     /** The [ScanScope] for a picked folder, or null for one that is not in this phone's shared storage or is protected. */
     fun folder(tree: Uri): ScanScope.Folder? {
@@ -288,11 +285,4 @@ internal fun junkStorage(
         rules = rules,
         allFiles = allFiles,
         resolver = context.contentResolver,
-        freeBytes = {
-            try {
-                StatFs(rules.sharedRoot).availableBytes
-            } catch (_: IllegalArgumentException) {
-                null
-            }
-        },
     )

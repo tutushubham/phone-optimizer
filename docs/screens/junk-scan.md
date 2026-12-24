@@ -20,7 +20,7 @@ Thumbnail caches are not a category: `scan`'s `PathPolicy` protects them with th
 | Nothing found | "Searched <scope>: 0 files matched. Not searched: <list>." Never "clean bill of health" or a score |
 | Results | As layout; totals labelled "Estimate" until deletion |
 | Confirm (an answer counts only after the question has been shown for 0.7 s, so a double tap on `Review` cannot give it) | "Delete 37 files (48 MB)? Cannot be undone. Not deleted: media, other apps' private data" |
-| Done | "Deleted 35 of 37, freed 46 MB (measured). 2 failed" with failures list |
+| Done | "Deleted 35 of 37, freed 46 MB (measured). 2 failed" with failures list. The figure is the sum of the sizes of the files that were deleted, not the change in the phone's free space, which other apps also move |
 | Cancelled | Keeps partial results, nothing deleted |
 | Deleting | "Handled 12 of 37" with `Stop`, which ends it after the file in hand. It runs to its end if the user leaves the screen |
 
@@ -36,7 +36,7 @@ Never "junk-free", "deep clean". Category names are literal ("Temp files (.tmp)"
 - Ads: none (destructive flow, results).
 - A11y: counters via polite live region at most every 5 s; long paths wrap, copyable; per-category state announced "3 of 12 selected". Fold rules: `ux-flows.md` 6.3 (H5, H6) and 6.5. After process death the screen starts over with nothing selected: a selection is only valid for the scan it was made on.
 ## Events
-Local history: count and measured freed space; the log has no field for the scope.
+Local history: count and the summed size of the deleted files; the log has no field for the scope.
 ## Acceptance
 Findings are real files with path and size (M); no deletion without confirm (I); path allow-list enforced (U, F9.4).
 ## Open questions
