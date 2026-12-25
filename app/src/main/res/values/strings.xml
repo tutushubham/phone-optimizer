@@ -65,4 +65,10 @@
         <item quantity="one">%1$d item</item>
         <item quantity="other">%1$d items</item>
     </plurals>
+    <string name="home_storage">Storage</string>
+    <string name="home_memory">Memory</string>
+    <string name="home_battery">Battery</string>
+    <string name="home_used">%1$s used</string>
+    <string name="home_storage_free">storage free</string>
+    <string name="home_not_reported">Not reported</string>
 </resources>

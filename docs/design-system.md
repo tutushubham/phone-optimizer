@@ -36,7 +36,7 @@ Version rule: pin the exact Material3 version in `tech-stack.md` (Architect). Us
 ## 2. Color
 - **App palette is the default** (the static scheme below). **Wallpaper colors** (dynamic color) are opt-in through the Settings switch "Use wallpaper colors" (an extension of X3).
 - **App scheme:** generated from the seed colors below with Material Theme Builder (https://material-foundation.github.io/material-theme-builder/, a web tool, no dependency). Light and dark both defined, with the same layout. Full tonal roles are produced at build time; the Engineer pastes generated roles, the Designer then checks the contrast table.
-- Seeds: primary `#2F6F73` (deep teal), secondary `#5B6B6C` (slate), tertiary `#8A5A44` (clay), error from M3 default. Neutral surface roles from the generator.
+- Seeds: primary `#2F6F73` (deep teal), secondary `#5E4FA8` (violet), tertiary `#9A4F12` (clay), error from M3 default. Neutral surface roles from the generator. The roles in `Theme.kt` are set by hand from these seeds and their contrast is tested; in dark the accents are light (teal, violet, orange) on a near-black teal. Home's rings are primary (storage), secondary (memory) and tertiary (battery).
 - Rule: use role pairs only (on-primary on primary, on-container on container). No hard-coded hex in feature code.
 - **Status colors (custom, 3 roles, each with on-color and container):** `statusOk`, `statusCaution`, `statusBlocked`. Always paired with an icon and a text label (never color alone). In dynamic mode they are fixed harmonized hues, not wallpaper-derived. Contrast must be at least 4.5:1 text, 3:1 icon, checked in both themes.
 - Dark: system/light/dark setting (X3); default follows system. No true-black option.
