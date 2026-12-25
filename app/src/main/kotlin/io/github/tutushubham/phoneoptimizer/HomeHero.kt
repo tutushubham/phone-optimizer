@@ -1,5 +1,9 @@
 package io.github.tutushubham.phoneoptimizer
 
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import android.os.BatteryManager
 import android.text.format.Formatter
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.MaterialTheme
@@ -54,7 +58,7 @@ internal data class HeroFigures(
     val batteryPercent: Int?,
 )
 
-/** Storage and memory on resume and every 10 s while resumed, the battery on each change; nothing in background. */
+/** Storage and memory on start and every 10 s while visible, the battery on each change; nothing in background. */
 @Composable
 internal fun rememberHeroFigures(): HeroFigures {
     val context = LocalContext.current.applicationContext
@@ -68,7 +72,7 @@ internal fun rememberHeroFigures(): HeroFigures {
 
     // Read once at once, so the first frame has values; both calls are instant.
     var stores by remember(context) { mutableStateOf(storage() to memory()) }
-    var battery by remember(context) { mutableStateOf<Int?>(null) }
+    var battery by remember(context) { mutableStateOf(stickyBattery(context)) }
     LaunchedEffect(context, owner) {
         owner.repeatOnLifecycle(Lifecycle.State.STARTED) {
             launch { BatteryReader(context).battery().collect { battery = it.levelPercent?.value } }
@@ -79,6 +83,14 @@ internal fun rememberHeroFigures(): HeroFigures {
         }
     }
     return HeroFigures(stores.first, stores.second, battery)
+}
+
+// The battery broadcast is sticky, so the first frame already has the level.
+private fun stickyBattery(context: Context): Int? {
+    val intent = context.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED)) ?: return null
+    val level = intent.getIntExtra(BatteryManager.EXTRA_LEVEL, -1)
+    val scale = intent.getIntExtra(BatteryManager.EXTRA_SCALE, -1)
+    return if (level >= 0 && scale > 0) level * 100 / scale else null
 }
 
 /** The hero of Home (docs/screens/home.md): storage, memory and battery rings around the free storage. */

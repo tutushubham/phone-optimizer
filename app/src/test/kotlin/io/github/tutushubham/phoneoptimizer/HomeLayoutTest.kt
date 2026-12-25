@@ -182,6 +182,28 @@ class HomeLayoutTest {
         assertTrue(bounds().all { it.top >= 516f })
     }
 
+    // The real rings, on a fold low enough for a phone's status bar (400) and much lower (330), so they are
+    // drawn smaller; nothing crosses the hinge.
+    @Test
+    fun tabletopFitsTheRealHeroAboveAHighFold() {
+        var fold by mutableStateOf(400)
+        val cards = listOf<@Composable () -> Unit>({ Button(onClick = {}) { Text("One") } })
+        val figures = HeroFigures(Space(128, 23), Space(8, 3), 82)
+        compose.setContent {
+            val bounds = Fold(IntRect(0, fold, 700, fold), FoldOrientation.Horizontal, halfOpened = true)
+            PhoneTheme(dark = false) {
+                HomeLayout(cards, AdaptiveInfo.of(700.dp, 840.dp, bounds), onSettings = {}) { HomeHero(figures) }
+            }
+        }
+        listOf(400, 330).forEach {
+            fold = it
+            val gauge = compose.onNodeWithText("storage free").fetchSemanticsNode().boundsInWindow
+            val card = compose.onNodeWithText("One").fetchSemanticsNode().boundsInWindow
+            assertTrue("hero ends at ${gauge.bottom}, fold $it", gauge.bottom <= it - 15f)
+            assertTrue("card starts at ${card.top}, fold $it", card.top >= it + 15f)
+        }
+    }
+
     @Test
     fun tabletopKeepsTheFirstCardAboveTheFoldAndTheRestBelow() {
         show(900, Fold(IntRect(0, 500, 900, 500), FoldOrientation.Horizontal, halfOpened = true))

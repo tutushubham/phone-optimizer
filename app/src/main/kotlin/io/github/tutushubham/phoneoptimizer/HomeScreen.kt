@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
@@ -20,22 +21,30 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MediumTopAppBar
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.movableContentOf
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInWindow
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.navigation3.runtime.NavKey
 import io.github.tutushubham.designsystem.AdaptiveInfo
+import io.github.tutushubham.designsystem.DsTokens
 import io.github.tutushubham.designsystem.FoldOrientation
 import io.github.tutushubham.designsystem.ScreenBackground
 import io.github.tutushubham.designsystem.TabletopLayout
@@ -45,6 +54,7 @@ import io.github.tutushubham.designsystem.rememberAdaptiveInfo
 import io.github.tutushubham.feature.FeatureRegistry
 import io.github.tutushubham.safety.HistoryStore
 import kotlinx.coroutines.flow.emptyFlow
+import kotlin.math.roundToInt
 
 private val Gap = 12.dp
 
@@ -72,7 +82,7 @@ internal fun HomeScreen(
         }
     // A build with no features is a bare shell: no rings either.
     val hero: (@Composable () -> Unit)? =
-        if (features.isEmpty()) null else ({ HomeHero(rememberHeroFigures(), Modifier.padding(vertical = 8.dp)) })
+        if (features.isEmpty()) null else ({ HomeHero(rememberHeroFigures()) })
     HomeLayout(cards, info, onSettings, hero)
 }
 
@@ -99,11 +109,11 @@ internal fun HomeLayout(
     val scroll = rememberScrollState()
     ScreenBackground(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize()) {
-            MediumTopAppBar(
-                title = { Text(stringResource(R.string.app_name), modifier = Modifier.semantics { heading() }) },
-                actions = { onSettings?.let { TextButton(onClick = it) { Text(stringResource(R.string.home_settings)) } } },
-                colors = TopAppBarDefaults.mediumTopAppBarColors(containerColor = Color.Transparent),
-            )
+            val tabletop = info.fold?.takeIf { it.avoid && it.orientation == FoldOrientation.Horizontal }
+            HomeBar(onSettings, short = tabletop != null)
+            // Where the body starts in the window, to know the room above a tabletop fold.
+            var bodyTop by remember { mutableIntStateOf(0) }
+            val margin = with(LocalDensity.current) { DsTokens.spacing.m.roundToPx() }
             val body =
                 Modifier
                     .weight(1f)
@@ -123,9 +133,13 @@ internal fun HomeLayout(
 
                 fold?.orientation == FoldOrientation.Horizontal -> {
                     TabletopLayout(
-                        top = { Box(Modifier.padding(horizontal = 16.dp)) { (movedHero ?: moved.first())() } },
+                        top = {
+                            val room = fold.bounds.top - margin - bodyTop
+                            val fit = Modifier.fitHeight { if (movedHero == null) 0 else room }
+                            Box(fit.padding(horizontal = 16.dp)) { (movedHero ?: moved.first())() }
+                        },
                         bottom = { Stack(if (movedHero == null) moved.drop(1) else moved, Modifier.padding(16.dp)) },
-                        modifier = body,
+                        modifier = body.onGloballyPositioned { bodyTop = it.positionInWindow().y.roundToInt() },
                         info = info,
                     )
                 }
@@ -147,6 +161,26 @@ internal fun HomeLayout(
                 }
             }
         }
+    }
+}
+
+// Short above a tabletop fold, where every dp of the top half is the hero's.
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun HomeBar(
+    onSettings: (() -> Unit)?,
+    short: Boolean,
+) {
+    val title: @Composable () -> Unit = {
+        Text(stringResource(R.string.app_name), modifier = Modifier.semantics { heading() })
+    }
+    val actions: @Composable RowScope.() -> Unit = {
+        onSettings?.let { TextButton(onClick = it) { Text(stringResource(R.string.home_settings)) } }
+    }
+    if (short) {
+        TopAppBar(title, actions = actions, colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent))
+    } else {
+        MediumTopAppBar(title, actions = actions, colors = TopAppBarDefaults.mediumTopAppBarColors(containerColor = Color.Transparent))
     }
 }
 
