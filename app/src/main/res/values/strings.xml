@@ -9,7 +9,6 @@
     <string name="settings_access">Access</string>
     <string name="permissions_title">Permission manager</string>
     <string name="permissions_summary">%1$d of %2$d on</string>
-    <string name="permissions_row_none">No access can be managed in this build</string>
     <string name="permissions_needed_by">Used by: %1$s</string>
     <string name="permissions_needed_by_none">No feature in this build uses it</string>
     <string name="permission_state_on">On</string>
@@ -30,7 +29,7 @@
     <!-- Marked on purpose: the owner supplies the address before the first release (X5); the release gate test flags it. -->
     <string name="about_contact_placeholder">NOT SET: the owner supplies this before release</string>
     <string name="about_privacy">No internet permission. Nothing leaves this phone. No analytics.</string>
-    <string name="about_flavor_full">Advanced tools: not included</string>
+    <string name="about_flavor_full">Advanced tools: included</string>
     <!-- History (docs/screens/history.md, X10) -->
     <string name="settings_data">Data</string>
     <string name="history_title">History</string>
@@ -60,6 +59,7 @@
     <string name="history_unverified">Not verified</string>
     <string name="history_unverified_result">Not verified: at least %1$s</string>
     <string name="history_measured">%1$s (measured)</string>
+    <string name="history_reported">%1$s (reported)</string>
     <string name="history_unmeasured">No measurable change</string>
     <plurals name="history_count">
         <item quantity="one">%1$d item</item>

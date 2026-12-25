@@ -58,6 +58,10 @@ class JunkRulesTest {
             "$ROOT/Download/.log",
             "$ROOT/Download/a.tmp.pdf",
             "$ROOT/Download/song.mp3",
+            // In the trash, or still downloading.
+            "$ROOT/Download/.trashed-1800000000-app.apk",
+            "$ROOT/Download/.pending-1800000000-app.apk",
+            "$ROOT/.trashed-1800000000-a.log",
             // User media, and thumbnails, which are kept with it.
             "$ROOT/DCIM/",
             "$ROOT/DCIM/a.tmp",

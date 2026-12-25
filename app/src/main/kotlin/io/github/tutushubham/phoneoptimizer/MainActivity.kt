@@ -19,6 +19,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -50,16 +51,28 @@ class MainActivity : ComponentActivity() {
 
     @Inject lateinit var access: AccessManager
 
+    // Counts the widget links this phone has no screen for, so a second one shows the message again.
+    private var missingScreens by mutableIntStateOf(0)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         // A widget button is acted on once: not again after rotation, process restore or a launch from Recents.
         val fromHistory = intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0
-        val missing =
-            savedInstanceState == null && !fromHistory && !openWidgetLink(intent.data, SystemScreens(this)::open)
+        if (savedInstanceState == null && !fromHistory) openLink(intent)
         // The stored theme is read before the first frame, so a user who chose Dark never sees a light flash.
         val stored = runBlocking { settings.settings.first() }
-        setContent { PhoneOptimizerApp(registry, settings, access, stored, missingScreen = missing) }
+        setContent { PhoneOptimizerApp(registry, settings, access, stored, missingScreens) }
+    }
+
+    /** A widget button while the activity is on top: the user's place in the app is kept. */
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        openLink(intent)
+    }
+
+    private fun openLink(intent: Intent) {
+        if (!openWidgetLink(intent.data, SystemScreens(this)::open)) missingScreens++
     }
 }
 
@@ -72,12 +85,12 @@ fun PhoneOptimizerApp(
     settings: SettingsRepository,
     access: AccessManager,
     stored: Settings,
-    missingScreen: Boolean = false,
+    missingScreens: Int = 0,
     history: HistoryStore = HistoryStore(LocalContext.current),
 ) {
     val current by remember(settings) { settings.settings }.collectAsState(initial = stored)
     val about = aboutFacts(LocalContext.current)
-    var showMissing by rememberSaveable { mutableStateOf(missingScreen) }
+    var showMissing by rememberSaveable(missingScreens) { mutableStateOf(missingScreens > 0) }
     val dark = current.themeMode.isDark()
     SystemBarsFor(dark)
     DsTheme(

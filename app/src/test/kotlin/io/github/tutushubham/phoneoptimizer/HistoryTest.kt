@@ -133,6 +133,14 @@ class HistoryTest {
     }
 
     @Test
+    fun aReportedSizeIsNotCalledMeasured() {
+        val at = Instant.parse("2026-12-10T12:00:00Z")
+        val reported = ActionResult(ActionStatus.Done, 1, Measurement(21_000_000, Source.Reported, at))
+        rule.setContent { HistoryContent(listOf(HistoryEntry(FeatureId("large-files"), at, reported)), registry) }
+        rule.onNodeWithText("1 item, 21.0 MB (reported)").assertExists()
+    }
+
+    @Test
     fun eachStateIsSaidAndAnEntryOfAnAbsentFeatureIsStillListed() {
         rule.setContent { HistoryContent(entries, registry) }
         rule.onNodeWithText("1 item, 21.0 MB (measured)").assertExists()

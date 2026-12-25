@@ -116,7 +116,12 @@ internal class LargeFilesViewModel(
 
     @Volatile
     private var stop = false
+
+    @Volatile
     private var answer: CompletableDeferred<Boolean>? = null
+
+    @Volatile
+    private var cleared = false
 
     /** On every return to the screen: access changes in system settings, and files change in other apps. */
     fun resume() {
@@ -239,6 +244,8 @@ internal class LargeFilesViewModel(
 
     private fun drop(gone: Set<String>) =
         current.update { state ->
+            // Checked against an older list: another source is shown by now, or a delete is under way.
+            if (state.deleting || state.files.none { it.key in gone }) return@update state
             state.copy(
                 files = state.files.filterNot { it.key in gone },
                 selected = state.selected - gone,
@@ -317,6 +324,8 @@ internal class LargeFilesViewModel(
             remover.remove(safety, confirmation, RemovalKind.Trash) { request ->
                 val asked = CompletableDeferred<Boolean>()
                 answer = asked
+                // The screen went away before the request was ready: nobody is left to answer.
+                if (cleared) asked.cancel()
                 current.update { it.copy(request = request) }
                 asked.await()
             } ?: return
@@ -367,6 +376,7 @@ internal class LargeFilesViewModel(
                 when {
                     gone.size == keys.size -> ActionStatus.Done
                     stop && gone.isEmpty() -> ActionStatus.Cancelled
+                    gone.isEmpty() -> ActionStatus.Interrupted
                     else -> ActionStatus.Partial
                 }
             val reported = Measurement(bytes, MeasuredBy.Reported, Instant.now()).takeIf { gone.isNotEmpty() }
@@ -390,6 +400,7 @@ internal class LargeFilesViewModel(
 
     override fun onCleared() {
         // An unanswered system dialog: what it did is not known, and `media` records it so.
+        cleared = true
         answer?.cancel()
     }
 }

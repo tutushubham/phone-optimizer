@@ -9,10 +9,11 @@
         android:label="@string/app_name"
         android:supportsRtl="true"
         android:theme="@style/Theme.PhoneOptimizer">
-        <!-- Resizable, no orientation lock (X6). -->
+        <!-- Resizable, no orientation lock (X6). singleTop: a widget button must not restart a running activity. -->
         <activity
             android:name=".MainActivity"
             android:exported="true"
+            android:launchMode="singleTop"
             android:resizeableActivity="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
