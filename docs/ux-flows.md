@@ -120,7 +120,7 @@ flowchart LR
 - **History (X10):** every action logs what, when, how many, result, locally only. Keep last 200 entries or 90 days. Clear history is a Settings action with confirm. Screen: `screens/history.md`.
 
 ## 6. Adaptive layouts, foldable postures and hinge rules
-Mechanism notes follow the official `adaptive` skill and the Android docs "Make your app fold aware"; exact Compose symbols and versions are for the Engineer to confirm. The spec is mechanism-neutral: what the user sees and what state survives. Foldable behavior is not verified on a device until an emulator or a real foldable is used (the emulator needs owner approval); see 6.6.
+Mechanism notes follow the official `adaptive` skill and the Android docs "Make your app fold aware"; exact Compose symbols and versions are for the Engineer to confirm. The spec is mechanism-neutral: what the user sees and what state survives. Foldable behavior is checked on an emulator (`testing-strategy.md`, T5) and is not verified on a real foldable; see 6.6.
 
 ### 6.1 Terms
 Width class: Compact < 600dp, Medium 600-839dp, Expanded >= 840dp. Height class: Compact < 480dp, Medium 480-899dp, Expanded >= 900dp. Posture comes from the window's `FoldingFeature` (state FLAT or HALF_OPENED, orientation HORIZONTAL or VERTICAL, occlusionType NONE or FULL, `isSeparating`, `bounds`); the hinge angle is not exposed.

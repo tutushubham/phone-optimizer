@@ -61,7 +61,7 @@ There is no Billing module until a paywall exists; `Entitlements` in `feature-ap
 ### B3. Shell
 | Module | Responsibility |
 |---|---|
-| `:app` | Application id and package `io.github.tutushubham.phoneoptimizer`; Application, `MainActivity` (resizable, no orientation lock), nav host, Hilt root, home from `FeatureRegistry`, supplies `AboutInfo`, the History screen and Home's latest action over `safety`'s `HistoryStore` (X10; `screens/history.md`), flavors `full`/`play`, `src/full/FullBindings` (advanced modules, NoOp ads), `src/play/PlayBindings` (ads binding), base manifest with no `INTERNET` and no sensitive permission, signing config for personal sideload (no secrets in repo) |
+| `:app` | Application id and package `io.github.tutushubham.phoneoptimizer`; Application, `MainActivity` (resizable, no orientation lock), nav host, Hilt root, home from `FeatureRegistry`, supplies `AboutInfo`, the History screen and Home's latest action over `safety`'s `HistoryStore` (X10; `screens/history.md`), flavors `full`/`play`, `FlavorAccess.kt` in `src/full` and `src/play` for flavor-only accesses, base manifest with no `INTERNET` and no sensitive permission |
 | `build-logic` | The guard tasks driven by the `distribution-policy` file (the library repo's `build-logic` is separate; duplication of a few plugin lines is accepted until it hurts) |
 
 ## Requirement coverage

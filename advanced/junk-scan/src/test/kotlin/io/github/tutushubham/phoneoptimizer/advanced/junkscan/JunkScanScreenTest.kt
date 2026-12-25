@@ -32,7 +32,6 @@ import io.github.tutushubham.safety.Safety
 import io.github.tutushubham.testing.FakeAccessProvider
 import io.github.tutushubham.testing.bookFold
 import io.github.tutushubham.testing.tabletopFold
-import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -48,6 +47,7 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import org.robolectric.shadows.ShadowStatFs
+import java.io.File
 
 /** F9.2, F9.3, X10: the screen over real files, the real `Safety` and a recorded history. */
 @RunWith(RobolectricTestRunner::class)

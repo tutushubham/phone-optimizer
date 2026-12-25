@@ -40,7 +40,6 @@ import io.github.tutushubham.safety.HistoryStore
 import io.github.tutushubham.testing.InMemorySettingsRepository
 import io.github.tutushubham.testing.bookFold
 import io.github.tutushubham.testing.tabletopFold
-import java.time.Instant
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -50,6 +49,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import java.time.Instant
 
 private fun entry(
     feature: String,

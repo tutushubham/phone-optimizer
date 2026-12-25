@@ -17,6 +17,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
@@ -47,15 +48,13 @@ class WidgetLinkTest {
 
     @Test
     fun aButtonWhileTheAppIsOpenKeepsTheRunningActivity() {
-        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
-            scenario.onActivity { activity ->
-                val link = deepLinkIntent(context, WidgetButton.BatterySaver.uri)
-                val target = context.packageManager.resolveActivity(link, PackageManager.MATCH_DEFAULT_ONLY)
-                assertEquals(ActivityInfo.LAUNCH_SINGLE_TOP, target?.activityInfo?.launchMode)
-                shadowOf(activity).callOnNewIntent(link)
-                assertEquals(Settings.ACTION_BATTERY_SAVER_SETTINGS, shadowOf(activity).nextStartedActivity?.action)
-            }
-        }
+        val controller = Robolectric.buildActivity(MainActivity::class.java).setup()
+        val link = deepLinkIntent(context, WidgetButton.BatterySaver.uri)
+        val target = context.packageManager.resolveActivity(link, PackageManager.MATCH_DEFAULT_ONLY)
+        assertEquals(ActivityInfo.LAUNCH_SINGLE_TOP, target?.activityInfo?.launchMode)
+        controller.newIntent(link)
+        assertEquals(Settings.ACTION_BATTERY_SAVER_SETTINGS, shadowOf(controller.get()).nextStartedActivity?.action)
+        controller.close()
     }
 
     @Test

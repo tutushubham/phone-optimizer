@@ -116,6 +116,8 @@ internal class LargeFilesViewModel(
 
     @Volatile
     private var stop = false
+
+    @Volatile
     private var answer: CompletableDeferred<Boolean>? = null
 
     @Volatile
