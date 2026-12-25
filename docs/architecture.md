@@ -20,7 +20,7 @@ Owner decision (2026-12-10): the app comes first. v0.1 is the first build on the
 
 | Card | Scope in v0.1 |
 |---|---|
-| APP-0 #11 | App repo skeleton, flavors `full`/`play`, minSdk 31, android-libs from source at a pinned commit (2.2), CI |
+| APP-0 #11 | App repo skeleton, flavors `full`/`play`, minSdk 33, android-libs from source at a pinned commit (2.2), CI |
 | APP-1 #12 (cut down) | DI (Hilt), Navigation 3 shell, home from `FeatureRegistry` |
 | WA-1 #16 | F1 battery |
 | WA-2 #17 | F2 shortcuts, F6 memory |
@@ -68,7 +68,7 @@ Rejected: Nexus (a service to run for one owner); mavenLocal as a channel (local
 | `0.x` | Minor may break; patch is fixes only |
 | `>= 1.0` | Breaking change = major; additive = minor; fix = patch. Deprecate for one minor before removal. Binary-compatibility check in CI (Kotlin ABI validation or `binary-compatibility-validator`) |
 | Inter-module deps | Published as `api`/`implementation` on the sibling at the same version; every release publishes all of them |
-| Toolchain | Libraries and app share one `compileSdk`/AGP/Kotlin/Compose-BOM line (`gradle/libs.versions.toml` at the release tag); a library bumps it in a minor while `0.x`, a major after 1.0. minSdk 31 |
+| Toolchain | Libraries and app share one `compileSdk`/AGP/Kotlin/Compose-BOM line (`gradle/libs.versions.toml` at the release tag); a library bumps it in a minor while `0.x`, a major after 1.0. minSdk 33 |
 | Release | Tag `vX.Y.Z` publishes every module; a `bom` platform artifact is not needed while there is one version |
 | Changelog | None; the git history is the log |
 

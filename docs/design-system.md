@@ -16,7 +16,7 @@ Sources (accessed 2026-11-27):
 | Still experimental in 1.5.0 | `LoadingIndicator`, `ContainedLoadingIndicator`, `MaterialShapes` (+ `toShape`/`toPath`), `AppBarWithSearch`, `carouselParallaxScrollEffect`, standalone static `BottomSheet` |
 | Opt-in annotation | `Material3ExpressiveApi` (no `OptIn` needed) since 1.5.0-alpha18; remaining experimental APIs still need `ExperimentalMaterial3Api` / `ExperimentalMaterial3ExpressiveApi` opt-in |
 | Adaptive library | `material3-adaptive` stable **1.3.0**; latest alpha 1.4.0-alpha03 (2026-10-07). `material3-window-size-class` 1.5.0 |
-| Dynamic color | Android 12+; `dynamicLightColorScheme/dynamicDarkColorScheme`; fall back to static light/dark scheme |
+| Dynamic color | `dynamicLightColorScheme/dynamicDarkColorScheme`; fall back to static light/dark scheme |
 | Docs statement | "M3 Expressive complements the Android 16 visual style"; the device is Android 15, so system UI will not match Expressive and the app carries the style itself |
 
 **Verdict:** Material 3 Expressive is usable in production Compose as of 1.5.0 stable. Core theming, motion scheme and the buttons/toolbar components are stable; a few visuals are still experimental.
@@ -34,7 +34,7 @@ Sources (accessed 2026-11-27):
 Version rule: pin the exact Material3 version in `tech-stack.md` (Architect). Use 1.5.0; a 1.4.x pin is acceptable but loses the expressive APIs.
 
 ## 2. Color
-- **App palette is the default** (the static scheme below). **Wallpaper colors** (dynamic color, Android 12+) are opt-in through the Settings switch "Use wallpaper colors" (an extension of X3).
+- **App palette is the default** (the static scheme below). **Wallpaper colors** (dynamic color) are opt-in through the Settings switch "Use wallpaper colors" (an extension of X3).
 - **App scheme:** generated from the seed colors below with Material Theme Builder (https://material-foundation.github.io/material-theme-builder/, a web tool, no dependency). Light and dark both defined, with the same layout. Full tonal roles are produced at build time; the Engineer pastes generated roles, the Designer then checks the contrast table.
 - Seeds: primary `#2F6F73` (deep teal), secondary `#5B6B6C` (slate), tertiary `#8A5A44` (clay), error from M3 default. Neutral surface roles from the generator.
 - Rule: use role pairs only (on-primary on primary, on-container on container). No hard-coded hex in feature code.

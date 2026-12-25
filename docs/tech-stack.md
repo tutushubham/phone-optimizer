@@ -18,7 +18,7 @@ Status: the owner approved the layout and the plan. Versions checked 2026-11-27 
 | Elevated access | Shizuku API client (`dev.rikka.shizuku:api` + `provider`) | 13.1.5 (Maven Central) | app (`advanced:elevated`), spike first | See vetting below. Spike-only approval given 2026-11-27 |
 | Ads | **No SDK now.** `ads-api`/`ads-ui`/`ads-fake` contracts and providers. Later `ads-admob` library: AdMob SDK + User Messaging Platform (UMP) for consent | not chosen | libs; app `playImplementation` later | Vet licence, size and privacy before adding; AdMob account needed; PRD non-goal until then |
 | Billing | **None.** `Entitlements` no-op in `feature-api` | | libs | Billing module only when a paywall exists |
-| SDKs | compileSdk 37.2 (template), **targetSdk 36**, **minSdk 31** (approved 2026-11-27) | | both | Material You dynamic color, no legacy branches; `EXTRA_CYCLE_COUNT` is API 34, guard it |
+| SDKs | compileSdk 37.2 (template), **targetSdk 36**, **minSdk 33** (Android 12 dropped, owner 2026-12-25) | | both | Material You dynamic color, no legacy branches; `EXTRA_CYCLE_COUNT` is API 34, guard it |
 | Build | Gradle 9.9.2, AGP 9.5.3, version catalog, `build-logic` convention plugins in each repo (libraries: library, compose, publish, explicit API, test; app: app, feature, hilt, test, distribution guards) | | both | Standard "Now in Android" pattern. Kotlin `explicitApi()` on all libraries |
 | Flavors | dimension `distribution`: `full` and `play` (`architecture.md` section 5) | | app | D1-D5; libraries have no flavors |
 

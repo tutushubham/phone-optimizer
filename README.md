@@ -11,7 +11,7 @@ Built by the AI factory as its first pilot, on top of standalone reusable librar
 - **Product docs:** brief, PRD, testable requirements, architecture, design system, per-screen specs and a test strategy in `docs/`.
 - **Built by agents:** planned, built, reviewed and tested by the [AI Android studio](https://github.com/tutushubham/ai-factory), with every change going through a pull request.
 
-**Stack:** Kotlin, Jetpack Compose and Material 3, Hilt, Navigation 3, Glance, AGP 9.5, minSdk 31.
+**Stack:** Kotlin, Jetpack Compose and Material 3, Hilt, Navigation 3, Glance, AGP 9.5, minSdk 33.
 
 ## Progress
 Live Kanban board (all tasks, status, owner): https://github.com/users/tutushubham/projects/2
