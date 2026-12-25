@@ -105,7 +105,8 @@ Product flavor dimension `distribution` in the **app repo**: `full` (owner build
 | Item | Lives in | `full` | `play` |
 |---|---|---|---|
 | F1 battery, F2 shortcuts, F3 widget (status and shortcuts), F6 memory | `feature/*` | yes | yes |
-| F4 cache helper (launcher-intent list; usage-access sizes optional) | `feature:cache-helper` | yes | yes |
+| F4 cache helper (launcher-intent list; usage-access sizes optional) | `feature:cache-helper` | no | yes |
+| F4 clear cache (Android's dialog; All files access) | `advanced:clear-cache` | yes | no |
 | F5 brightness presets (WRITE_SETTINGS) | `feature:brightness` | yes | yes, removable in one line |
 | F10 photo finder, picker mode | `feature:photo-finder` | yes | yes |
 | F10 whole-library scan, F11 media/Downloads (`READ_MEDIA_*`, PC) | `advanced:large-files` (F11), `advanced:media-access` (F10) and feature parts under `advanced/*` | yes | no (promote by changing one `fullImplementation` line and removing its permission from the banned list, after a Play declaration) |

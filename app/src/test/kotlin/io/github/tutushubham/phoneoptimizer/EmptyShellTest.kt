@@ -10,7 +10,6 @@ import dagger.hilt.android.testing.HiltTestApplication
 import dagger.hilt.android.testing.UninstallModules
 import io.github.tutushubham.phoneoptimizer.feature.battery.BatteryModule
 import io.github.tutushubham.phoneoptimizer.feature.brightness.BrightnessModule
-import io.github.tutushubham.phoneoptimizer.feature.cachehelper.CacheHelperModule
 import io.github.tutushubham.phoneoptimizer.feature.memory.MemoryModule
 import io.github.tutushubham.phoneoptimizer.feature.shortcuts.ShortcutsModule
 import org.junit.Assert.assertTrue
@@ -26,7 +25,7 @@ import org.robolectric.annotation.Config
     ShortcutsModule::class,
     MemoryModule::class,
     BatteryModule::class,
-    CacheHelperModule::class,
+    CacheFeatureModule::class,
     BrightnessModule::class,
     FlavorFeatureModule::class,
     LargeFilesFeatureModule::class,
