@@ -20,7 +20,7 @@ Owner decision (2026-12-10): the app comes first. v0.1 is the first build on the
 
 | Card | Scope in v0.1 |
 |---|---|
-| APP-0 #11 | App repo skeleton, flavors `full`/`play`, minSdk 31, android-libs from source at a pinned commit (2.2), CI |
+| APP-0 #11 | App repo skeleton, flavors `full`/`play`, minSdk 33, android-libs from source at a pinned commit (2.2), CI |
 | APP-1 #12 (cut down) | DI (Hilt), Navigation 3 shell, home from `FeatureRegistry` |
 | WA-1 #16 | F1 battery |
 | WA-2 #17 | F2 shortcuts, F6 memory |

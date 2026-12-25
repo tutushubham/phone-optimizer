@@ -3,7 +3,7 @@ Req: X2, X3, X7, X10 | Access: L0 | Route: Settings tab
 ## Purpose
 Appearance, haptics/sound, access management, history, help, about.
 ## Layout
-Grouped `ListItem` list with section headers: **Appearance** (Theme: System/Light/Dark as radio sheet; "Use wallpaper colors" switch, Android 12+ only; needs a field that `prefs` `Settings` does not have yet), **Feedback** (Haptics switch, Sound switch; supporting text "Also follows your phone's touch feedback setting"), **Access** (Permission manager), **Data** (History, Clear history), **Info** (Help, About).
+Grouped `ListItem` list with section headers: **Appearance** (Theme: System/Light/Dark as radio sheet; "Use wallpaper colors" switch; needs a field that `prefs` `Settings` does not have yet), **Feedback** (Haptics switch, Sound switch; supporting text "Also follows your phone's touch feedback setting"), **Access** (Permission manager), **Data** (History, Clear history), **Info** (Help, About).
 Medium+: list-detail layout (`ux-flows.md` 6.2): list left, detail right. Settings persist across restart (X3).
 ## Permission manager (sub-screen)
 One `AccessStateCard` per access, ordered by need: Display settings access, Usage access, Elevated mode (Shizuku), Photos and videos, All files access. Each shows state, what it enables, what depends on it (feature names), actions, and system link.

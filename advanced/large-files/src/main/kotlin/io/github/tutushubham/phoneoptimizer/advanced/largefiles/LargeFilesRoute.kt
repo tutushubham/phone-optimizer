@@ -48,10 +48,6 @@ private fun largeFilesViewModel(context: Context): LargeFilesViewModel {
 
 private fun mediaPermissions(): List<String> =
     when {
-        Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU -> {
-            listOf(Manifest.permission.READ_EXTERNAL_STORAGE)
-        }
-
         Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE -> {
             listOf(Manifest.permission.READ_MEDIA_IMAGES, Manifest.permission.READ_MEDIA_VIDEO)
         }

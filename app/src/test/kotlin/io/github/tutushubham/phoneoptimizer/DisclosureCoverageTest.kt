@@ -28,7 +28,6 @@ class DisclosureCoverageTest {
             "android.permission.READ_MEDIA_IMAGES" to ("large_media_disclosure_body" to "photos and videos"),
             "android.permission.READ_MEDIA_VIDEO" to ("large_media_disclosure_body" to "photos and videos"),
             "android.permission.READ_MEDIA_VISUAL_USER_SELECTED" to ("large_media_disclosure_body" to "photos and videos"),
-            "android.permission.READ_EXTERNAL_STORAGE" to ("large_media_disclosure_body" to "photos and videos"),
         )
 
     // Normal or own-signature permissions, brought in by libraries: Android never asks the user for them.
