@@ -98,55 +98,55 @@ internal fun HomeLayout(
     // Held here, so the column is where it was after a fold and unfold.
     val scroll = rememberScrollState()
     ScreenBackground(Modifier.fillMaxSize()) {
-    Column(Modifier.fillMaxSize()) {
-        MediumTopAppBar(
-            title = { Text(stringResource(R.string.app_name), modifier = Modifier.semantics { heading() }) },
-            actions = { onSettings?.let { TextButton(onClick = it) { Text(stringResource(R.string.home_settings)) } } },
-            colors = TopAppBarDefaults.mediumTopAppBarColors(containerColor = Color.Transparent),
-        )
-        val body =
-            Modifier
-                .weight(1f)
-                .fillMaxWidth()
-                .windowInsetsPadding(
-                    WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom),
-                )
-        val fold = info.fold?.takeIf { it.avoid }
-        when {
-            cards.isEmpty() -> {
-                Text(
-                    stringResource(R.string.home_empty),
-                    style = MaterialTheme.typography.bodyLarge,
-                    modifier = body.padding(16.dp),
-                )
-            }
+        Column(Modifier.fillMaxSize()) {
+            MediumTopAppBar(
+                title = { Text(stringResource(R.string.app_name), modifier = Modifier.semantics { heading() }) },
+                actions = { onSettings?.let { TextButton(onClick = it) { Text(stringResource(R.string.home_settings)) } } },
+                colors = TopAppBarDefaults.mediumTopAppBarColors(containerColor = Color.Transparent),
+            )
+            val body =
+                Modifier
+                    .weight(1f)
+                    .fillMaxWidth()
+                    .windowInsetsPadding(
+                        WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom),
+                    )
+            val fold = info.fold?.takeIf { it.avoid }
+            when {
+                cards.isEmpty() -> {
+                    Text(
+                        stringResource(R.string.home_empty),
+                        style = MaterialTheme.typography.bodyLarge,
+                        modifier = body.padding(16.dp),
+                    )
+                }
 
-            fold?.orientation == FoldOrientation.Horizontal -> {
-                TabletopLayout(
-                    top = { Box(Modifier.padding(horizontal = 16.dp)) { (movedHero ?: moved.first())() } },
-                    bottom = { Stack(if (movedHero == null) moved.drop(1) else moved, Modifier.padding(16.dp)) },
-                    modifier = body,
-                    info = info,
-                )
-            }
+                fold?.orientation == FoldOrientation.Horizontal -> {
+                    TabletopLayout(
+                        top = { Box(Modifier.padding(horizontal = 16.dp)) { (movedHero ?: moved.first())() } },
+                        bottom = { Stack(if (movedHero == null) moved.drop(1) else moved, Modifier.padding(16.dp)) },
+                        modifier = body,
+                        info = info,
+                    )
+                }
 
-            fold != null -> {
-                TwoPane(
-                    first = { Stack(listOfNotNull(movedHero) + moved.take(2)) },
-                    second = { Stack(moved.drop(2)) },
-                    modifier = body,
-                    info = info,
-                )
-            }
+                fold != null -> {
+                    TwoPane(
+                        first = { Stack(listOfNotNull(movedHero) + moved.take(2)) },
+                        second = { Stack(moved.drop(2)) },
+                        modifier = body,
+                        info = info,
+                    )
+                }
 
-            else -> {
-                Column(body.verticalScroll(scroll).padding(16.dp), verticalArrangement = Arrangement.spacedBy(Gap)) {
-                    movedHero?.invoke()
-                    Grid(moved, info.widthClass, Modifier.fillMaxWidth())
+                else -> {
+                    Column(body.verticalScroll(scroll).padding(16.dp), verticalArrangement = Arrangement.spacedBy(Gap)) {
+                        movedHero?.invoke()
+                        Grid(moved, info.widthClass, Modifier.fillMaxWidth())
+                    }
                 }
             }
         }
-    }
     }
 }
 

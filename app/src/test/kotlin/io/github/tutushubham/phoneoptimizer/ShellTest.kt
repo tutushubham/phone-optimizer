@@ -40,7 +40,7 @@ import org.robolectric.annotation.Config
     LargeFilesFeatureModule::class,
 )
 @RunWith(RobolectricTestRunner::class)
-@Config(application = HiltTestApplication::class)
+@Config(application = HiltTestApplication::class, qualifiers = "h1600dp")
 class ShellTest {
     // Installed only for this test class: two features, contributed out of their home order.
     @Module

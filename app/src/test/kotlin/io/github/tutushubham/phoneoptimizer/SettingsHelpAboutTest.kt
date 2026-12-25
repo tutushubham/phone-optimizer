@@ -140,7 +140,19 @@ class SettingsHelpAboutTest {
         launch(InMemorySettingsRepository())
         tapButton("Settings")
 
-        listOf("Appearance", "Theme", "Feedback", "Haptics", "Sound", "Access", "Permission manager", "Info", "Help", "About").forEach {
+        listOf(
+            "Appearance",
+            "Theme",
+            "Use wallpaper colors",
+            "Feedback",
+            "Haptics",
+            "Sound",
+            "Access",
+            "Permission manager",
+            "Info",
+            "Help",
+            "About",
+        ).forEach {
             rule.onNodeWithText(it).assertExists()
         }
         // Granted: the usage fake; not granted: the display settings fake.

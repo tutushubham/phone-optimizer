@@ -16,6 +16,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDirection
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
@@ -92,8 +93,7 @@ internal fun HomeHero(
     val missing = stringResource(R.string.home_not_reported)
 
     @Composable
-    fun used(space: Space?) =
-        space?.let { stringResource(R.string.home_used, percent.format(it.usedFraction.toDouble())) } ?: missing
+    fun used(space: Space?) = space?.let { stringResource(R.string.home_used, percent.format(it.usedFraction.toDouble())) } ?: missing
 
     val colors = MaterialTheme.colorScheme
     val rings =
@@ -112,7 +112,10 @@ internal fun HomeHero(
             val free = figures.storage?.let { Formatter.formatShortFileSize(context, it.availableBytes) }
             Text(
                 free ?: missing,
-                style = if (free == null) MaterialTheme.typography.titleMedium else DsTokens.numbers.large,
+                // The direction comes from the words, so "23 GB" is not turned round in a mirrored layout.
+                style =
+                    (if (free == null) MaterialTheme.typography.titleMedium else DsTokens.numbers.large)
+                        .copy(textDirection = TextDirection.Content),
                 textAlign = TextAlign.Center,
             )
             Text(

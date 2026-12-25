@@ -65,7 +65,13 @@ class HomeLayoutTest {
                     }
                 }
             }
-        compose.setContent { HomeLayout(cards, info) }
+        compose.setContent {
+            HomeLayout(cards, info) {
+                var taps by remember { mutableIntStateOf(0) }
+                Button(onClick = { taps++ }) { Text("Hero $taps") }
+            }
+        }
+        compose.onNodeWithText("Hero 0").performClick()
         names.forEach { compose.onNodeWithText("$it 0").performScrollTo().performClick() }
         val scrolled =
             compose
@@ -86,6 +92,7 @@ class HomeLayoutTest {
         postures.forEachIndexed { step, next ->
             info = next
             names.forEach { compose.onNodeWithText("$it 1").assertExists() }
+            compose.onNodeWithText("Hero 1").assertExists()
             if (next == flat && step < 4) {
                 assertEquals(
                     scrolled,
@@ -133,6 +140,46 @@ class HomeLayoutTest {
         val (one, two, three, four) = bounds()
         assertTrue(one.right <= 434f && two.right <= 434f)
         assertTrue(three.left >= 466f && four.left >= 466f)
+    }
+
+    private fun showHero(
+        width: Int,
+        fold: Fold? = null,
+    ) {
+        val cards =
+            names.map<String, @Composable () -> Unit> { name ->
+                { Button(onClick = {}, modifier = Modifier.fillMaxWidth()) { Text(name) } }
+            }
+        compose.setContent {
+            HomeLayout(cards, AdaptiveInfo.of(width.dp, 1000.dp, fold)) {
+                Button(onClick = {}, modifier = Modifier.fillMaxWidth()) { Text("Hero") }
+            }
+        }
+    }
+
+    private fun hero() = compose.onNodeWithText("Hero").fetchSemanticsNode().boundsInWindow
+
+    @Test
+    fun theHeroLeadsAcrossTheWidth() {
+        showHero(900)
+        assertTrue(bounds().all { it.top > hero().bottom })
+        assertEquals(bounds().first().left, hero().left)
+        assertEquals(bounds()[2].right, hero().right, 1f)
+    }
+
+    @Test
+    fun bookPutsTheHeroLeftOfTheHinge() {
+        showHero(900, Fold(IntRect(450, 0, 450, 1000), FoldOrientation.Vertical, halfOpened = true))
+        assertTrue(hero().right <= 434f)
+        assertTrue(bounds().take(2).all { it.right <= 434f && it.top > hero().bottom })
+        assertTrue(bounds().drop(2).all { it.left >= 466f })
+    }
+
+    @Test
+    fun tabletopPutsTheHeroAboveTheFoldAndEveryCardBelow() {
+        showHero(900, Fold(IntRect(0, 500, 900, 500), FoldOrientation.Horizontal, halfOpened = true))
+        assertTrue(hero().bottom <= 484f)
+        assertTrue(bounds().all { it.top >= 516f })
     }
 
     @Test
