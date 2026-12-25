@@ -135,7 +135,9 @@ internal fun HomeLayout(
                     TabletopLayout(
                         top = {
                             val room = fold.bounds.top - margin - bodyTop
-                            val fit = Modifier.fitHeight { if (movedHero == null) 0 else room }
+                            // Never at large text: shrinking would undo the size the user asked for, so it scrolls instead (H5).
+                            val shrink = movedHero != null && LocalDensity.current.fontScale <= 1f
+                            val fit = Modifier.fitHeight { if (shrink) room else 0 }
                             Box(fit.padding(horizontal = 16.dp)) { (movedHero ?: moved.first())() }
                         },
                         bottom = { Stack(if (movedHero == null) moved.drop(1) else moved, Modifier.padding(16.dp)) },

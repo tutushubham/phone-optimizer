@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.material3.Button
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -12,10 +13,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.dp
 import io.github.tutushubham.designsystem.AdaptiveInfo
@@ -201,6 +204,30 @@ class HomeLayoutTest {
             val card = compose.onNodeWithText("One").fetchSemanticsNode().boundsInWindow
             assertTrue("hero ends at ${gauge.bottom}, fold $it", gauge.bottom <= it - 15f)
             assertTrue("card starts at ${card.top}, fold $it", card.top >= it + 15f)
+        }
+    }
+
+    @Test
+    fun aHighFoldNeverShrinksLargeText() {
+        var fold by mutableStateOf(800)
+        var scale by mutableStateOf(1.3f)
+        val cards = listOf<@Composable () -> Unit>({ Button(onClick = {}) { Text("One") } })
+        val figures = HeroFigures(Space(128, 23), Space(8, 3), 82)
+        compose.setContent {
+            val bounds = Fold(IntRect(0, fold, 700, fold), FoldOrientation.Horizontal, halfOpened = true)
+            CompositionLocalProvider(LocalDensity provides Density(1f, scale)) {
+                PhoneTheme(dark = false) {
+                    HomeLayout(cards, AdaptiveInfo.of(700.dp, 840.dp, bounds)) { HomeHero(figures) }
+                }
+            }
+        }
+        listOf(1.3f, 2f).forEach {
+            scale = it
+            fold = 800
+            val full = compose.onNodeWithText("storage free").fetchSemanticsNode().boundsInWindow
+            fold = 330
+            val folded = compose.onNodeWithText("storage free").fetchSemanticsNode().boundsInWindow
+            assertEquals("width at font $it", full.width, folded.width, 1f)
         }
     }
 
