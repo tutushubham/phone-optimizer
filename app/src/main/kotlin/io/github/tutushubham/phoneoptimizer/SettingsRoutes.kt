@@ -109,6 +109,7 @@ private fun SettingsRoute(
     val summary = accessSummary(deps.access)
     SettingsScreen(
         repository = deps.settings,
+        wallpaperColors = true,
         onHelp = { navigator.push(HelpKey()) },
         onAbout = { navigator.push(AboutKey) },
         data =

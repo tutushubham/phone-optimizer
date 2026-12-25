@@ -20,6 +20,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MediumTopAppBar
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -28,6 +29,7 @@ import androidx.compose.runtime.movableContentOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -35,6 +37,7 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation3.runtime.NavKey
 import io.github.tutushubham.designsystem.AdaptiveInfo
 import io.github.tutushubham.designsystem.FoldOrientation
+import io.github.tutushubham.designsystem.ScreenBackground
 import io.github.tutushubham.designsystem.TabletopLayout
 import io.github.tutushubham.designsystem.TwoPane
 import io.github.tutushubham.designsystem.WidthClass
@@ -67,12 +70,16 @@ internal fun HomeScreen(
         } else {
             features + @Composable { LatestActionCard(latest, registry) { onOpen(HistoryKey) } }
         }
-    HomeLayout(cards, info, onSettings)
+    // A build with no features is a bare shell: no rings either.
+    val hero: (@Composable () -> Unit)? =
+        if (features.isEmpty()) null else ({ HomeHero(rememberHeroFigures(), Modifier.padding(vertical = 8.dp)) })
+    HomeLayout(cards, info, onSettings, hero)
 }
 
 /**
- * The dashboard's layout (docs/screens/home.md, docs/ux-flows.md 6.4). The first two cards are the pair side by
- * side on medium widths and left of a book fold; the first one stays above a tabletop fold.
+ * The dashboard's layout (docs/screens/home.md, docs/ux-flows.md 6.4). The [hero] leads across the width, is
+ * left of a book fold and above a tabletop fold. The first two cards are the pair side by side on medium widths
+ * and go with the hero left of a book fold; without a hero the first card stays above a tabletop fold.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -80,17 +87,22 @@ internal fun HomeLayout(
     cards: List<@Composable () -> Unit>,
     info: AdaptiveInfo,
     onSettings: (() -> Unit)? = null,
+    hero: (@Composable () -> Unit)? = null,
 ) {
     // Each card is composed once and moved between postures and width classes, so its state comes with it.
     val latest by rememberUpdatedState(cards)
     // Remembered per position: the latest-action card arriving at the end leaves the others' state alone.
     val moved = List(cards.size) { index -> key(index) { remember { movableContentOf { latest[index]() } } } }
+    val latestHero by rememberUpdatedState(hero)
+    val movedHero = remember(hero == null) { if (hero == null) null else movableContentOf { latestHero?.invoke() } }
     // Held here, so the column is where it was after a fold and unfold.
     val scroll = rememberScrollState()
+    ScreenBackground(Modifier.fillMaxSize()) {
     Column(Modifier.fillMaxSize()) {
         MediumTopAppBar(
             title = { Text(stringResource(R.string.app_name), modifier = Modifier.semantics { heading() }) },
             actions = { onSettings?.let { TextButton(onClick = it) { Text(stringResource(R.string.home_settings)) } } },
+            colors = TopAppBarDefaults.mediumTopAppBarColors(containerColor = Color.Transparent),
         )
         val body =
             Modifier
@@ -111,8 +123,8 @@ internal fun HomeLayout(
 
             fold?.orientation == FoldOrientation.Horizontal -> {
                 TabletopLayout(
-                    top = { Box(Modifier.padding(horizontal = 16.dp)) { moved.first()() } },
-                    bottom = { Stack(moved.drop(1), Modifier.padding(16.dp)) },
+                    top = { Box(Modifier.padding(horizontal = 16.dp)) { (movedHero ?: moved.first())() } },
+                    bottom = { Stack(if (movedHero == null) moved.drop(1) else moved, Modifier.padding(16.dp)) },
                     modifier = body,
                     info = info,
                 )
@@ -120,7 +132,7 @@ internal fun HomeLayout(
 
             fold != null -> {
                 TwoPane(
-                    first = { Stack(moved.take(2)) },
+                    first = { Stack(listOfNotNull(movedHero) + moved.take(2)) },
                     second = { Stack(moved.drop(2)) },
                     modifier = body,
                     info = info,
@@ -128,9 +140,13 @@ internal fun HomeLayout(
             }
 
             else -> {
-                Grid(moved, info.widthClass, body.verticalScroll(scroll).padding(16.dp))
+                Column(body.verticalScroll(scroll).padding(16.dp), verticalArrangement = Arrangement.spacedBy(Gap)) {
+                    movedHero?.invoke()
+                    Grid(moved, info.widthClass, Modifier.fillMaxWidth())
+                }
             }
         }
+    }
     }
 }
 

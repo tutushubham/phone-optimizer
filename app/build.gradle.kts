@@ -100,6 +100,7 @@ tasks.matching { it.name == "check" }.configureEach { dependsOn("testFullDebugSc
 dependencies {
     implementation(libs.factory.designsystem)
     implementation(libs.factory.disclosure)
+    implementation(libs.factory.device)
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.compose.ui)
     implementation(libs.androidx.compose.material3)
