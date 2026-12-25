@@ -26,7 +26,6 @@ Top of screen: summary "3 of 5 on". Footer: `Run setup again`. Re-read on every 
 ## States
 | State | Behavior |
 |---|---|
-| Dynamic color unavailable (API under 31) | Switch hidden |
 | Haptics switch off | No app haptics; system setting still honored when on |
 | Sound switch on while system touch sounds off | Supporting text "Your phone's touch sounds are off, so nothing will play" |
 | Advanced layer excluded from build | Elevated, Photos and All files cards absent |
