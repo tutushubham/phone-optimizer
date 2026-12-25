@@ -319,7 +319,7 @@ class LargeFilesScreenTest {
         val queued = ArrayDeque<Runnable>()
         askToDeleteTheDownload(CoroutineScope(Executor { queued.add(it) }.asCoroutineDispatcher()))
         confirm("Delete 1 file")
-        compose.onNodeWithText("Stop").performScrollTo().performClick()
+        compose.onNodeWithText("Stop").performClick()
         while (queued.isNotEmpty()) queued.removeFirst().run()
         waitFor { it.deletion?.running == false && !it.loading }
 
