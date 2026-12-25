@@ -126,9 +126,12 @@ fun Tabletop() {
 }
 
 @Composable
-private fun HomeShot(status: BatteryStatus = normal) {
+private fun HomeShot(
+    status: BatteryStatus = normal,
+    levels: List<Float?> = emptyList(),
+) {
     DsTheme(colorScheme = lightColorScheme(), darkTheme = false, dynamicColor = false) {
-        Surface { BatteryHomeCard(BatteryReading(status, Plug.Usb), onOpen = {}) }
+        Surface { BatteryHomeCard(BatteryReading(status, Plug.Usb), levels, onOpen = {}) }
     }
 }
 
@@ -146,3 +149,8 @@ fun HomeCardHotWithSaver() = HomeShot(normal.copy(health = BatteryHealth.Overhea
 @Preview(widthDp = 360, fontScale = 2f)
 @Composable
 fun HomeCardNotReportedLargeText() = HomeShot(nothing)
+
+@PreviewTest
+@Preview(widthDp = 180)
+@Composable
+fun HomeCardTileWithTrend() = HomeShot(levels = listOf(70f, 72f, 71f, null, 76f, 80f, 82f))

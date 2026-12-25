@@ -71,4 +71,8 @@
     <string name="home_used">%1$s used</string>
     <string name="home_storage_free">storage free</string>
     <string name="home_not_reported">Not reported</string>
+    <plurals name="home_access_off">
+        <item quantity="one">%d optional feature is off</item>
+        <item quantity="other">%d optional features are off</item>
+    </plurals>
 </resources>

@@ -43,7 +43,14 @@ class BatteryFeature
 
         @Composable
         override fun HomeCard(onOpen: () -> Unit) {
-            BatteryHomeCard(rememberBatteryReading(), onOpen)
+            val reading = rememberBatteryReading()
+            val levels =
+                rememberSinceOpened(reading) {
+                    it.status.levelPercent
+                        ?.value
+                        ?.toFloat()
+                }
+            BatteryHomeCard(reading, levels, onOpen)
         }
     }
 

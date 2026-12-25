@@ -56,6 +56,7 @@ fun AppShell(
                         onOpen = navigator::push,
                         onSettings = { navigator.push(SettingsKey) },
                         history = history,
+                        access = access,
                     )
                 }
                 settingsDestinations(deps, navigator)
