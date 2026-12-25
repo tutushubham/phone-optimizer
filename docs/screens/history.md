@@ -1,5 +1,7 @@
 # Screen: History (local action log)
 Req: X10 | Access: L0 | Route: Settings > History; latest entry on Home
+An entry with a count of 0 (the clear-cache dialog cannot say how many) shows no count: only the measured value, "No measurable change" or the status.
+
 ## Purpose
 Show what the app did and what the result was: what, when, how many, result. Local only.
 ## Layout

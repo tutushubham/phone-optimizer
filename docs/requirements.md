@@ -116,7 +116,8 @@ Classes: **PS** Play-safe (no restricted permission, expected to pass review); *
 | F1 battery health | PS | public BatteryManager, no permission | yes |
 | F2 shortcuts (deep links) | PS | no permission | yes |
 | F3 widget (status/shortcuts) | PS | no permission | yes, no Wave B actions |
-| F4 guided cache helper (launcher-intent query) | PS | no QUERY_ALL_PACKAGES; usage access optional | yes (treat sizes as optional) |
+| F4 guided cache helper (launcher-intent query), `play` | PS | no QUERY_ALL_PACKAGES; usage access optional | yes (treat sizes as optional) |
+| F4 clear cache (Android's dialog), `full` | PP | MANAGE_EXTERNAL_STORAGE | no |
 | F5 brightness presets (WRITE_SETTINGS) | PS | user-granted special permission | yes, removable (declaration check open) |
 | F6 memory info | PS | no permission | yes |
 | F10 photo finder, picker mode | PS | Photo Picker, no broad permission | yes |

@@ -1,4 +1,4 @@
-// F9 junk scan (docs/modules.md, PP). :app reaches it by fullImplementation alone, so play has neither the code nor the words.
+// F4 clear cache (docs/modules.md, PP). :app reaches it by fullImplementation alone, so play has neither the code nor the words.
 plugins {
     alias(libs.plugins.android.library)
     alias(libs.plugins.kotlin.compose)

@@ -28,6 +28,7 @@ private const val BUSY = "busy"
 private const val BEFORE = "before"
 private const val OUTCOME = "outcome"
 private const val FREED = "freed"
+private const val OPEN = "open"
 
 /**
  * One run: measure, let Android's dialog clear, measure again. [measure] is the cache Android reports for shared
@@ -45,13 +46,20 @@ internal class ClearCacheViewModel(
     val outcome: StateFlow<String?> = saved.getStateFlow(OUTCOME, null)
     val freed: Long get() = saved[FREED] ?: 0L
 
-    fun begin(open: () -> Unit) {
+    /** Android's dialog is still to be opened. The screen that is alive then opens it, not the one that was tapped. */
+    val openDialog: StateFlow<Boolean> = saved.getStateFlow(OPEN, false)
+
+    fun opening() {
+        saved[OPEN] = false
+    }
+
+    fun begin() {
         if (busy.value) return
         saved[BUSY] = true
         saved[OUTCOME] = null
         viewModelScope.launch {
             saved[BEFORE] = withContext(io) { measure() }
-            open()
+            saved[OPEN] = true
         }
     }
 
@@ -62,7 +70,8 @@ internal class ClearCacheViewModel(
 
     fun finished(cleared: Boolean) {
         if (!busy.value) return
-        viewModelScope.launch {
+        // Leaving the screen must not drop the History entry of a clean that already happened.
+        viewModelScope.launch(NonCancellable) {
             val before: Long? = saved[BEFORE]
             val after = if (cleared) withContext(io) { measure() } else null
             val drop = if (before != null && after != null) before - after else null
@@ -84,13 +93,11 @@ internal class ClearCacheViewModel(
                     else -> ActionStatus.Done
                 }
             val measured = drop?.takeIf { it > 0 }?.let { Measurement(it, Source.Measured, at) }
-            withContext(NonCancellable) {
-                try {
-                    // The count is 0: Android does not say how many files or apps it cleared.
-                    history.add(HistoryEntry(CACHE, at, ActionResult(status, 0, measured)))
-                } catch (_: IOException) {
-                    // The result stays on screen; History is only a log.
-                }
+            try {
+                // The count is 0: Android does not say how many files or apps it cleared.
+                history.add(HistoryEntry(CACHE, at, ActionResult(status, 0, measured)))
+            } catch (_: IOException) {
+                // The result stays on screen; History is only a log.
             }
         }
     }

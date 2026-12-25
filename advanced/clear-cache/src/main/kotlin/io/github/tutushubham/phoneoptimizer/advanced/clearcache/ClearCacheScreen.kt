@@ -14,6 +14,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -43,6 +44,13 @@ internal fun ClearCacheRoute(
     val busy by model.busy.collectAsStateWithLifecycle()
     val outcome by model.outcome.collectAsStateWithLifecycle()
     var asking by rememberSaveable { mutableStateOf(false) }
+    val pending by model.openDialog.collectAsStateWithLifecycle()
+    LaunchedEffect(pending) {
+        if (pending) {
+            model.opening()
+            if (!openDialog()) model.unavailable()
+        }
+    }
 
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
@@ -101,7 +109,7 @@ internal fun ClearCacheRoute(
                 TextButton(
                     onClick = {
                         asking = false
-                        model.begin { if (!openDialog()) model.unavailable() }
+                        model.begin()
                     },
                 ) { Text(stringResource(R.string.clear_confirm)) }
             },

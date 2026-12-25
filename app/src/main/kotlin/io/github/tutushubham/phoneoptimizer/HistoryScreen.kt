@@ -232,7 +232,9 @@ private fun EntryDetail(
         )
         Text("${dayText(entry)}, ${timeText(entry)}")
         Text(stringResource(R.string.history_status, statusText(entry.result.status)))
-        Text(pluralStringResource(R.plurals.history_count, entry.result.count, entry.result.count))
+        if (entry.result.count > 0) {
+            Text(pluralStringResource(R.plurals.history_count, entry.result.count, entry.result.count))
+        }
         measuredText(entry)?.let { Text(it) }
     }
 }
@@ -289,6 +291,14 @@ private fun resultText(entry: HistoryEntry): String {
     val count = pluralStringResource(R.plurals.history_count, result.count, result.count)
     val value =
         measuredText(entry) ?: stringResource(R.string.history_unmeasured)
+    // A count of 0 is an action that cannot say how many, so none is printed.
+    if (result.count == 0) {
+        return when (result.status) {
+            ActionStatus.Done -> value
+            ActionStatus.Partial -> "${statusText(result.status)}: $value"
+            else -> statusText(result.status)
+        }
+    }
     // An unverified count is what was confirmed; the action may have done more.
     return when (result.status) {
         ActionStatus.Done -> "$count, $value"

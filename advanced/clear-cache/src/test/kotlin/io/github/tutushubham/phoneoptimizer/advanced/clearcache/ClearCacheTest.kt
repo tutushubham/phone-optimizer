@@ -171,9 +171,17 @@ class ClearCacheTest {
     }
 
     @Test
+    fun aDialogStillToBeOpenedIsOpenedByTheNextScreenOnce() {
+        model.begin()
+        open()
+        compose.waitForIdle()
+        assertEquals(1, dialogs)
+    }
+
+    @Test
     fun aResultAfterTheProcessWasRecreatedStillMeasures() {
         cached = 3_000_000
-        model.begin {}
+        model.begin()
         compose.waitForIdle()
         cached = 0
         ClearCacheViewModel(history, saved, { cached }, { Instant.EPOCH }, Dispatchers.Unconfined).finished(true)
