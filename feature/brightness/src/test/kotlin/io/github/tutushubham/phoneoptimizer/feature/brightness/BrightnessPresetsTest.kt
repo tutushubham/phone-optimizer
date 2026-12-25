@@ -16,7 +16,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
-private class FakeSettings(
+internal class FakeSettings(
     var now: Brightness? = Brightness(auto = true, level = 163),
 ) : BrightnessSettings {
     val writes = mutableListOf<String>()
@@ -43,7 +43,7 @@ private class FakeSettings(
     }
 }
 
-private class FakeHistory : HistoryStore {
+internal class FakeHistory : HistoryStore {
     val list = mutableListOf<HistoryEntry>()
     override val entries = MutableStateFlow(emptyList<HistoryEntry>())
 

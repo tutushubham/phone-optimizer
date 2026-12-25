@@ -182,7 +182,7 @@ Rule: anything the user did or is waiting on survives a fold/unfold, a cover/inn
 | Cache helper | selection, search text, sort, scroll, queue running flag, queue position, which apps were done or skipped | selection, queue position and done set (the user leaves for system screens during the queue) |
 | Brightness | a refused grant | previous brightness and mode (F5.2 already persists) |
 | Photo finder (`full`) | mode, scan progress (scan continues, not restarted), open group, compare index, keep/remove choices, open ConfirmSheet | mode, choices; an interrupted scan restarts with a note |
-| Large files, Junk scan, Batch cache clear, Stop apps (`full`) | selection, expanded categories, scroll, scan progress, open ConfirmSheet; an action in flight keeps running and the result screen is restored | selection, except Junk scan, which starts over; the result is in History (X10) |
+| Large files, Junk scan, Batch cache clear, Stop apps (`full`) | selection, expanded categories, scroll, scan progress, open ConfirmSheet; an action in flight keeps running and the result screen is restored | none: Junk scan and Large files start over, so nothing is deleted from an old selection; the result of a finished action is in History (X10) |
 | History | scroll, filter chips, selected entry | filter, selected entry |
 | Settings, Permission manager, Help | open section or entry, scroll | open section or entry |
 | Onboarding | current page, per-card state shown (re-read from system) | current page |
@@ -191,7 +191,7 @@ Rule: anything the user did or is waiting on survives a fold/unfold, a cover/inn
 A11y on continuity: TalkBack focus returns to the same logical element after a layout change; a layout change is not announced; selection state is announced as before.
 
 ### 6.6 Verification tiers
-| Tier | Now (A063, no foldable) | Later (emulator, needs owner approval) | Later (real foldable, owner has none yet) |
+| Tier | Now (A063, no foldable) | Emulator, foldable profile | Later (real foldable, owner has none yet) |
 |---|---|---|---|
 | Layout per posture and size | Compose previews and screenshot tests at 360, 411, 600, 840dp wide, font scale 1.0/1.3/2.0, light/dark; posture and fold bounds injected through a fake folding-feature provider; the catalog app's fold simulator (design-system.md 12) | foldable AVD with posture and hinge controls: book, tabletop, flat, cover/inner switch | real hinge, crease, cover display, ergonomics |
 | State continuity | instrumented test that recreates the activity per screen (FD3) | fold/unfold with the app running, mid-queue and mid-scan | same, plus real use |

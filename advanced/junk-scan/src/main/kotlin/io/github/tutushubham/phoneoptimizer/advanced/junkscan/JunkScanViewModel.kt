@@ -194,6 +194,7 @@ internal class JunkScanViewModel(
             when {
                 progress.deleted == total -> ActionStatus.Done
                 stop && progress.deleted == 0 -> ActionStatus.Cancelled
+                progress.deleted == 0 -> ActionStatus.Interrupted
                 else -> ActionStatus.Partial
             }
         return ActionResult(status, progress.deleted, freed?.let { Measurement(it, Source.Measured, Instant.now()) })

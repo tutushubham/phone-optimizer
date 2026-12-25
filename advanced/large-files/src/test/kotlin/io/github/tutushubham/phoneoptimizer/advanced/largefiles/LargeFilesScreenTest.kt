@@ -25,8 +25,10 @@ import androidx.core.app.ActivityOptionsCompat
 import androidx.test.core.app.ApplicationProvider
 import io.github.tutushubham.designsystem.AdaptiveInfo
 import io.github.tutushubham.media.MediaAccess
+import io.github.tutushubham.media.MediaFile
 import io.github.tutushubham.media.MediaSource
 import io.github.tutushubham.model.AccessId
+import io.github.tutushubham.model.ActionResult
 import io.github.tutushubham.model.ActionStatus
 import io.github.tutushubham.safety.Safety
 import io.github.tutushubham.testing.FakeAccessProvider
@@ -35,12 +37,17 @@ import io.github.tutushubham.testing.FakeMediaSource
 import io.github.tutushubham.testing.bookFold
 import io.github.tutushubham.testing.tabletopFold
 import io.github.tutushubham.testing.testMediaItem
+import java.io.File
+import java.util.concurrent.Executor
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
@@ -48,7 +55,6 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
-import java.io.File
 
 /** F11.1, F11.2, X10: the screen over the media fakes and real files, the real `Safety` and a recorded history. */
 @RunWith(RobolectricTestRunner::class)
@@ -85,7 +91,10 @@ class LargeFilesScreenTest {
                 }
         }
 
-    private fun open(source: MediaSource = media) {
+    private fun open(
+        source: MediaSource = media,
+        work: CoroutineScope = CoroutineScope(Dispatchers.IO),
+    ) {
         val root =
             File(
                 "/" +
@@ -96,7 +105,7 @@ class LargeFilesScreenTest {
         File(root, "Download/big.zip").writeBytes(ByteArray(10))
         val store =
             LargeFilesStore("io.example.own", root.invariantSeparatorsPath, { access.granted }, context.contentResolver, Dispatchers.IO)
-        model = LargeFilesViewModel(source, FakeMediaRemover(context, media), store, Safety({ false }, history), access)
+        model = LargeFilesViewModel(source, FakeMediaRemover(context, media), store, Safety({ false }, history), access, work)
         compose.setContent {
             CompositionLocalProvider(LocalActivityResultRegistryOwner provides systemDialogs) { LargeFilesRoute(model) }
         }
@@ -276,6 +285,62 @@ class LargeFilesScreenTest {
         compose.onNodeWithText("Allow photos and videos").assertExists()
         compose.onNodeWithText("Choose a folder").assertExists()
         compose.onNodeWithText("1.jpg").assertDoesNotExist()
+    }
+
+    // The one file in Downloads is selected and the question about it is open.
+    private fun askToDeleteTheDownload(work: CoroutineScope = CoroutineScope(Dispatchers.IO)) {
+        access.granted = true
+        open(work = work)
+        compose.onNodeWithText("Downloads and other folders").performScrollTo().performClick()
+        model.threshold(1)
+        waitFor { it.files.isNotEmpty() }
+        compose.onNodeWithText("big.zip").performClick()
+        compose.onNodeWithText("Review").performClick()
+    }
+
+    private fun recorded() =
+        history.entries.value
+            .single()
+            .result
+
+    @Test
+    fun aDeleteThatRemovesNothingIsNotRecordedAsPartlyDone() {
+        askToDeleteTheDownload()
+        File(temporary.root, "Download/big.zip").delete()
+
+        confirm("Delete 1 file")
+        waitFor { it.deletion?.running == false && !it.loading }
+
+        assertEquals(ActionResult(ActionStatus.Interrupted, 0), recorded())
+    }
+
+    @Test
+    fun stopBeforeTheFirstFileKeepsIt() {
+        val queued = ArrayDeque<Runnable>()
+        askToDeleteTheDownload(CoroutineScope(Executor { queued.add(it) }.asCoroutineDispatcher()))
+        confirm("Delete 1 file")
+        compose.onNodeWithText("Stop").performScrollTo().performClick()
+        while (queued.isNotEmpty()) queued.removeFirst().run()
+        waitFor { it.deletion?.running == false && !it.loading }
+
+        assertTrue(File(temporary.root, "Download/big.zip").exists())
+        assertEquals(ActionResult(ActionStatus.Cancelled, 0), recorded())
+    }
+
+    @Test
+    fun aCancelledSearchCanBeStartedAgain() {
+        open(
+            object : MediaSource by media {
+                override fun largest(minBytes: Long) = flow<List<MediaFile>> { awaitCancellation() }
+            },
+        )
+        waitFor { it.loading }
+        compose.onNodeWithText("Look again").assertDoesNotExist()
+        compose.runOnIdle { model.cancel() }
+
+        compose.onNodeWithText("Look again").performScrollTo().performClick()
+
+        waitFor { it.loading }
     }
 
     @Test

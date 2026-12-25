@@ -3,6 +3,7 @@ package io.github.tutushubham.phoneoptimizer
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.content.pm.ActivityInfo
 import android.content.pm.PackageManager
 import android.provider.Settings
 import androidx.test.core.app.ActivityScenario
@@ -43,6 +44,19 @@ class WidgetLinkTest {
 
     @Test
     fun opensTheScreenOnce() = assertEquals(1, started().size)
+
+    @Test
+    fun aButtonWhileTheAppIsOpenKeepsTheRunningActivity() {
+        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+            scenario.onActivity { activity ->
+                val link = deepLinkIntent(context, WidgetButton.BatterySaver.uri)
+                val target = context.packageManager.resolveActivity(link, PackageManager.MATCH_DEFAULT_ONLY)
+                assertEquals(ActivityInfo.LAUNCH_SINGLE_TOP, target?.activityInfo?.launchMode)
+                shadowOf(activity).callOnNewIntent(link)
+                assertEquals(Settings.ACTION_BATTERY_SAVER_SETTINGS, shadowOf(activity).nextStartedActivity?.action)
+            }
+        }
+    }
 
     @Test
     fun aLaunchFromRecentsDoesNotOpenItAgain() = assertEquals(0, started(Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY).size)

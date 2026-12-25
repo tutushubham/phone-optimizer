@@ -32,6 +32,7 @@ import io.github.tutushubham.safety.Safety
 import io.github.tutushubham.testing.FakeAccessProvider
 import io.github.tutushubham.testing.bookFold
 import io.github.tutushubham.testing.tabletopFold
+import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -47,7 +48,6 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import org.robolectric.shadows.ShadowStatFs
-import java.io.File
 
 /** F9.2, F9.3, X10: the screen over real files, the real `Safety` and a recorded history. */
 @RunWith(RobolectricTestRunner::class)
@@ -164,6 +164,24 @@ class JunkScanScreenTest {
         compose.onNodeWithText("Deleted 2 of 2, freed 3.0 kB (measured).").assertExists()
         compose.waitUntil(5_000) { history.entries.value.isNotEmpty() }
         assertEquals(3_000L, measured())
+    }
+
+    @Test
+    fun aDeleteThatRemovesNothingIsNotRecordedAsPartlyDone() {
+        open()
+        scan()
+        row("Download/b.log").performClick()
+        tap("Review")
+        phone.file("Download/b.log", 9)
+        compose.runOnIdle { model.confirm() }
+        waitFor(Phase.Done)
+        assertTrue(exists("Download/b.log"))
+        assertEquals(
+            ActionStatus.Interrupted,
+            history.entries.value
+                .single()
+                .result.status,
+        )
     }
 
     @Test

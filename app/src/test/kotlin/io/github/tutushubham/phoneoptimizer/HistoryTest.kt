@@ -40,6 +40,7 @@ import io.github.tutushubham.safety.HistoryStore
 import io.github.tutushubham.testing.InMemorySettingsRepository
 import io.github.tutushubham.testing.bookFold
 import io.github.tutushubham.testing.tabletopFold
+import java.time.Instant
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -49,7 +50,6 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
-import java.time.Instant
 
 private fun entry(
     feature: String,
@@ -130,6 +130,14 @@ class HistoryTest {
         tap("Latest action")
         rule.onNodeWithText("latest 200 entries of the last 90 days", substring = true).assertExists()
         rule.onNodeWithText("Interrupted: 3 items").assertExists()
+    }
+
+    @Test
+    fun aReportedSizeIsNotCalledMeasured() {
+        val at = Instant.parse("2026-12-10T12:00:00Z")
+        val reported = ActionResult(ActionStatus.Done, 1, Measurement(21_000_000, Source.Reported, at))
+        rule.setContent { HistoryContent(listOf(HistoryEntry(FeatureId("large-files"), at, reported)), registry) }
+        rule.onNodeWithText("1 item, 21.0 MB (reported)").assertExists()
     }
 
     @Test

@@ -25,7 +25,7 @@ Status: the owner approved the layout and the plan. Versions checked 2026-11-27 
 ## Library publishing
 | Topic | Choice | Notes |
 |---|---|---|
-| Publishing plugin | Gradle `maven-publish` (built in), AGP `singleVariant` publishing; tag `<module>/vX.Y.Z` triggers the release workflow | No new tooling |
+| Publishing plugin | Gradle `maven-publish` (built in), AGP `singleVariant` publishing; tag `vX.Y.Z` triggers the release workflow for every module | No new tooling |
 | ABI check | Kotlin Gradle plugin ABI validation (built in): `model` now; Android libraries from 1.0 | With AGP built-in Kotlin it produces no dump for Android libraries |
 | Standalone test | Per-module CI job, `catalog` sample app, screenshot gallery | `architecture.md` 2.5 |
 
@@ -37,7 +37,7 @@ Status: the owner approved the layout and the plan. Versions checked 2026-11-27 
 | Compose UI + adaptive on JVM | Robolectric + `compose-ui-test-junit4` with `@Config(qualifiers=...)`, `window-testing` (`FoldingFeature` test factories; its publisher rule delivers nothing under Robolectric) (Apache-2.0, vet at first use) | Runs without emulator; size qualifiers and injected `AdaptiveInfo` |
 | Screenshot tests | **Compose Preview Screenshot Testing (official)** 0.0.1-alpha17, AGP test suite | Chosen in LIB-2; applied to apps only (`catalog`, app features) |
 | Preview rendering | `android preview list/render` (Android CLI; PNG without a device or IDE) | Always `--no-metrics` |
-| Instrumented | AndroidX Test + Compose UI test on the physical A063 (adb, USB) | Emulator only for foldable verification (owner approval, about 1-2 GB) |
+| Instrumented | AndroidX Test + Compose UI test on the physical A063 (adb, USB) | Or on the emulator (`testing-strategy.md`, T5) |
 | CI | GitHub Actions, one workflow per repo: `build test lint ktlintCheck` (libraries: per-module matrix; app: `full` and `play`) plus the guards in `architecture.md` section 8 | Same as template |
 
 ## Official Android skills per repo (candidates: install each when first needed and read its SKILL.md once; each repo's `docs/tech-stack.md` records what is installed)

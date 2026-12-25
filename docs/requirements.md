@@ -129,7 +129,7 @@ Classes: **PS** Play-safe (no restricted permission, expected to pass review); *
 - D5 The classification table is kept up to date when a feature or permission is added; a feature with no class fails CI. AC: registry test (U).
 
 ## L Libraries first
-- L1 Each reusable module is an independently consumable library with its own version, public API vs internal split, and a README of its contract. AC: a sample app depends on the module without the pilot (I).
+- L1 Each reusable module is an independently consumable library with its own artifact, public API vs internal split, and a README of its contract. AC: a sample app depends on the module without the pilot (I).
 - L2 Each module has its own unit and UI tests and passes them standalone in CI, before the pilot uses it. AC: standalone CI job per module (I).
 - L3 Modules are small and driven by feature needs; no module without a consumer in the pilot's first waves. AC: review against the build plan.
 - L4 Defects found through the pilot are fixed in the module with a regression test in the module, not patched in the app. AC: PR checklist plus a module test per fix.
@@ -142,7 +142,7 @@ Classes: **PS** Play-safe (no restricted permission, expected to pass review); *
 - FD3 State continuity across fold/unfold and rotation: selection, scroll position, in-progress scan, open dialog survive configuration and posture change. AC: instrumented test recreating the activity (I) and manual check on the emulator or foldable later (M).
 - FD4 Nothing is placed across the hinge/fold area; essential controls stay reachable in every posture. AC: design spec review plus screenshots with a simulated fold (U).
 - FD5 Ad slots (section AD) adapt to posture and width without shifting controls. AC: screenshots (U).
-- FD6 Test plan: previews, screenshot tests and window-size tests on A063 now; later an emulator (needs owner approval to install) and a real foldable. The plan lists what each tier cannot cover. AC: plan in `testing-strategy.md` (owner of the doc: QA/Architect); tiers in `architecture.md` 7.2.
+- FD6 Test plan: previews, screenshot tests and window-size tests on A063, and an emulator with a foldable profile; later a real foldable. The plan lists what each tier cannot cover. AC: plan in `testing-strategy.md` (owner of the doc: QA/Architect); tiers in `architecture.md` 7.2.
 
 ## AD Ads-ready
 Applies to the `play` flavor; `full` shows no ads and has no ad code path.
