@@ -341,7 +341,7 @@ class SettingsHelpAboutTest {
     }
 
     private fun androidx.compose.ui.test.junit4.AndroidComposeTestRule<*, *>.onAllFlavorLine() =
-        onAllNodes(hasText("Advanced tools: not included")).fetchSemanticsNodes().isNotEmpty()
+        onAllNodes(hasText("Advanced tools: included")).fetchSemanticsNodes().isNotEmpty()
 
     // X8: the text on screen is true of this flavor's merged manifest.
     @Test

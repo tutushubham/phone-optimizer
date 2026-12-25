@@ -18,7 +18,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -30,6 +29,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.tutushubham.designsystem.WidthClass
 import io.github.tutushubham.designsystem.rememberAdaptiveInfo
 import io.github.tutushubham.device.BatteryReader
@@ -89,7 +89,7 @@ internal fun ShortcutsRoute() {
     val screens = remember(context) { SystemScreens(context) }
     val reader = remember(context) { BatteryReader(context) }
     // Live: the reader follows the power-save broadcast, so the state is current on return from settings.
-    val status by remember(reader) { reader.battery() }.collectAsState(initial = null as BatteryStatus?)
+    val status by remember(reader) { reader.battery() }.collectAsStateWithLifecycle(initialValue = null as BatteryStatus?)
     val wide = rememberAdaptiveInfo().widthClass != WidthClass.Compact
     ShortcutsScreen(saver = saverState(status), open = screens::open, wide = wide)
 }

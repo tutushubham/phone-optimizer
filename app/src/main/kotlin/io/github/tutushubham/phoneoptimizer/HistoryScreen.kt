@@ -52,6 +52,7 @@ import io.github.tutushubham.designsystem.rememberAdaptiveInfo
 import io.github.tutushubham.feature.FeatureRegistry
 import io.github.tutushubham.model.ActionStatus
 import io.github.tutushubham.model.HistoryEntry
+import io.github.tutushubham.model.Source
 import io.github.tutushubham.safety.HistoryStore
 import io.github.tutushubham.scan.formatBytes
 import java.time.ZoneId
@@ -273,14 +274,12 @@ private fun statusText(status: ActionStatus): String =
         },
     )
 
-// The log keeps no unit: every measured value is the bytes an action freed (docs/screens/history.md).
+// The log keeps no unit: every value is the bytes an action freed (docs/screens/history.md).
 @Composable
 private fun measuredText(entry: HistoryEntry): String? {
-    val bytes =
-        entry.result.measured
-            ?.value
-            ?.takeIf { it >= 0 } ?: return null
-    return stringResource(R.string.history_measured, formatBytes(bytes, LocalConfiguration.current.locales[0]))
+    val measured = entry.result.measured?.takeIf { it.value >= 0 } ?: return null
+    val text = if (measured.source == Source.Measured) R.string.history_measured else R.string.history_reported
+    return stringResource(text, formatBytes(measured.value, LocalConfiguration.current.locales[0]))
 }
 
 // The log keeps no total, so an interrupted entry says how many were done, not "of how many".

@@ -3,7 +3,7 @@ Req: X10 | Access: L0 | Route: Settings > History; latest entry on Home
 ## Purpose
 Show what the app did and what the result was: what, when, how many, result. Local only.
 ## Layout
-`LazyColumn` of entries grouped by day: icon, title ("Batch cache clear"), result line ("8 items, 312 MB (measured)" or "8 items, No measurable change"; the log keeps no unit: a measured value is always the bytes an action freed, shown in SI units), time. Tap opens entry detail: feature, date and time, status, count, and the measured value when there is one. Item names and failures are not stored: a result screen lists its failures from the run it has just made. Medium+: list and detail panes. Filter chips by feature.
+`LazyColumn` of entries grouped by day: icon, title ("Batch cache clear"), result line ("8 items, 312 MB (measured)", "(reported)" when the phone only gave the sizes, or "8 items, No measurable change"; the log keeps no unit: the value is always the bytes an action freed, shown in SI units), time. Tap opens entry detail: feature, date and time, status, count, and the measured value when there is one. Item names and failures are not stored: a result screen lists its failures from the run it has just made. Medium+: list and detail panes. Filter chips by feature.
 ## States
 | State | Behavior |
 |---|---|

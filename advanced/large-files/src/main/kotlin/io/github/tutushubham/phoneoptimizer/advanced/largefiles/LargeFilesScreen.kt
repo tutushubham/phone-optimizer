@@ -284,7 +284,11 @@ private fun Status(state: LargeState) {
                     stringResource(R.string.large_deleting, deletion.handled, deletion.total)
                 },
             )
-            LinearProgressIndicator(Modifier.fillMaxWidth())
+            if (deletion.trash) {
+                LinearProgressIndicator(Modifier.fillMaxWidth())
+            } else {
+                LinearProgressIndicator(progress = { deletion.handled.toFloat() / deletion.total }, modifier = Modifier.fillMaxWidth())
+            }
         }
 
         state.loading -> {
@@ -401,7 +405,7 @@ private fun Controls(
             }
         }
         if (state.source == Source.Folder) WideOutlined(R.string.large_pick_other, actions.onPick)
-        if (state.source != Source.Media || state.failed) WideOutlined(R.string.large_scan_again, actions.onReload)
+        if (state.source != Source.Media || state.failed || state.cancelled) WideOutlined(R.string.large_scan_again, actions.onReload)
     }
 }
 

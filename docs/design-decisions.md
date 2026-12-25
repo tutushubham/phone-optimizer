@@ -49,7 +49,7 @@ Participants: the design asks for 5 people; the owner is a real but biased user,
 Post-task questions (3): "What did you think the app did?", "Did any text feel pushy or unclear?", "Anything you were afraid to tap?". Rate each task: success / success with help / fail. Defects go to issues with severity. Also run the A063 checks: TalkBack on for T1-T3, animation scale off for T3, 200% font.
 
 ## 4. Posture, ad and flavor checks (not run yet)
-Run later, on an emulator with a foldable device profile and on a real foldable (neither is available now; the emulator needs the owner's approval). Today the same cases run as screenshot and unit tests with the posture lab (`design-system.md` 12). Pass/fail uses the acceptance of each screen spec.
+Run on an emulator with a foldable device profile (`testing-strategy.md`, T5) and later on a real foldable, which the owner does not have. The same cases also run as screenshot and unit tests with the posture lab (`design-system.md` 12). Pass/fail uses the acceptance of each screen spec.
 | # | Setup | Task | Pass |
 |---|---|---|---|
 | P1 | Closed to open, mid-task | Start the cache queue (2 of 4 done), unfold, fold, unfold | same queue position, selection and scroll; no restart; focus on the same element |

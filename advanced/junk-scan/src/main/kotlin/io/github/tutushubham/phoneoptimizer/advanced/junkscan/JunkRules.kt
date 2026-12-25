@@ -33,6 +33,8 @@ internal class JunkRules(
             return Category.EmptyFolders.takeUnless { standard }
         }
         val name = inside.last()
+        // Android's names for a file in the trash and for a download that is not finished.
+        if (name.startsWith(".trashed-") || name.startsWith(".pending-")) return null
         return when (if (name.lastIndexOf('.') > 0) name.substringAfterLast('.').lowercase() else "") {
             "tmp", "log" -> Category.TempAndLog
             "apk" -> Category.Installers

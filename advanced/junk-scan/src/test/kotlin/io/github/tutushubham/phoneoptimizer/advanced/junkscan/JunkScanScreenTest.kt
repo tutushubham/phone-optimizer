@@ -167,6 +167,24 @@ class JunkScanScreenTest {
     }
 
     @Test
+    fun aDeleteThatRemovesNothingIsNotRecordedAsPartlyDone() {
+        open()
+        scan()
+        row("Download/b.log").performClick()
+        tap("Review")
+        phone.file("Download/b.log", 9)
+        compose.runOnIdle { model.confirm() }
+        waitFor(Phase.Done)
+        assertTrue(exists("Download/b.log"))
+        assertEquals(
+            ActionStatus.Interrupted,
+            history.entries.value
+                .single()
+                .result.status,
+        )
+    }
+
+    @Test
     fun aFileThatCannotBeDeletedIsNamedWithTheReason() {
         open()
         scan()

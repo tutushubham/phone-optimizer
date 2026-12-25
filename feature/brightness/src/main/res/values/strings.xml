@@ -17,6 +17,7 @@
     <string name="brightness_off">off</string>
     <string name="brightness_restored">Previous brightness restored.</string>
     <string name="brightness_failed">The phone did not accept the change.</string>
+    <string name="brightness_partly">The phone accepted only part of the change. The values above are current.</string>
     <string name="brightness_snackbar_restore">Restore</string>
     <string name="brightness_access_title">Permission to change brightness</string>
     <string name="brightness_access_body">Android calls it \"Modify system settings\". Without it, change brightness in Display settings.</string>
