@@ -72,8 +72,11 @@ class StatusWidgetTest {
     @Test
     fun wideShowsLevelAndThreeButtons() = render(wide, status, listOf("100%"), spoken)
 
+    // widgetkit gives each part of the state its own row on a compact widget, so neither is cut off.
     @Test
-    fun smallestShowsLevelStateAndOpenOnly() = render(compact, status, listOf("100%", "Charging · 31.0 °C"), listOf("Open Phone Optimizer"))
+    fun smallestShowsLevelStateAndOpenOnly() {
+        render(compact, status, listOf("100%", "Charging", "31.0 °C"), listOf("Open Phone Optimizer"))
+    }
 
     @Test
     fun largestFontKeepsEveryButton() {
