@@ -87,7 +87,11 @@ class HomeTest {
 
     @Test
     fun everyFeatureHasACardAndHomeClaimsNothing() {
-        listOf("Battery", "Memory", "Shortcuts", "Cache helper").forEach { compose.onNodeWithText(it).assertExists() }
+        val cache =
+            androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>().getString(
+                CacheFeature().title,
+            )
+        listOf("Battery", "Memory", "Shortcuts", cache).forEach { compose.onNodeWithText(it).assertExists() }
         // No elevated mode exists, in play or full; and no banned words (X9).
         val banned = Regex("(?i)elevated|optimi[sz]e\\b|boost|speed up|score")
         compose

@@ -32,13 +32,19 @@ Story: one tap to the system screens that save power.
 - F3.3 Widget survives reboot and app update. AC: M.
 - Permissions: none. Denied: n/a.
 
-## F4 Guided cache helper (Wave A, L0 plus optional usage access)
-Story: reduce the tapping when clearing caches app by app.
+## F4 Cache (Wave A)
+Story: clear cache with as little tapping as the phone allows.
+In `full` (All files access; usage access optional):
+- F4.5 One "Clear cache" action opens Android's `ACTION_CLEAR_APP_CACHE` dialog, only after a confirmation in the app that says cached files of other apps are removed. AC: no dialog without it (U).
+- F4.6 Freed space is the measured drop in the shared-storage cache Android reports, never a free-space difference; without usage access it is "not measured". No promise of clearing all caches. AC: (U), copy review.
+- F4.7 One History entry per run. AC: (U).
+
+In `play`, the guided helper (L0 plus optional usage access):
 - F4.1 Lists apps (launchable apps via launcher-intent query; no `QUERY_ALL_PACKAGES` in Wave A). AC: list matches the launcher on A063 (M).
 - F4.2 Shows cache size per app only if available (usage access + storage stats); otherwise lists apps without sizes. AC: no size shown when unavailable (U). [spike]
 - F4.3 Select apps, then a guided queue opens each app's App Info screen one by one with a "Next" action. AC: queue order respects selection; back/skip works (I, M).
 - F4.4 Copy states honestly: "Opens each app's storage screen. You tap Clear cache." AC: copy review.
-- Permissions: usage access (special, optional). Denied: list without sizes; queue still works.
+- Permissions (`play`): usage access (special, optional). Denied: list without sizes; queue still works.
 
 ## F5 Brightness presets (Wave A, L1)
 - F5.1 Preset buttons: auto-brightness off, brightness 20 %, restore previous values. AC: values set and restored on A063 (M, U for mapping 20 % to the 1..255 range).
@@ -110,7 +116,8 @@ Classes: **PS** Play-safe (no restricted permission, expected to pass review); *
 | F1 battery health | PS | public BatteryManager, no permission | yes |
 | F2 shortcuts (deep links) | PS | no permission | yes |
 | F3 widget (status/shortcuts) | PS | no permission | yes, no Wave B actions |
-| F4 guided cache helper (launcher-intent query) | PS | no QUERY_ALL_PACKAGES; usage access optional | yes (treat sizes as optional) |
+| F4 guided cache helper (launcher-intent query), `play` | PS | no QUERY_ALL_PACKAGES; usage access optional | yes (treat sizes as optional) |
+| F4 clear cache (Android's dialog), `full` | PP | MANAGE_EXTERNAL_STORAGE | no |
 | F5 brightness presets (WRITE_SETTINGS) | PS | user-granted special permission | yes, removable (declaration check open) |
 | F6 memory info | PS | no permission | yes |
 | F10 photo finder, picker mode | PS | Photo Picker, no broad permission | yes |

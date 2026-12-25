@@ -112,11 +112,13 @@ dependencies {
     implementation(project(":feature:shortcuts"))
     implementation(project(":feature:memory"))
     implementation(project(":feature:battery"))
-    implementation(project(":feature:cache-helper"))
+    // F4: full asks Android to clear (advanced:clear-cache); play keeps the guided walk.
+    "playImplementation"(project(":feature:cache-helper"))
     implementation(project(":feature:widget"))
     // O3: "fullImplementation" here drops F5 and WRITE_SETTINGS from play.
     implementation(project(":feature:brightness"))
     "fullImplementation"(project(":advanced:restricted-access"))
+    "fullImplementation"(project(":advanced:clear-cache"))
     "fullImplementation"(project(":advanced:junk-scan"))
     "fullImplementation"(project(":advanced:large-files"))
     implementation(libs.androidx.lifecycle.viewmodel.navigation3)

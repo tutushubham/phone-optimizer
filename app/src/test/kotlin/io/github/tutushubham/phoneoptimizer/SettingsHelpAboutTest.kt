@@ -43,7 +43,6 @@ import io.github.tutushubham.model.AccessId
 import io.github.tutushubham.model.AccessState
 import io.github.tutushubham.model.FeatureId
 import io.github.tutushubham.phoneoptimizer.feature.brightness.BrightnessFeature
-import io.github.tutushubham.phoneoptimizer.feature.cachehelper.CacheHelperFeature
 import io.github.tutushubham.prefs.SettingsRepository
 import io.github.tutushubham.prefs.ThemeMode
 import io.github.tutushubham.settings.License
@@ -262,9 +261,9 @@ class SettingsHelpAboutTest {
     // The real features' own declarations, not the probe's.
     @Test
     fun permissionManagerNamesTheRealFeatureThatUsesEachAccess() {
-        rule.setContent { PermissionsScreen(access, FeatureRegistry(listOf(CacheHelperFeature(), BrightnessFeature()))) }
+        rule.setContent { PermissionsScreen(access, FeatureRegistry(listOf(CacheFeature(), BrightnessFeature()))) }
 
-        listOf(CacheHelperFeature(), BrightnessFeature()).forEach {
+        listOf(CacheFeature(), BrightnessFeature()).forEach {
             rule.onNodeWithText("Used by: ${context.getString(it.title)}").assertExists()
         }
         rule.onNodeWithText("No feature in this build uses it").assertDoesNotExist()

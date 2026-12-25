@@ -3,7 +3,7 @@
     <string name="all_files_name">All files access</string>
     <string name="all_files_open">Open all files access settings</string>
     <string name="all_files_disclosure_title">Allow all files access?</string>
-    <string name="all_files_disclosure_body">Junk scan uses Android\'s all files access to look for temp files, log files, installer files and empty folders in your phone\'s shared storage. Large files uses it to list big files in Downloads and other folders. Both delete only what you select and confirm. The access itself is wider: it lets this app read, change and delete files there, including photos and downloads. It does not open other apps\' private folders. Nothing leaves this phone. You can turn it off in system settings at any time.</string>
+    <string name="all_files_disclosure_body">Junk scan uses Android\'s all files access to look for temp files, log files, installer files and empty folders in your phone\'s shared storage. Large files uses it to list big files in Downloads and other folders. Both delete only what you select and confirm. Clear cache uses it to open Android\'s dialog that deletes the cached files other apps keep in shared storage. The access itself is wider: it lets this app read, change and delete files there, including photos and downloads. It does not open other apps\' private folders. Nothing leaves this phone. You can turn it off in system settings at any time.</string>
     <string name="all_files_disclosure_accept">Continue to system settings</string>
     <string name="all_files_disclosure_decline">Not now</string>
     <string name="all_files_disclosure_settings_note">Android did not show a request. Turn it on in system settings.</string>
