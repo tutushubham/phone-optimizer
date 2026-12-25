@@ -22,7 +22,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -46,6 +45,7 @@ import androidx.compose.ui.unit.dp
 import io.github.tutushubham.designsystem.AdaptiveInfo
 import io.github.tutushubham.designsystem.FoldOrientation
 import io.github.tutushubham.designsystem.TabletopLayout
+import io.github.tutushubham.designsystem.Tile
 import io.github.tutushubham.designsystem.TwoPane
 import io.github.tutushubham.designsystem.WidthClass
 import io.github.tutushubham.designsystem.rememberAdaptiveInfo
@@ -246,13 +246,11 @@ internal fun LatestActionCard(
     registry: FeatureRegistry,
     onOpen: () -> Unit,
 ) {
-    OutlinedCard(onClick = onOpen, modifier = Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(stringResource(R.string.history_latest), style = MaterialTheme.typography.titleMedium)
-            Text(titleText(entry, registry))
-            Text(resultText(entry))
-            Text("${dayText(entry)}, ${timeText(entry)}")
-        }
+    Tile(modifier = Modifier.fillMaxWidth(), onClick = onOpen) {
+        Text(stringResource(R.string.history_latest), style = MaterialTheme.typography.titleMedium)
+        Text(titleText(entry, registry))
+        Text(resultText(entry))
+        Text("${dayText(entry)}, ${timeText(entry)}")
     }
 }
 

@@ -2,14 +2,18 @@ package io.github.tutushubham.phoneoptimizer
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
@@ -43,6 +47,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.navigation3.runtime.NavKey
+import io.github.tutushubham.access.AccessManager
 import io.github.tutushubham.designsystem.AdaptiveInfo
 import io.github.tutushubham.designsystem.DsTokens
 import io.github.tutushubham.designsystem.FoldOrientation
@@ -57,6 +62,8 @@ import kotlinx.coroutines.flow.emptyFlow
 import kotlin.math.roundToInt
 
 private val Gap = 12.dp
+private val PairWidth = 300.dp
+private const val PAIR_FONT_SCALE = 1.3f
 
 /** Home shows the card of each of the registry's entries, in its order, or says that this build has none. */
 @Composable
@@ -66,19 +73,21 @@ internal fun HomeScreen(
     onSettings: (() -> Unit)? = null,
     info: AdaptiveInfo = rememberAdaptiveInfo(),
     history: HistoryStore? = null,
+    access: AccessManager? = null,
 ) {
     val entries by remember(history) { history?.entries ?: emptyFlow() }.collectAsState(initial = emptyList())
     val features =
         registry.entries.map<_, @Composable () -> Unit> { entry ->
             { key(entry.id) { entry.HomeCard { onOpen(entry.route) } } }
         }
-    // Absent while the log is empty, and in a build with no features.
+    val off = access?.let { rememberAccessOff(it) } ?: 0
+    // Absent while the log is empty; both are absent in a build with no features.
     val latest = entries.firstOrNull().takeIf { features.isNotEmpty() }
     val cards =
-        if (latest == null) {
-            features
-        } else {
-            features + @Composable { LatestActionCard(latest, registry) { onOpen(HistoryKey) } }
+        buildList {
+            addAll(features)
+            if (off > 0 && features.isNotEmpty()) add { AccessTile(off) { onOpen(PermissionsKey) } }
+            if (latest != null) add { LatestActionCard(latest, registry) { onOpen(HistoryKey) } }
         }
     // A build with no features is a bare shell: no rings either.
     val hero: (@Composable () -> Unit)? =
@@ -140,7 +149,15 @@ internal fun HomeLayout(
                             val fit = Modifier.fitHeight { if (shrink) room else 0 }
                             Box(fit.padding(horizontal = 16.dp)) { (movedHero ?: moved.first())() }
                         },
-                        bottom = { Stack(if (movedHero == null) moved.drop(1) else moved, Modifier.padding(16.dp)) },
+                        bottom = {
+                            val below = Modifier.padding(16.dp)
+                            // Without a hero the first card is above the fold, and no pair is left.
+                            if (movedHero == null) {
+                                Column(below, verticalArrangement = Arrangement.spacedBy(Gap)) { moved.drop(1).forEach { it() } }
+                            } else {
+                                Stack(moved, below)
+                            }
+                        },
                         modifier = body.onGloballyPositioned { bodyTop = it.positionInWindow().y.roundToInt() },
                         info = info,
                     )
@@ -148,8 +165,8 @@ internal fun HomeLayout(
 
                 fold != null -> {
                     TwoPane(
-                        first = { Stack(listOfNotNull(movedHero) + moved.take(2)) },
-                        second = { Stack(moved.drop(2)) },
+                        first = { Stack(moved.take(2), leading = movedHero) },
+                        second = { Column(verticalArrangement = Arrangement.spacedBy(Gap)) { moved.drop(2).forEach { it() } } },
                         modifier = body,
                         info = info,
                     )
@@ -190,29 +207,47 @@ private fun HomeBar(
 private fun Stack(
     cards: List<@Composable () -> Unit>,
     modifier: Modifier = Modifier,
+    leading: (@Composable () -> Unit)? = null,
 ) {
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(Gap)) { cards.forEach { it() } }
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(Gap)) {
+        leading?.invoke()
+        Pair(cards.take(2))
+        cards.drop(2).forEach { it() }
+    }
 }
 
-// Compact: one column. Medium: the first two side by side, the rest full width. Expanded: three columns.
+// Side by side where each gets a readable width, as equal in height; else one above the other.
+@Composable
+private fun Pair(cards: List<@Composable () -> Unit>) {
+    val large = LocalDensity.current.fontScale > PAIR_FONT_SCALE
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        if (cards.size < 2 || large || maxWidth < PairWidth) {
+            Column(verticalArrangement = Arrangement.spacedBy(Gap)) { cards.forEach { it() } }
+        } else {
+            Row(Modifier.height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(Gap)) {
+                cards.forEach { card -> Box(Modifier.weight(1f).fillMaxHeight()) { card() } }
+            }
+        }
+    }
+}
+
+// One column under the pair; expanded: three columns.
 @Composable
 private fun Grid(
     cards: List<@Composable () -> Unit>,
     width: WidthClass,
     modifier: Modifier,
 ) {
-    val rows =
-        when (width) {
-            WidthClass.Compact -> cards.map { listOf(it) }
-            WidthClass.Medium -> listOf(cards.take(2)) + cards.drop(2).map { listOf(it) }
-            WidthClass.Expanded -> cards.chunked(3)
-        }
+    if (width != WidthClass.Expanded) {
+        Stack(cards, modifier)
+        return
+    }
     Column(modifier, verticalArrangement = Arrangement.spacedBy(Gap)) {
-        rows.forEach { row ->
+        cards.chunked(3).forEach { row ->
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Gap)) {
                 row.forEach { card -> Box(Modifier.weight(1f)) { card() } }
                 // An unfilled row keeps the column width.
-                if (width == WidthClass.Expanded) repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
+                repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
             }
         }
     }

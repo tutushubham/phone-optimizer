@@ -1,7 +1,9 @@
 package io.github.tutushubham.phoneoptimizer
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Button
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -114,8 +116,37 @@ class HomeLayoutTest {
     private fun columns() = bounds().map { it.left }.distinct().size
 
     @Test
-    fun compactIsOneColumn() {
+    fun compactPairsTheFirstTwo() {
         show(360)
+        val (one, two, three, four) = bounds()
+        assertEquals(one.top, two.top)
+        assertTrue(one.right < two.left)
+        assertTrue(three.top > one.bottom && four.top > three.bottom)
+    }
+
+    @Test
+    fun aNarrowPaneIsOneColumn() {
+        val cards =
+            names.map<String, @Composable () -> Unit> { name ->
+                { Button(onClick = {}, modifier = Modifier.fillMaxWidth()) { Text(name) } }
+            }
+        compose.setContent {
+            Box(Modifier.width(280.dp)) { HomeLayout(cards, AdaptiveInfo.of(280.dp, 1000.dp, null)) }
+        }
+        assertEquals(1, columns())
+    }
+
+    @Test
+    fun largeTextIsOneColumn() {
+        val cards =
+            names.map<String, @Composable () -> Unit> { name ->
+                { Button(onClick = {}, modifier = Modifier.fillMaxWidth()) { Text(name) } }
+            }
+        compose.setContent {
+            CompositionLocalProvider(LocalDensity provides Density(1f, 2f)) {
+                HomeLayout(cards, AdaptiveInfo.of(360.dp, 1000.dp, null))
+            }
+        }
         assertEquals(1, columns())
     }
 

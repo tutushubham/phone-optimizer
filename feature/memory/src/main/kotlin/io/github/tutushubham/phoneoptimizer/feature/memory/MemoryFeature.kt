@@ -1,16 +1,12 @@
 package io.github.tutushubham.phoneoptimizer.feature.memory
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import dagger.Binds
@@ -18,6 +14,9 @@ import dagger.Module
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import dagger.multibindings.IntoSet
+import io.github.tutushubham.designsystem.DsTokens
+import io.github.tutushubham.designsystem.Sparkline
+import io.github.tutushubham.designsystem.Tile
 import io.github.tutushubham.feature.DistributionClass
 import io.github.tutushubham.feature.FeatureEntry
 import io.github.tutushubham.feature.FeatureNavigator
@@ -53,24 +52,47 @@ class MemoryFeature
 
         @Composable
         override fun HomeCard(onOpen: () -> Unit) {
-            MemoryHomeCard(rememberMemoryStatus()?.figures(), onOpen)
+            val figures = rememberMemoryStatus()?.figures()
+            val available = rememberSinceOpened(figures) { it.availableBytes.toFloat() }
+            MemoryHomeCard(figures, available, onOpen)
         }
     }
 
 @Composable
 internal fun MemoryHomeCard(
     figures: MemoryFigures?,
+    available: List<Float?> = emptyList(),
     onOpen: () -> Unit,
 ) {
-    Card(onClick = onOpen, modifier = Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.large) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(stringResource(R.string.memory_title), style = MaterialTheme.typography.titleMedium)
+    Tile(modifier = Modifier.fillMaxWidth().fillMaxHeight(), onClick = onOpen) {
+        Text(stringResource(R.string.memory_title), style = MaterialTheme.typography.titleMedium)
+        if (figures == null) {
+            Text(stringResource(R.string.memory_home_missing), style = MaterialTheme.typography.titleLarge)
+        } else {
+            Text(gigabytes(figures.availableBytes), style = DsTokens.numbers.large)
             Text(
-                if (figures == null) stringResource(R.string.memory_home_missing) else headline(figures),
-                style = MaterialTheme.typography.titleLarge,
+                stringResource(R.string.memory_home_of, gigabytes(figures.totalBytes)),
+                style = MaterialTheme.typography.bodyMedium,
             )
+            Readings(available)
         }
     }
+}
+
+// Drawn only once there is something to compare: one reading is not a trend.
+@Composable
+private fun Readings(available: List<Float?>) {
+    val seen = available.filterNotNull()
+    if (seen.size < 2) return
+
+    fun words(value: Float) = gigabytes(value.toLong())
+    Sparkline(
+        available,
+        contentDescription =
+            stringResource(R.string.memory_home_trend, words(seen.min()), words(seen.max()), words(seen.last())),
+        color = MaterialTheme.colorScheme.secondary,
+    )
+    Text(stringResource(R.string.memory_home_since), style = MaterialTheme.typography.labelSmall)
 }
 
 @Module

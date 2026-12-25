@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.wrapContentHeight
-import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -21,6 +20,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import io.github.tutushubham.designsystem.Tile
 import io.github.tutushubham.device.SystemScreen
 
 /**
@@ -33,7 +33,7 @@ internal fun ShortcutsHomeCard(
     onOpen: () -> Unit,
 ) {
     var unavailable by rememberSaveable { mutableStateOf(emptySet<Shortcut>()) }
-    Card(modifier = Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.large) {
+    Tile(modifier = Modifier.fillMaxWidth()) {
         Text(
             stringResource(R.string.shortcuts_title),
             style = MaterialTheme.typography.titleMedium,
@@ -43,10 +43,9 @@ internal fun ShortcutsHomeCard(
                     .clickable(role = Role.Button, onClick = onOpen)
                     .heightIn(min = 48.dp)
                     .wrapContentHeight()
-                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                    .padding(vertical = 4.dp),
         )
         FlowRow(
-            modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
