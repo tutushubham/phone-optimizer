@@ -41,12 +41,12 @@ There is no Billing module until a paywall exists; `Entitlements` in `feature-ap
 | `:feature:shortcuts` | built | F2 | Buttons via `SystemScreens`; fallback message when unresolved | device, designsystem, feature-api | U (null resolver), UI |
 | `:feature:memory` | built | F6 | `MemoryReader`; no kill button | device, designsystem, feature-api | U, UI |
 | `:feature:brightness` | built | F5 | Presets, previous values stored, WRITE_SETTINGS declared here and asked through `access` and `disclosure`; removable from `play` in one line | access, designsystem, device, disclosure, safety, feature-api | U (20% mapping, restore), UI, M |
-| `:feature:cache-helper` | built | F4 | Launcher-intent app list (`<queries>` here, not QUERY_ALL_PACKAGES), optional usage-access sizes, guided queue, list-detail on medium+ | access, device, designsystem, disclosure, feature-api | U (queue order), I, M |
+| `:feature:cache-helper` | built | F4 (`play` only) | Launcher-intent app list (`<queries>` here, not QUERY_ALL_PACKAGES), optional usage-access sizes, guided queue, list-detail on medium+ | access, device, designsystem, disclosure, feature-api | U (queue order), I, M |
 | `:feature:widget` | built | F3 | Battery widget + shortcut buttons on `widgetkit`, same in both flavors. Buttons open `phoneoptimizer://widget/<id>`, handled by `:app`. Elevated actions would arrive through `WidgetAction` contributions (`full` only, none yet) | widgetkit, device | M, U (states, sizes, links) |
 | `:feature:photo-finder` | planned | F10 | Picker mode (PS): hashing, similar labelling, compare, system delete request | scan, designsystem, safety, feature-api | U, M |
 
 ### B2. Advanced layer (`advanced/*`: PC or PP, `fullImplementation` only, never in `play`)
-`restricted-access`, `junk-scan` and `large-files` are built, the others planned. Nothing outside `advanced/*` and `:app` may depend on these. They plug in via `@IntoSet`. Manifest entries live in the module's own manifest and merge only into `full`. Promotion of a PC module to `play`: `architecture.md` 5.1.
+`restricted-access`, `clear-cache`, `junk-scan` and `large-files` are built, the others planned. Nothing outside `advanced/*` and `:app` may depend on these. They plug in via `@IntoSet`. Manifest entries live in the module's own manifest and merge only into `full`. Promotion of a PC module to `play`: `architecture.md` 5.1.
 
 | Module | Class | Responsibility | Manifest (merged only in `full`) | Depends on | Tests |
 |---|---|---|---|---|---|
@@ -55,6 +55,7 @@ There is no Billing module until a paywall exists; `Entitlements` in `feature-ap
 | `:advanced:media-access` | PC | `READ_MEDIA_*` providers and MediaStore `FileSource`; library-wide photo scan. Created with the photo finder; until then `large-files` declares the permissions and lists through the `media` library | `READ_MEDIA_IMAGES/VIDEO` | model, scan, access | U, I |
 | `:advanced:batch-cache` | PP | F7 | | elevated, restricted-access, safety, scan | U (blocks data-clearing commands), I, M |
 | `:advanced:stop-apps` | PP | F8; protected list | | elevated, safety | U (protected apps never offered), M |
+| `:advanced:clear-cache` | PP | F4 in `full`: confirmation, Android's clear-cache dialog, measured result, History | | restricted-access, access, designsystem, disclosure, feature-api, safety, scan | U |
 | `:advanced:junk-scan` | PP | F9; `JunkRules` path allow-list, scan and delete over files or a picked folder | | restricted-access, access, designsystem, disclosure, feature-api, scan, safety | U (path policy, real files), I, M |
 | `:advanced:large-files` | PC (media/Downloads) + PP (All-files part) | F11; declares `READ_MEDIA_*` and a read-only file provider | restricted-access, access, designsystem, disclosure, feature-api, media, scan, safety | U (real files, media fakes), I, M |
 

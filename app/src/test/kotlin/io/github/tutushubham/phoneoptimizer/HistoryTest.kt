@@ -155,6 +155,25 @@ class HistoryTest {
         rule.onNodeWithText("Not verified: at least 2 items").assertExists()
     }
 
+    // #119: a count of 0 means the action cannot say how many; it is never printed.
+    @Test
+    fun anEntryWithoutACountShowsNoCount() {
+        val uncounted =
+            listOf(
+                entry("alpha", ActionStatus.Done, 0, "2026-12-10T12:00:00Z", 4_000_000),
+                entry("alpha", ActionStatus.Done, 0, "2026-12-10T11:00:00Z"),
+                entry("alpha", ActionStatus.Unverified, 0, "2026-12-10T10:00:00Z"),
+            )
+        rule.setContent { HistoryContent(uncounted, registry) }
+        rule.onNodeWithText("4.0 MB (measured)").assertExists()
+        rule.onNodeWithText("No measurable change").assertExists()
+        rule.onNodeWithText("Not verified").assertExists()
+        rule.onNodeWithText("0 items", substring = true).assertDoesNotExist()
+        rule.onNodeWithText("4.0 MB (measured)").performClick()
+        rule.onNodeWithText("Status: Done").assertExists()
+        rule.onNodeWithText("0 items", substring = true).assertDoesNotExist()
+    }
+
     @Test
     fun chipsAreOnlyForPresentFeaturesWithEntriesAndFilter() {
         rule.setContent { HistoryContent(entries, registry) }
