@@ -138,8 +138,7 @@ internal fun BrightnessRoute(
     }
 
     // Auto and level are two writes: the phone can take one and refuse the other.
-    fun failure(before: Brightness?) =
-        if (presets.current() == before) R.string.brightness_failed else R.string.brightness_partly
+    fun failure(before: Brightness?) = if (presets.current() == before) R.string.brightness_failed else R.string.brightness_partly
 
     fun restore() =
         whenGranted {
