@@ -68,7 +68,7 @@ Rejected: Nexus (a service to run for one owner); mavenLocal as a channel (local
 | `0.x` | Minor may break; patch is fixes only |
 | `>= 1.0` | Breaking change = major; additive = minor; fix = patch. Deprecate for one minor before removal. Binary-compatibility check in CI (Kotlin ABI validation or `binary-compatibility-validator`) |
 | Inter-module deps | Published as `api`/`implementation` on the sibling at the same version; every release publishes all of them |
-| Toolchain | Libraries and app share one `compileSdk`/AGP/Kotlin/Compose-BOM line (`gradle/libs.versions.toml` at the release tag); a library bumps it in a minor while `0.x`, a major after 1.0. minSdk 31 |
+| Toolchain | Libraries and app share one `compileSdk`/AGP/Kotlin/Compose-BOM line (`gradle/libs.versions.toml` at the release tag); a library bumps it in a minor while `0.x`, a major after 1.0. minSdk 33 |
 | Release | Tag `vX.Y.Z` publishes every module; a `bom` platform artifact is not needed while there is one version |
 | Changelog | None; the git history is the log |
 
