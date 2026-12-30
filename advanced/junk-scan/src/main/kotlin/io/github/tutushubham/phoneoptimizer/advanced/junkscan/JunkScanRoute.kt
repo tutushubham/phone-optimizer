@@ -15,6 +15,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import io.github.tutushubham.device.StorageReader
 import io.github.tutushubham.disclosure.DisclosureTarget
 import io.github.tutushubham.disclosure.DisclosureText
 import io.github.tutushubham.disclosure.rememberDisclosureRequester
@@ -31,7 +32,13 @@ private fun junkScanViewModel(context: Context): JunkScanViewModel {
         access.refresh()
         access.state.value == AccessState.Granted
     }
-    return JunkScanViewModel(junkStorage(context, rules, granted), Safety(rules, HistoryStore(context)), access)
+    val storage = StorageReader(context)
+    return JunkScanViewModel(
+        junkStorage(context, rules, granted),
+        Safety(rules, HistoryStore(context)),
+        access,
+        freeSpace = { storage.read().availableBytes?.value },
+    )
 }
 
 @Composable

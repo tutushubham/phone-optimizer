@@ -35,6 +35,11 @@ internal data class Deletion(
     val handled: Int = 0,
     val deleted: Int = 0,
     val freedBytes: Long? = null,
+    /** The size of each deleted file. */
+    val deletedSizes: List<Long> = emptyList(),
+    /** The phone's free space as it reported it just before and just after the run. Other apps move it too. */
+    val freeBefore: Long? = null,
+    val freeAfter: Long? = null,
     val failures: List<Pair<String, DeleteFailure>> = emptyList(),
     /** The run broke off; what was deleted until then is not known. */
     val broken: Boolean = false,
@@ -72,6 +77,7 @@ internal class JunkScanViewModel(
     private val safety: Safety,
     val access: AccessProvider,
     private val work: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.IO),
+    private val freeSpace: () -> Long? = { null },
 ) : ViewModel() {
     private val current = MutableStateFlow(JunkState(access = access.state.value))
     val state: StateFlow<JunkState> = current.asStateFlow()
@@ -168,28 +174,34 @@ internal class JunkScanViewModel(
         stop = true
     }
 
+    // Only for the result card: a reading that fails must not stop or mislabel a deletion.
+    private fun readFreeSpace(): Long? = runCatching(freeSpace).getOrNull()
+
     private fun delete(
         findings: List<Finding>,
         total: Int,
     ): ActionResult {
         // Only what was deleted counts: the volume's free space also moves with what other apps write.
         var bytes = 0L
-        var progress = Deletion(total)
+        var progress = Deletion(total, freeBefore = readFreeSpace())
         for (finding in findings) {
             if (stop) break
             val failure = storage.delete(finding)
             // [JunkStorage.delete] has just checked that a file still has this size.
             if (failure == null) bytes += finding.sizeBytes
+            val sizes = if (failure == null && finding.sizeBytes > 0) progress.deletedSizes + finding.sizeBytes else progress.deletedSizes
             progress =
                 progress.copy(
                     handled = progress.handled + 1,
+                    deletedSizes = sizes,
                     deleted = progress.deleted + if (failure == null) 1 else 0,
                     failures = if (failure == null) progress.failures else progress.failures + (finding.key to failure),
                 )
             current.update { it.copy(deletion = progress) }
         }
         val freed = bytes.takeIf { it > 0 }
-        current.update { it.copy(deletion = progress.copy(freedBytes = freed)) }
+        val after = readFreeSpace()
+        current.update { it.copy(deletion = progress.copy(freedBytes = freed, freeAfter = after)) }
         val status =
             when {
                 progress.deleted == total -> ActionStatus.Done

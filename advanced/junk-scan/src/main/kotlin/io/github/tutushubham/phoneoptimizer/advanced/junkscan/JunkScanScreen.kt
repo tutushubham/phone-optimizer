@@ -24,6 +24,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
@@ -77,11 +78,15 @@ internal fun JunkScanScreen(
     actions: JunkScanActions,
     pickFailed: Boolean = false,
     info: AdaptiveInfo = rememberAdaptiveInfo(),
+    resultAlreadyShown: Boolean = false,
 ) {
+    // Held above the layout choice: the result moment plays once, also across rotation and fold changes.
+    var played by rememberSaveable { mutableStateOf(resultAlreadyShown) }
+    LaunchedEffect(state.phase) { if (state.phase != Phase.Done) played = false }
     val screen = Modifier.fillMaxSize().safeDrawingPadding()
     val scroll = rememberLazyListState()
     val hasList = state.findings.isNotEmpty() && (state.phase == Phase.Results || state.phase == Phase.Deleting)
-    val head: @Composable () -> Unit = { Head(state, Modifier.padding(16.dp)) }
+    val head: @Composable () -> Unit = { Head(state, played, { played = true }, Modifier.padding(16.dp)) }
     val list: @Composable (Modifier) -> Unit = { FindingList(state, actions, scroll, it) }
     val fold = info.fold?.takeIf { it.avoid }
     val split = fold != null || info.widthClass != WidthClass.Compact
@@ -212,6 +217,8 @@ private fun scannedName(scope: ScanScope): String =
 @Composable
 private fun Head(
     state: JunkState,
+    played: Boolean,
+    onPlayed: () -> Unit,
     modifier: Modifier,
 ) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -268,7 +275,10 @@ private fun Head(
             }
 
             Phase.Done -> {
-                state.deletion?.let { DoneSummary(it) }
+                state.deletion?.let {
+                    DoneSummary(it)
+                    ResultMoment(it, played, onPlayed)
+                }
             }
         }
     }

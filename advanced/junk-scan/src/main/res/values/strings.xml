@@ -57,6 +57,9 @@
     <string name="junk_stop">Stop</string>
     <string name="junk_done_measured">Deleted %1$d of %2$d, freed %3$s (measured).</string>
     <string name="junk_done_unmeasured">Deleted %1$d of %2$d. No measurable change in free space.</string>
+    <string name="junk_free_before">Free space before</string>
+    <string name="junk_free_after">Free space now</string>
+    <string name="junk_free_note">Other apps also change free space, so these need not differ by what was deleted.</string>
     <string name="junk_done_broken">The deletion broke off. Scan again to see what is left.</string>
     <string name="junk_done_skipped">Stopped before the other %1$d.</string>
     <string name="junk_done_failed">%1$d not deleted:</string>
