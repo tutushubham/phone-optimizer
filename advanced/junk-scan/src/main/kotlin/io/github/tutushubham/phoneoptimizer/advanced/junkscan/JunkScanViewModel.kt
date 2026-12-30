@@ -174,13 +174,16 @@ internal class JunkScanViewModel(
         stop = true
     }
 
+    // Only for the result card: a reading that fails must not stop or mislabel a deletion.
+    private fun readFreeSpace(): Long? = runCatching(freeSpace).getOrNull()
+
     private fun delete(
         findings: List<Finding>,
         total: Int,
     ): ActionResult {
         // Only what was deleted counts: the volume's free space also moves with what other apps write.
         var bytes = 0L
-        var progress = Deletion(total, freeBefore = freeSpace())
+        var progress = Deletion(total, freeBefore = readFreeSpace())
         for (finding in findings) {
             if (stop) break
             val failure = storage.delete(finding)
@@ -197,7 +200,7 @@ internal class JunkScanViewModel(
             current.update { it.copy(deletion = progress) }
         }
         val freed = bytes.takeIf { it > 0 }
-        val after = freeSpace()
+        val after = readFreeSpace()
         current.update { it.copy(deletion = progress.copy(freedBytes = freed, freeAfter = after)) }
         val status =
             when {

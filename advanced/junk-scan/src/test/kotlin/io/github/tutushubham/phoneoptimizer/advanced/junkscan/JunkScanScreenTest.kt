@@ -170,9 +170,8 @@ class JunkScanScreenTest {
         assertEquals(3_000L, measured())
     }
 
-    private fun deleteBothWithReadings(vararg readings: Long?) {
-        val left = readings.toMutableList()
-        model = JunkScanViewModel(phone.storage(), Safety(phone.rules, history), access, freeSpace = { left.removeAt(0) })
+    private fun deleteBothWithReadings(freeSpace: () -> Long?) {
+        model = JunkScanViewModel(phone.storage(), Safety(phone.rules, history), access, freeSpace = freeSpace)
         compose.setContent { JunkScanRoute(model) }
         scan()
         row("Download/a.tmp").performClick()
@@ -184,7 +183,8 @@ class JunkScanScreenTest {
 
     @Test
     fun theResultShowsTheReadingsFromBeforeAndAfterAsReported() {
-        deleteBothWithReadings(5_000_000, 7_000_000)
+        // The reading says which side of the deletion it was taken on.
+        deleteBothWithReadings { if (exists("Download/a.tmp")) 5_000_000 else 7_000_000 }
         compose.onNode(hasText("Free space before") and hasText(isolated("5.0 MB"))).assertExists()
         compose.onNode(hasText("Free space now") and hasText(isolated("7.0 MB"))).assertExists()
         // The measured figure stays the deleted files' own sizes, not the difference of the readings.
@@ -203,9 +203,17 @@ class JunkScanScreenTest {
 
     @Test
     fun noReadingsNoResultCard() {
-        deleteBothWithReadings(null, null)
+        deleteBothWithReadings { null }
         compose.onNodeWithText("Free space before").assertDoesNotExist()
         compose.onNodeWithText("Deleted 2 of 2, freed 3.0 kB (measured).").assertExists()
+    }
+
+    @Test
+    fun aReadingThatFailsDoesNotStopTheDeletion() {
+        deleteBothWithReadings { throw IllegalStateException("no reading") }
+        compose.onNodeWithText("Deleted 2 of 2, freed 3.0 kB (measured).").assertExists()
+        compose.onNodeWithText("Free space before").assertDoesNotExist()
+        assertFalse(exists("Download/b.log"))
     }
 
     @Test
