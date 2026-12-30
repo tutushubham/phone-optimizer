@@ -20,9 +20,12 @@ Thumbnail caches are not a category: `scan`'s `PathPolicy` protects them with th
 | Nothing found | "Searched <scope>: 0 files matched. Not searched: <list>." Never "clean bill of health" or a score |
 | Results | As layout; totals labelled "Estimate" until deletion |
 | Confirm (an answer counts only after the question has been shown for 0.7 s, so a double tap on `Review` cannot give it) | "Delete 37 files (48 MB)? Cannot be undone. Not deleted: media, other apps' private data" |
-| Done | "Deleted 35 of 37, freed 46 MB (measured). 2 failed" with failures list. The figure is the sum of the sizes of the files that were deleted, not the change in the phone's free space, which other apps also move |
+| Done | "Deleted 35 of 37, freed 46 MB (measured). 2 failed" with failures list. The figure is the sum of the sizes of the files that were deleted, not the change in the phone's free space, which other apps also move. When files were deleted, the result moment follows it (below) |
 | Cancelled | Keeps partial results, nothing deleted |
 | Deleting | "Handled 12 of 37" with `Stop`, which ends it after the file in hand. It runs to its end if the user leaves the screen |
+
+## Result moment
+After a deletion that removed files and did not break off, a strip of blocks, one per deleted file with its width set by its size (the seven largest, then the rest together), shrinks once into a card: "Free space before" and "Free space now", each "Reported by phone", and the line "Other apps also change free space, so these need not differ by what was deleted." The card never calls the difference freed space. It plays once per deletion, also across rotation and fold changes. With reduced motion there is no strip and the card fades in within 100 ms. The strip is silent to screen readers; each card row is one stop. No card when nothing was deleted, when the deletion broke off, or when the phone reports no free space.
 
 ## Deletion rules (F9.4)
 - `JunkRules` is the allow-list and the `ProtectedList` of `safety`: a path that is in no category is protected. `PathPolicy` comes first; standard folders (`Download`, `Documents`), this app's own data outside its cache, lock files (`.lck`) in it and any path with `..` are protected on top of it.

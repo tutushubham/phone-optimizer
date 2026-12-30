@@ -2,6 +2,8 @@ package io.github.tutushubham.phoneoptimizer.advanced.junkscan
 
 import android.content.Context
 import android.os.Looper
+import android.provider.Settings
+import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -16,6 +18,7 @@ import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
@@ -25,6 +28,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
 import io.github.tutushubham.designsystem.AdaptiveInfo
+import io.github.tutushubham.designsystem.DsTheme
 import io.github.tutushubham.model.AccessId
 import io.github.tutushubham.model.AccessState
 import io.github.tutushubham.model.ActionStatus
@@ -164,6 +168,93 @@ class JunkScanScreenTest {
         compose.onNodeWithText("Deleted 2 of 2, freed 3.0 kB (measured).").assertExists()
         compose.waitUntil(5_000) { history.entries.value.isNotEmpty() }
         assertEquals(3_000L, measured())
+    }
+
+    private fun deleteBothWithReadings(vararg readings: Long?) {
+        val left = readings.toMutableList()
+        model = JunkScanViewModel(phone.storage(), Safety(phone.rules, history), access, freeSpace = { left.removeAt(0) })
+        compose.setContent { JunkScanRoute(model) }
+        scan()
+        row("Download/a.tmp").performClick()
+        row("Download/b.log").performClick()
+        tap("Review")
+        compose.runOnIdle { model.confirm() }
+        waitFor(Phase.Done)
+    }
+
+    @Test
+    fun theResultShowsTheReadingsFromBeforeAndAfterAsReported() {
+        deleteBothWithReadings(5_000_000, 7_000_000)
+        compose.onNode(hasText("Free space before") and hasText(isolated("5.0 MB"))).assertExists()
+        compose.onNode(hasText("Free space now") and hasText(isolated("7.0 MB"))).assertExists()
+        // The measured figure stays the deleted files' own sizes, not the difference of the readings.
+        compose.onNodeWithText("Deleted 2 of 2, freed 3.0 kB (measured).").assertExists()
+        compose.onNodeWithText("need not differ", substring = true).assertExists()
+        // The blocks have shrunk away.
+        compose.onNodeWithTag(BLOCKS_TAG).assertDoesNotExist()
+        assertEquals(
+            listOf(2_000L, 1_000L),
+            blocks(
+                model.state.value.deletion!!
+                    .deletedSizes,
+            ),
+        )
+    }
+
+    @Test
+    fun noReadingsNoResultCard() {
+        deleteBothWithReadings(null, null)
+        compose.onNodeWithText("Free space before").assertDoesNotExist()
+        compose.onNodeWithText("Deleted 2 of 2, freed 3.0 kB (measured).").assertExists()
+    }
+
+    @Test
+    fun aRunThatRemovedNothingHasNoResultCard() {
+        model = JunkScanViewModel(phone.storage(), Safety(phone.rules, history), access, freeSpace = { 5_000_000 })
+        compose.setContent { JunkScanRoute(model) }
+        scan()
+        row("Download/b.log").performClick()
+        tap("Review")
+        phone.file("Download/b.log", 9)
+        compose.runOnIdle { model.confirm() }
+        waitFor(Phase.Done)
+        compose.onNodeWithText("Free space before").assertDoesNotExist()
+    }
+
+    @Test
+    fun manyFilesAreSevenBlocksAndTheRestAsOne() {
+        assertEquals(listOf(10L, 9, 8, 7, 6, 5, 4, 6), blocks((1L..10L).toList() + 0L))
+    }
+
+    private val done =
+        JunkState(
+            phase = Phase.Done,
+            deletion = Deletion(2, 2, 2, 3_000, deletedSizes = listOf(2_000, 1_000), freeBefore = 5_000_000, freeAfter = 7_000_000),
+        )
+
+    @Test
+    fun theBlocksPlayOnceAndNotAgainWhenTheLayoutChanges() {
+        var info by mutableStateOf(AdaptiveInfo.of(360.dp, 800.dp, null))
+        compose.mainClock.autoAdvance = false
+        compose.setContent { DsTheme(colorScheme = lightColorScheme()) { JunkScanScreen(done, JunkScanActions(), info = info) } }
+        compose.mainClock.advanceTimeByFrame()
+        compose.onNodeWithTag(BLOCKS_TAG).assertExists()
+        // Unfolding mid-way draws the screen in other panes: the result is there, the blocks do not start over.
+        info = AdaptiveInfo.of(700.dp, 800.dp, null)
+        repeat(2) { compose.mainClock.advanceTimeByFrame() }
+        compose.onNodeWithTag(BLOCKS_TAG).assertDoesNotExist()
+        compose.onNodeWithText("Free space now").assertExists()
+    }
+
+    @Test
+    fun reducedMotionHasNoBlocks() {
+        val resolver = ApplicationProvider.getApplicationContext<Context>().contentResolver
+        Settings.Global.putFloat(resolver, Settings.Global.ANIMATOR_DURATION_SCALE, 0f)
+        compose.mainClock.autoAdvance = false
+        compose.setContent { DsTheme(colorScheme = lightColorScheme()) { JunkScanScreen(done, JunkScanActions()) } }
+        compose.mainClock.advanceTimeByFrame()
+        compose.onNodeWithTag(BLOCKS_TAG).assertDoesNotExist()
+        compose.onNodeWithText("Free space before").assertExists()
     }
 
     @Test
