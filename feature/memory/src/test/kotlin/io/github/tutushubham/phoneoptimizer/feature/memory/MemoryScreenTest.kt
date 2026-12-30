@@ -83,6 +83,13 @@ class MemoryScreenTest {
     }
 
     @Test
+    fun noLineOnceTheValuesAreUnavailable() {
+        show(null, used = listOf(4_100_000_000f, 4_500_000_000f))
+        compose.onNodeWithContentDescription(TREND, substring = true).assertDoesNotExist()
+        compose.onNodeWithText("Since you opened this screen").assertDoesNotExist()
+    }
+
+    @Test
     fun lineAppearsFromTheSecondReading() {
         show(normal, used = listOf(4_100_000_000f, 4_500_000_000f))
         compose.onNodeWithContentDescription("$TREND, between 4.1 GB and 4.5 GB, now 4.5 GB").assertExists()

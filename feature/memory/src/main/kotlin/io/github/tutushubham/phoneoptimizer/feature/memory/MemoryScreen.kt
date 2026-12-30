@@ -117,7 +117,8 @@ internal fun MemoryScreen(
     val header = @Composable { Header(figures) }
     val values =
         @Composable {
-            Trend(used)
+            // With no figures now there is no line either, whatever was seen before.
+            if (figures != null) Trend(used)
             Values(figures)
         }
     val root = Modifier.fillMaxSize().safeDrawingPadding()
