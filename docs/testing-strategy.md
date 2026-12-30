@@ -59,7 +59,7 @@ T0 to T5 need no new hardware; T6 comes later. Acceptance mapping: FD1, FD2, FD4
 A criterion that names the A063 stays open until the owner accepts the emulator result or it has run on the phone.
 
 ## 4. Screenshot matrix
-Done now: `catalog` renders its library screens at 400, 610 and 900 dp wide, mostly one height each, with book and tabletop folds, and dark, RTL and font scale 2.0 variants of some; app screenshot tests exist for features that have a `screenshotTest` source set (battery). Catalog screens that show live system values (device, access) have no reference images; Compose tests cover what they do. The rest of this section is the target for a screen or component when it is next touched.
+Done now: `catalog` renders its library screens at 400, 610 and 900 dp wide, mostly one height each, with book and tabletop folds, and dark, RTL and font scale 2.0 variants of some; app screenshot tests exist for features that have a `screenshotTest` source set (battery, cache helper, memory). Catalog screens that show live system values (device, access) have no reference images; Compose tests cover what they do. The rest of this section is the target for a screen or component when it is next touched.
 The posture lab in the `catalog` app is the injection harness.
 - Screen level, Standard posture: widths 400, 610, 900 dp x heights 400, 500, 1000 dp (the `testing-setup` matrix).
 - Posture: book and tabletop at 610 and 900 dp wide, with simulated fold bounds and occlusion.
