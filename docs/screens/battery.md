@@ -3,18 +3,19 @@ Req: F1.1-F1.4 | Access: L0 | Route: Home > Battery
 ## Purpose
 Show exactly what the phone reports about the battery; explain limits.
 ## Layout
-- Header: a battery-shaped fill cell whose level is the real level, with the level as the large number, status ("Charging", "Discharging", "Full", "Not charging") and plug type (AC/USB/wireless) with icon and text; the surface ripples only while charging.
-- Temperature tile: value and a line of the readings since the screen opened.
-- Rows (label, value, `ProvenanceLabel` "Reported by phone"): Temperature (°C), Voltage (mV), Health (Good, Overheat, Dead, Over voltage, Failure, Cold, Unknown), Technology, Charge counter (mAh), Cycle count.
+- Header: the title, then a battery-shaped fill cell whose level is the reported level, with the level as the large number, status ("Charging", "Discharging", "Full", "Not charging") and plug type (AC/USB/wireless) with icon and text; the surface ripples only while charging.
+- Temperature tile: value, `ProvenanceLabel` and a line of the readings since the screen opened, with "Since you opened this screen". The line needs two readings and a current value.
+- Value tiles (label, value, `ProvenanceLabel` "Reported by phone"): Voltage (mV) and Health (Good, Overheat, Dead, Over voltage, Failure, Cold, Unknown); Technology and Cycle count; pairs side by side, one column under 300dp times the font scale. Then Charge counter (mAh) with its note.
 - Section "Capacity estimate" (see states). Section "About these numbers" (expandable, 3 lines).
-- Medium: rows left, explainer right. Expanded: header + two columns.
+- Medium: cell and tiles left, explainer right. Expanded without a fold: cell left, tiles and explainer right.
 ## Components
-Headline title (as Memory), plain rows (label above value, then `SourceLabel`, the library's `ProvenanceLabel`), `StateCard` for the health caution, `OutlinedCard` with a clickable heading and `AnimatedVisibility` for the explainer. A missing value has no source label.
+`ScreenBackground`, headline title (as Memory), the library's `FillCell`, `Tile` and `Sparkline`, `SourceLabel` (the library's `ProvenanceLabel`), `StateCard` for the health caution, `OutlinedCard` with a clickable heading and `AnimatedVisibility` for the explainer. A missing value has no source label.
 ## States
 | State | Behavior |
 |---|---|
 | Normal | Live updates while visible (F1.4) |
-| Loading | "Reading the battery" and the explainer; no values, no "Not reported" before the first reading |
+| Loading | "Reading the battery" and the explainer; no cell, no values, no "Not reported" before the first reading |
+| Level not reported | Empty cell outline with "Level not reported"; no fill, no number |
 | Cycle count not populated | "Cycle count: Not reported by this phone" (F1.2); never 0 |
 | Cycle count populated | Number + "Reported by phone" |
 | Design capacity unknown | Estimate section absent; one line "Capacity estimate is hidden because this phone does not report its design capacity" (F1.3). No percentage anywhere |
@@ -22,13 +23,13 @@ Headline title (as Memory), plain rows (label above value, then `SourceLabel`, t
 | Health overheat/cold/dead/over voltage/failure | `statusCaution` card with the phone's own word, icon and text, "This is what Android reports" |
 | Unknown value | "Unknown" (health) or "Not reported" |
 ## Interaction and motion
-Value changes crossfade. Level ring is static (level is real); no sweep animation.
+Value changes crossfade. The cell fills once on arrival; the ripple and the fill stop when animations are off.
 ## Copy
 Units always. "Charge counter: 2,962 mAh (reported). This is the charge left, not the battery's capacity." Never "battery health 66%".
 ## Posture, flavor and ads
-- Posture: book: header + rows left, explainer right. Tabletop: level/status header above the fold, rows below. Kept on fold: scroll, expanded "About these numbers".
+- Posture: book: header + rows left, explainer right. Tabletop: title and cell above the fold, tiles below. Kept on fold: scroll, expanded "About these numbers".
 - Flavor and ads: identical in both flavors; no ad (measured values).
-- A11y: each row one focus item ("Temperature, 38 degrees Celsius, reported by phone"). Ring has text equivalent. Status never by color alone. Announce only level steps of 5% or status changes, at most every 5 s. Fold rules: `ux-flows.md` 6.3 (H5, H6) and 6.5.
+- A11y: each value one focus item ("Temperature, 38 degrees Celsius, reported by phone"); the cell is one item reading level, status and plug; the line is described with its lowest, highest and latest value. Status never by color alone. Announce only level steps of 5% or status changes, at most every 5 s. Fold rules: `ux-flows.md` 6.3 (H5, H6) and 6.5.
 ## Events
 None.
 ## Acceptance

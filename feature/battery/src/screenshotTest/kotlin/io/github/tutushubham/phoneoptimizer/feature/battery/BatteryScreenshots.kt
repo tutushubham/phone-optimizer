@@ -40,6 +40,8 @@ private val normal =
 
 private val nothing = BatteryStatus(null, null, null, null, null, null, null, null, false)
 
+private val temperatures = listOf(35.5f, 36f, 36.5f, 36.5f, 37f, 38f)
+
 @Composable
 private fun Shot(
     status: BatteryStatus? = normal,
@@ -51,13 +53,12 @@ private fun Shot(
 ) {
     val scheme = if (dark) darkColorScheme() else lightColorScheme()
     DsTheme(colorScheme = scheme, darkTheme = dark, dynamicColor = false) {
-        Surface {
-            BatteryScreen(
-                reading = status?.let { BatteryReading(it, if (it.charging == null) null else Plug.Usb) },
-                designCapacityMah = designCapacityMah,
-                info = AdaptiveInfo.of(width.dp, height.dp, fold),
-            )
-        }
+        BatteryScreen(
+            reading = status?.let { BatteryReading(it, if (it.charging == null) null else Plug.Usb) },
+            temperatures = if (status?.temperatureCelsius == null) emptyList() else temperatures,
+            designCapacityMah = designCapacityMah,
+            info = AdaptiveInfo.of(width.dp, height.dp, fold),
+        )
     }
 }
 
@@ -112,6 +113,24 @@ fun Medium() = Shot(width = 700, height = 900)
 @Preview(widthDp = 840, heightDp = 900)
 @Composable
 fun Expanded() = Shot(width = 840, height = 900)
+
+// The surface runs through the number: the hardest level to read.
+private val crossed = normal.copy(levelPercent = reported(61))
+
+@PreviewTest
+@Preview(widthDp = 360, heightDp = 420)
+@Composable
+fun SurfaceThroughNumber() = Shot(status = crossed)
+
+@PreviewTest
+@Preview(widthDp = 360, heightDp = 420, uiMode = UI_MODE_NIGHT_YES)
+@Composable
+fun SurfaceThroughNumberDark() = Shot(status = crossed, dark = true)
+
+@PreviewTest
+@Preview(widthDp = 700, heightDp = 360)
+@Composable
+fun ShortWindow() = Shot(width = 700, height = 360)
 
 // A simulated half-opened fold across the middle; 160 dpi makes one pixel one dp.
 @PreviewTest
