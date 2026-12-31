@@ -1,5 +1,6 @@
 package io.github.tutushubham.phoneoptimizer.advanced.junkscan
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -16,6 +17,7 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -27,7 +29,10 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -43,14 +48,19 @@ import io.github.tutushubham.designsystem.CardState
 import io.github.tutushubham.designsystem.ConfirmSheet
 import io.github.tutushubham.designsystem.ConfirmSheetContent
 import io.github.tutushubham.designsystem.FoldOrientation
+import io.github.tutushubham.designsystem.ScreenBackground
 import io.github.tutushubham.designsystem.SelectableGroup
 import io.github.tutushubham.designsystem.SelectableItem
 import io.github.tutushubham.designsystem.SelectableList
 import io.github.tutushubham.designsystem.StateCard
 import io.github.tutushubham.designsystem.TabletopLayout
+import io.github.tutushubham.designsystem.Treemap
+import io.github.tutushubham.designsystem.TreemapItem
+import io.github.tutushubham.designsystem.TreemapState
 import io.github.tutushubham.designsystem.TwoPane
 import io.github.tutushubham.designsystem.WidthClass
 import io.github.tutushubham.designsystem.rememberAdaptiveInfo
+import io.github.tutushubham.designsystem.rememberTreemapState
 import io.github.tutushubham.model.AccessState
 import io.github.tutushubham.safety.Preview
 import io.github.tutushubham.scan.formatBytes
@@ -58,6 +68,9 @@ import kotlinx.coroutines.delay
 
 private const val ANNOUNCE_EVERY_MILLIS = 5_000L
 internal const val READ_MILLIS = 700L
+
+/** Above this the map would be rows only, so the list is shown and there is nothing to switch to. */
+private const val MAP_MAX_FONT_SCALE = 1.3f
 
 internal class JunkScanActions(
     val onAllow: () -> Unit = {},
@@ -85,9 +98,26 @@ internal fun JunkScanScreen(
     LaunchedEffect(state.phase) { if (state.phase != Phase.Done) played = false }
     val screen = Modifier.fillMaxSize().safeDrawingPadding()
     val scroll = rememberLazyListState()
+    val map = rememberTreemapState()
+    var asList by rememberSaveable { mutableStateOf(false) }
+    // A new scan starts at the top of the map.
+    LaunchedEffect(state.phase) { if (state.phase == Phase.Scanning) while (map.zoomedIn) map.zoomOut() }
+    val canMap = LocalDensity.current.fontScale <= MAP_MAX_FONT_SCALE
+    val showMap = canMap && !asList
     val hasList = state.findings.isNotEmpty() && (state.phase == Phase.Results || state.phase == Phase.Deleting)
     val head: @Composable () -> Unit = { Head(state, played, { played = true }, Modifier.padding(16.dp)) }
-    val list: @Composable (Modifier) -> Unit = { FindingList(state, actions, scroll, it) }
+    val list: @Composable (Modifier) -> Unit = { modifier ->
+        Column(modifier) {
+            if (canMap) {
+                TextButton(onClick = { asList = !asList }, modifier = Modifier.align(Alignment.End).padding(horizontal = 8.dp)) {
+                    Text(stringResource(if (asList) R.string.junk_show_map else R.string.junk_show_list))
+                }
+            }
+            val rest = Modifier.weight(1f).fillMaxWidth()
+            if (showMap) FindingMap(state, actions, map, rest) else FindingList(state, actions, scroll, rest)
+        }
+    }
+    BackHandler(enabled = hasList && showMap && map.zoomedIn && state.preview == null) { map.zoomOut() }
     val fold = info.fold?.takeIf { it.avoid }
     val split = fold != null || info.widthClass != WidthClass.Compact
     val side: @Composable () -> Unit = {
@@ -98,56 +128,58 @@ internal fun JunkScanScreen(
                 ConfirmSheetContent(verb, summary, onConfirm, actions.onDismiss, notAffected = notAffected, undoNote = undo)
             }
         } else {
-            Controls(state, actions, pickFailed, Modifier.padding(16.dp))
+            Controls(state, actions, pickFailed, showMap, Modifier.padding(16.dp))
         }
     }
-    when {
-        fold?.orientation == FoldOrientation.Horizontal -> {
-            TabletopLayout(
-                top = head,
-                bottom = {
-                    if (hasList && state.preview == null) {
-                        Column(Modifier.fillMaxSize()) {
-                            list(Modifier.weight(1f))
+    ScreenBackground(Modifier.fillMaxSize()) {
+        when {
+            fold?.orientation == FoldOrientation.Horizontal -> {
+                TabletopLayout(
+                    top = head,
+                    bottom = {
+                        if (hasList && state.preview == null) {
+                            Column(Modifier.fillMaxSize()) {
+                                list(Modifier.weight(1f))
+                                side()
+                            }
+                        } else {
+                            Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) { side() }
+                        }
+                    },
+                    modifier = screen,
+                    info = info,
+                    scrollBottom = false,
+                )
+            }
+
+            split -> {
+                TwoPane(
+                    first = { if (hasList) list(Modifier.fillMaxSize()) else Scrolling { head() } },
+                    second = {
+                        Scrolling {
+                            if (hasList) head()
                             side()
                         }
-                    } else {
-                        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) { side() }
-                    }
-                },
-                modifier = screen,
-                info = info,
-                scrollBottom = false,
-            )
-        }
-
-        split -> {
-            TwoPane(
-                first = { if (hasList) list(Modifier.fillMaxSize()) else Scrolling { head() } },
-                second = {
-                    Scrolling {
-                        if (hasList) head()
-                        side()
-                    }
-                },
-                modifier = screen,
-                info = info,
-                scrollPanes = false,
-            )
-        }
-
-        hasList -> {
-            Column(screen) {
-                head()
-                list(Modifier.weight(1f))
-                side()
+                    },
+                    modifier = screen,
+                    info = info,
+                    scrollPanes = false,
+                )
             }
-        }
 
-        else -> {
-            Column(screen.verticalScroll(rememberScrollState())) {
-                head()
-                side()
+            hasList -> {
+                Column(screen) {
+                    head()
+                    list(Modifier.weight(1f))
+                    side()
+                }
+            }
+
+            else -> {
+                Column(screen.verticalScroll(rememberScrollState())) {
+                    head()
+                    side()
+                }
             }
         }
     }
@@ -348,19 +380,74 @@ private fun Failures(deletion: Deletion) {
 }
 
 @Composable
+private fun categoryTitles(): Map<Category, String> =
+    mapOf(
+        Category.OwnCache to stringResource(R.string.junk_category_own_cache),
+        Category.EmptyFolders to stringResource(R.string.junk_category_empty),
+        Category.TempAndLog to stringResource(R.string.junk_category_temp),
+        Category.Installers to stringResource(R.string.junk_category_installers),
+    )
+
+/** The same findings and selection as [FindingList], with area in proportion to the size the scan read. */
+@Composable
+private fun FindingMap(
+    state: JunkState,
+    actions: JunkScanActions,
+    map: TreemapState,
+    modifier: Modifier,
+) {
+    val titles = categoryTitles()
+    val resources = LocalResources.current
+    val items =
+        remember(state.findings, titles, resources) {
+            Category.entries.mapNotNull { category ->
+                val found = state.findings.filter { it.category == category }
+                if (found.isEmpty()) return@mapNotNull null
+                val bytes = found.sumOf { it.sizeBytes }
+                val folders = category == Category.EmptyFolders
+                val count = found.size
+                TreemapItem(
+                    id = category.name,
+                    label = titles.getValue(category),
+                    value = bytes.takeIf { it > 0 }?.toDouble(),
+                    valueText =
+                        if (folders) {
+                            resources.getQuantityString(R.plurals.junk_confirm_folders, count, count)
+                        } else {
+                            formatBytes(bytes)
+                        },
+                    detail = if (folders) null else resources.getQuantityString(R.plurals.junk_map_files, count, count),
+                    children =
+                        found.map {
+                            TreemapItem(
+                                id = it.key,
+                                label = it.key.removeSuffix("/").substringAfterLast('/'),
+                                value = it.sizeBytes.takeIf { size -> size > 0 }?.toDouble(),
+                                valueText = if (folders) resources.getString(R.string.junk_folder_row) else formatBytes(it.sizeBytes),
+                                detail = it.key,
+                            )
+                        },
+                )
+            }
+        }
+    // The model ignores a change while the question is open or a deletion runs, and the marks stay.
+    Treemap(
+        items = items,
+        modifier = modifier.padding(horizontal = 16.dp),
+        state = map,
+        selected = state.selected,
+        onSelectionChange = actions.onSelect,
+    )
+}
+
+@Composable
 private fun FindingList(
     state: JunkState,
     actions: JunkScanActions,
     scroll: LazyListState,
     modifier: Modifier,
 ) {
-    val titles =
-        mapOf(
-            Category.OwnCache to stringResource(R.string.junk_category_own_cache),
-            Category.EmptyFolders to stringResource(R.string.junk_category_empty),
-            Category.TempAndLog to stringResource(R.string.junk_category_temp),
-            Category.Installers to stringResource(R.string.junk_category_installers),
-        )
+    val titles = categoryTitles()
     val byKey = remember(state.findings) { state.findings.associateBy { it.key } }
     val groups =
         remember(state.findings, titles) {
@@ -394,6 +481,7 @@ private fun Controls(
     state: JunkState,
     actions: JunkScanActions,
     pickFailed: Boolean,
+    mapShown: Boolean,
     modifier: Modifier,
 ) {
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -422,6 +510,8 @@ private fun Controls(
                     )
                     Wide(R.string.junk_review, actions.onReview, enabled = state.selected.isNotEmpty())
                     WideOutlined(R.string.junk_scan_again, actions.onScan)
+                    // The list has this as its last line.
+                    if (mapShown) NotSearched(state.scanned)
                 }
             }
 

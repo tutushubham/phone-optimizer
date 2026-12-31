@@ -94,6 +94,12 @@ class JunkScanScreenTest {
     private fun scan() {
         tap("Scan")
         waitFor(Phase.Results)
+        // Most tests read paths, which every row of the list shows.
+        if (model.state.value.findings
+                .isNotEmpty()
+        ) {
+            tap("Show as list")
+        }
     }
 
     private fun tap(text: String) = compose.onNode(hasText(text) and hasClickAction()).performClick()

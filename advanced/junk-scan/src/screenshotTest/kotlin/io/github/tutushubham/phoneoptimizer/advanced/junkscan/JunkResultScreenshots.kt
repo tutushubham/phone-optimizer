@@ -16,6 +16,7 @@ import io.github.tutushubham.designsystem.AdaptiveInfo
 import io.github.tutushubham.designsystem.DsTheme
 import io.github.tutushubham.designsystem.Fold
 import io.github.tutushubham.designsystem.FoldOrientation
+import io.github.tutushubham.model.AccessState
 
 private val done =
     JunkState(
@@ -32,17 +33,41 @@ private val done =
             ),
     )
 
+private fun finding(
+    name: String,
+    category: Category,
+    megabytes: Long,
+) = Finding("/storage/emulated/0/Download/$name", category, megabytes * 1_000_000, 0)
+
+private val results =
+    JunkState(
+        access = AccessState.Granted,
+        phase = Phase.Results,
+        scanned = ScanScope.AllFiles,
+        findings =
+            listOf(
+                finding("trip-planner.apk", Category.Installers, 180),
+                finding("reader.apk", Category.Installers, 90),
+                finding("sync.log", Category.TempAndLog, 120),
+                finding("export.tmp", Category.TempAndLog, 45),
+                finding("crash.log", Category.TempAndLog, 1),
+                finding("old-exports/", Category.EmptyFolders, 0),
+            ),
+        selected = setOf("/storage/emulated/0/Download/sync.log"),
+    )
+
 @Composable
 private fun Shot(
     width: Int = 360,
     height: Int = 800,
     fold: Fold? = null,
     dark: Boolean = false,
+    state: JunkState = done,
 ) {
     val scheme = if (dark) darkColorScheme() else lightColorScheme()
     DsTheme(colorScheme = scheme, darkTheme = dark, dynamicColor = false) {
         Surface {
-            JunkScanScreen(done, JunkScanActions(), info = AdaptiveInfo.of(width.dp, height.dp, fold), resultAlreadyShown = true)
+            JunkScanScreen(state, JunkScanActions(), info = AdaptiveInfo.of(width.dp, height.dp, fold), resultAlreadyShown = true)
         }
     }
 }
@@ -78,5 +103,49 @@ fun ResultTabletop() {
         width = 700,
         height = 840,
         fold = Fold(IntRect(0, 420, 700, 420), FoldOrientation.Horizontal, halfOpened = true),
+    )
+}
+
+@PreviewTest
+@Preview(widthDp = 360, heightDp = 800)
+@Composable
+fun Map() = Shot(state = results)
+
+@PreviewTest
+@Preview(widthDp = 360, heightDp = 800, uiMode = UI_MODE_NIGHT_YES)
+@Composable
+fun MapDark() = Shot(dark = true, state = results)
+
+@PreviewTest
+@Preview(widthDp = 360, heightDp = 800, fontScale = 2f)
+@Composable
+fun MapLargeText() = Shot(state = results)
+
+@PreviewTest
+@Preview(widthDp = 360, heightDp = 800, locale = "ar")
+@Composable
+fun MapRightToLeft() {
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) { Shot(state = results) }
+}
+
+@PreviewTest
+@Preview(widthDp = 360, heightDp = 560)
+@Composable
+fun MapShort() = Shot(height = 560, state = results)
+
+@PreviewTest
+@Preview(device = "spec:width=800dp,height=640dp,dpi=160")
+@Composable
+fun MapMedium() = Shot(width = 800, height = 640, state = results)
+
+@PreviewTest
+@Preview(device = "spec:width=700dp,height=840dp,dpi=160")
+@Composable
+fun MapTabletop() {
+    Shot(
+        width = 700,
+        height = 840,
+        fold = Fold(IntRect(0, 420, 700, 420), FoldOrientation.Horizontal, halfOpened = true),
+        state = results,
     )
 }
