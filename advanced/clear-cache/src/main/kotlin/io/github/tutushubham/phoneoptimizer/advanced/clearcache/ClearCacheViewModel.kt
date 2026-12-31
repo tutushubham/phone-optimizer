@@ -13,6 +13,7 @@ import io.github.tutushubham.safety.HistoryStore
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -30,6 +31,10 @@ private const val OUTCOME = "outcome"
 private const val FREED = "freed"
 private const val OPEN = "open"
 
+// Six seconds in all.
+private const val POLL_MILLIS = 500L
+private const val POLLS = 12
+
 /**
  * One run: measure, let Android's dialog clear, measure again. [measure] is the cache Android reports for shared
  * storage, or null when it cannot be read; a free-space difference is never used (#121). Kept in [saved] because
@@ -41,6 +46,7 @@ internal class ClearCacheViewModel(
     private val measure: () -> Long?,
     private val now: () -> Instant = Instant::now,
     private val io: CoroutineDispatcher = Dispatchers.IO,
+    private val pause: suspend (Long) -> Unit = { delay(it) },
 ) : ViewModel() {
     val busy: StateFlow<Boolean> = saved.getStateFlow(BUSY, false)
     val outcome: StateFlow<String?> = saved.getStateFlow(OUTCOME, null)
@@ -73,7 +79,7 @@ internal class ClearCacheViewModel(
         // Leaving the screen must not drop the History entry of a clean that already happened.
         viewModelScope.launch(NonCancellable) {
             val before: Long? = saved[BEFORE]
-            val after = if (cleared) withContext(io) { measure() } else null
+            val after = if (cleared && before != null) settled(before) else null
             val drop = if (before != null && after != null) before - after else null
             val result =
                 when {
@@ -100,5 +106,20 @@ internal class ClearCacheViewModel(
                 // The result stays on screen; History is only a log.
             }
         }
+    }
+
+    /**
+     * Android answers its dialog before it has finished deleting, so one read right away sees the old figure.
+     * Reads until the figure has dropped below [before] and stopped moving, or for [POLLS] reads.
+     */
+    private suspend fun settled(before: Long): Long? {
+        var last = withContext(io) { measure() } ?: return null
+        repeat(POLLS) {
+            pause(POLL_MILLIS)
+            val next = withContext(io) { measure() } ?: return last
+            if (next == last && next < before) return next
+            last = next
+        }
+        return last
     }
 }

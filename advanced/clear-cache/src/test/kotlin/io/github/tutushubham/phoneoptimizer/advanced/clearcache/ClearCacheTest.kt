@@ -43,10 +43,15 @@ class ClearCacheTest {
 
     private val history = FakeHistory()
     private var cached: Long? = 0
+
+    // What the next reads return, before they settle on [cached].
+    private val readings = ArrayDeque<Long>()
     private var dialogs = 0
     private var allowed = 0
     private val saved = SavedStateHandle()
-    private val model by lazy { ClearCacheViewModel(history, saved, { cached }, { Instant.EPOCH }, Dispatchers.Unconfined) }
+    private val model by lazy { ClearCacheViewModel(history, saved, { read() }, { Instant.EPOCH }, Dispatchers.Unconfined, pause = {}) }
+
+    private fun read() = readings.removeFirstOrNull() ?: cached
 
     private fun open(access: AccessState = AccessState.Granted) {
         compose.setContent {
@@ -108,6 +113,25 @@ class ClearCacheTest {
         assertEquals(ActionStatus.Done, result.status)
         assertEquals(4_000_000L, result.measured?.value)
         assertEquals(Source.Measured, result.measured?.source)
+    }
+
+    // Android answers OK first and deletes afterwards (seen on API 35).
+    @Test
+    fun aClearStillRunningWhenAndroidAnswersIsWaitedFor() {
+        cached = 5_000_000
+        open()
+        confirm()
+        readings.addAll(listOf(5_000_000, 5_000_000, 3_000_000, 1_000_000))
+        cached = 1_000_000
+        finish(cleared = true)
+        shows("4.0 MB freed (measured)")
+        assertEquals(
+            4_000_000L,
+            history.entries.value
+                .single()
+                .result.measured
+                ?.value,
+        )
     }
 
     @Test
@@ -184,7 +208,7 @@ class ClearCacheTest {
         model.begin()
         compose.waitForIdle()
         cached = 0
-        ClearCacheViewModel(history, saved, { cached }, { Instant.EPOCH }, Dispatchers.Unconfined).finished(true)
+        ClearCacheViewModel(history, saved, { cached }, { Instant.EPOCH }, Dispatchers.Unconfined, pause = {}).finished(true)
         compose.waitForIdle()
         assertEquals(
             3_000_000L,

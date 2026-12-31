@@ -9,7 +9,7 @@ One button, no app list and no queue (#119). Access: All files access; usage acc
 | Ready | "Clear cache" opens a confirmation (cached files of other apps are removed, cannot be undone), then Android's own dialog (`ACTION_CLEAR_APP_CACHE`) |
 | Usage access off | A second action allows it; clearing works without it |
 | Running | Button disabled, indeterminate progress |
-| Done | "X freed (measured)": the drop in the shared-storage cache Android reports, never a free-space difference; "No measurable change"; or "Cleared. The amount could not be measured." |
+| Done | "X freed (measured)": the drop in the shared-storage cache Android reports, never a free-space difference, read until it settles (Android deletes after it answers, up to 6 s); "No measurable change"; or "Cleared. The amount could not be measured." |
 | Cancelled in Android's dialog | "Cancelled. Nothing was deleted." |
 | No such dialog | "This phone could not open the cache dialog." |
 
