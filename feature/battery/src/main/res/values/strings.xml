@@ -23,6 +23,8 @@
     <string name="battery_temperature">Temperature</string>
     <string name="battery_celsius">%1$s °C</string>
     <string name="battery_celsius_spoken">%1$s degrees Celsius</string>
+    <string name="battery_temperature_since">Since you opened this screen</string>
+    <string name="battery_temperature_trend">Temperature since you opened this screen, from %1$s to %2$s degrees Celsius, now %3$s</string>
     <string name="battery_voltage">Voltage</string>
     <string name="battery_millivolts">%1$s mV</string>
     <string name="battery_millivolts_spoken">%1$s millivolts</string>
