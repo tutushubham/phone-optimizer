@@ -37,3 +37,21 @@ factoryLibs.path=C:/dev/android-libs
 ```
 
 Then run `./gradlew assembleFullDebug check`, or `./gradlew installFullDebug` with the phone connected.
+
+## Sideload signing
+Only the owner holds the key. Create it once, outside any clone, and back up the file and password: without both, an installed app cannot be updated. `keytool` ships with the JDK (`bin/`) and asks for the password itself.
+
+```
+keytool -genkeypair -v -storetype PKCS12 -keystore C:/Users/<you>/keys/phone-optimizer.jks -alias phone-optimizer -keyalg RSA -keysize 4096 -validity 10000
+```
+
+Then set all four in `~/.gradle/gradle.properties`, or as environment variables:
+
+| Gradle property | Environment variable | Value |
+|---|---|---|
+| `phoneoptimizer.signing.storeFile` | `PHONEOPTIMIZER_SIGNING_STORE_FILE` | Absolute path of the keystore, `/` separators |
+| `phoneoptimizer.signing.storePassword` | `PHONEOPTIMIZER_SIGNING_STORE_PASSWORD` | Keystore password |
+| `phoneoptimizer.signing.keyAlias` | `PHONEOPTIMIZER_SIGNING_KEY_ALIAS` | `phone-optimizer` |
+| `phoneoptimizer.signing.keyPassword` | `PHONEOPTIMIZER_SIGNING_KEY_PASSWORD` | Same as the keystore password (PKCS12) |
+
+`./gradlew assembleFullRelease` then writes a signed APK to `app/build/outputs/apk/full/release/`. With none set, debug builds and CI work and the release APK is unsigned (it cannot be installed); with only some set, or a keystore path that is relative, missing or inside the repo, every build fails and says why. A release also needs a real address in `about_contact_placeholder` (the X5 gate). A phone with a debug build must have it uninstalled first, which deletes the app's data.

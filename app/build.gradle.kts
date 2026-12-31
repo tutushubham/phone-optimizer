@@ -5,6 +5,7 @@ import guards.DependencyResources
 import guards.DistributionPolicy
 import guards.ManifestGuard
 import guards.ReleaseContactGate
+import guards.SideloadSigning
 
 plugins {
     alias(libs.plugins.android.application)
@@ -30,6 +31,12 @@ val releaseContactGate =
         )
     }
 
+// The owner's keystore, read from outside the repo (README, "Sideload signing"). Null when nothing is set.
+val sideloadSigning =
+    SideloadSigning.resolve(rootDir) { property, variable ->
+        providers.gradleProperty(property).orElse(providers.environmentVariable(variable)).orNull
+    }
+
 ktlint {
     version.set(libs.versions.ktlint.get())
     android.set(true)
@@ -49,12 +56,24 @@ android {
         versionName = "0.1.0"
     }
 
+    val sideload =
+        sideloadSigning?.let { signing ->
+            signingConfigs.create("sideload") {
+                storeFile = signing.storeFile
+                storePassword = signing.storePassword
+                keyAlias = signing.keyAlias
+                keyPassword = signing.keyPassword
+            }
+        }
+
     // full: personal sideload build, offline. play: the Play-safe subset (docs/architecture.md, flavors).
     flavorDimensions += "distribution"
     productFlavors {
         listOf("full", "play").forEach { flavor ->
             create(flavor) {
                 dimension = "distribution"
+                // Sideload signs fullRelease only: debug's own signing config wins over a flavor's.
+                if (flavor == "full") signingConfig = sideload
                 val classes = distributionPolicy.list("$flavor.allowedClass").joinToString(",")
                 buildConfigField("String", "ALLOWED_DISTRIBUTION_CLASSES", "\"$classes\"")
             }
