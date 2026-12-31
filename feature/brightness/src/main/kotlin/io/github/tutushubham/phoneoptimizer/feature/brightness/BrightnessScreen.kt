@@ -137,15 +137,19 @@ internal fun BrightnessRoute(
         }
     }
 
+    // Auto and level are two writes: the phone can take one and refuse the other.
+    fun failure(before: Brightness?) = if (presets.current() == before) R.string.brightness_failed else R.string.brightness_partly
+
     fun restore() =
         whenGranted {
             scope.launch {
+                val before = presets.current()
                 val done = presets.restore()
                 read()
                 if (done) haptics.performHapticFeedback(HapticFeedbackType.Confirm)
                 snackbar.currentSnackbarData?.dismiss()
                 snackbar.showSnackbar(
-                    resources.getString(if (done) R.string.brightness_restored else R.string.brightness_failed),
+                    resources.getString(if (done) R.string.brightness_restored else failure(before)),
                 )
             }
         }
@@ -153,11 +157,12 @@ internal fun BrightnessRoute(
     fun apply(preset: Preset) =
         whenGranted {
             scope.launch {
+                val before = presets.current()
                 val previous = presets.apply(preset)
                 read()
                 snackbar.currentSnackbarData?.dismiss()
                 if (previous == null) {
-                    snackbar.showSnackbar(resources.getString(R.string.brightness_failed))
+                    snackbar.showSnackbar(resources.getString(failure(before)))
                     return@launch
                 }
                 haptics.performHapticFeedback(HapticFeedbackType.Confirm)

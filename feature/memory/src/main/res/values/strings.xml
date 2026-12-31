@@ -1,8 +1,11 @@
 <resources>
     <string name="memory_title">Memory</string>
     <string name="memory_home_missing">Not reported by this phone</string>
-    <string name="memory_header">%1$s available of %2$s (reported)</string>
-    <string name="memory_used">Used %1$s of %2$s</string>
+    <string name="memory_available_reported">available (reported)</string>
+    <string name="memory_used_label">Used</string>
+    <string name="memory_used_of">%1$s of %2$s</string>
+    <string name="memory_since">Since you opened this screen</string>
+    <string name="memory_trend">Used memory since you opened this screen, between %1$s and %2$s, now %3$s</string>
     <string name="memory_total">Total</string>
     <string name="memory_available">Available</string>
     <string name="memory_low">Low memory</string>
@@ -14,4 +17,7 @@
     <string name="memory_help_does_a">Shows the total, available and used memory as the phone reports it.</string>
     <string name="memory_help_cannot_q">What can it not do?</string>
     <string name="memory_help_cannot_a">Android manages memory; this screen only reports it. It cannot free memory.</string>
+    <string name="memory_home_of">available of %1$s (reported)</string>
+    <string name="memory_home_since">Since you opened the app</string>
+    <string name="memory_home_trend">Available memory since you opened the app, between %1$s and %2$s, now %3$s</string>
 </resources>

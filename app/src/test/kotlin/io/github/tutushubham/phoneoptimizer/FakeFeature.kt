@@ -13,6 +13,7 @@ import io.github.tutushubham.feature.DistributionClass
 import io.github.tutushubham.feature.FeatureEntry
 import io.github.tutushubham.feature.FeatureNavigator
 import io.github.tutushubham.feature.Tier
+import io.github.tutushubham.model.AccessId
 import io.github.tutushubham.model.FeatureId
 import kotlinx.serialization.Serializable
 
@@ -42,6 +43,7 @@ class FakeFeature(
     private val name: String,
     override val order: Int = 0,
     override val distributionClass: DistributionClass = DistributionClass.PS,
+    override val requiredAccess: Set<AccessId> = emptySet(),
 ) : FeatureEntry {
     override val id = FeatureId(name)
     override val title = android.R.string.untitled

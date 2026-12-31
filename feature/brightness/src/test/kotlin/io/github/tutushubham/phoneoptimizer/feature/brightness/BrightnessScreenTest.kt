@@ -20,6 +20,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.test.core.app.ApplicationProvider
 import io.github.tutushubham.device.SystemScreen
 import io.github.tutushubham.model.AccessId
+import io.github.tutushubham.safety.Safety
 import io.github.tutushubham.testing.FakeAccessProvider
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -130,6 +131,21 @@ class BrightnessScreenTest {
         compose.onNodeWithText("Restore").performClick()
 
         compose.waitUntil { level() == 163 && mode() == 1 }
+    }
+
+    @Test
+    fun aHalfAcceptedPresetIsNotReportedAsNoChange() {
+        access.granted = true
+        val phone = FakeSettings().apply { refuseLevel = true }
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val presets = BrightnessPresets(phone, SavedBrightness(context), Safety({ it !in BRIGHTNESS_KEYS }, FakeHistory()))
+        compose.setContent { BrightnessRoute(access = access, presets = presets, screens = { true }) }
+
+        tap("Set brightness to 20%")
+
+        val message = "The phone accepted only part of the change."
+        compose.waitUntil { compose.onAllNodesWithText(message, substring = true).fetchSemanticsNodes().isNotEmpty() }
+        assertEquals(Brightness(auto = false, level = 163), phone.now)
     }
 
     @Test

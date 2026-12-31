@@ -19,14 +19,31 @@ android {
     compileSdk {
         version = release(37) { minorApiLevel = 2 }
     }
-    defaultConfig { minSdk = 31 }
+    defaultConfig { minSdk = 33 }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
     buildFeatures { compose = true }
-    testOptions { unitTests.isIncludeAndroidResources = true }
+    testOptions {
+        unitTests.isIncludeAndroidResources = true
+        // Sources in src/screenshotTest; reference images change only after the owner has seen the diff.
+        @Suppress("UnstableApiUsage")
+        screenshotTests.create("screenshotTest") {
+            engineVersion =
+                libs.versions.screenshot
+                    .get()
+            targetVariants.add("debug")
+            dependencies {
+                implementation(project.dependencies.platform(libs.androidx.compose.bom))
+                implementation(libs.androidx.compose.ui.tooling)
+                implementation(libs.screenshot.validation.api)
+            }
+        }
+    }
 }
+
+tasks.matching { it.name == "check" }.configureEach { dependsOn("testDebugScreenshotTestDefaultTestSuite") }
 
 dependencies {
     implementation(libs.factory.device)

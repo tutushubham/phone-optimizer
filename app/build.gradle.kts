@@ -50,7 +50,7 @@ android {
 
     defaultConfig {
         applicationId = "io.github.tutushubham.phoneoptimizer"
-        minSdk = 31
+        minSdk = 33
         targetSdk = 36
         versionCode = 1
         versionName = "0.1.0"
@@ -118,6 +118,8 @@ tasks.matching { it.name == "check" }.configureEach { dependsOn("testFullDebugSc
 
 dependencies {
     implementation(libs.factory.designsystem)
+    implementation(libs.factory.disclosure)
+    implementation(libs.factory.device)
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.compose.ui)
     implementation(libs.androidx.compose.material3)
@@ -125,13 +127,20 @@ dependencies {
     implementation(libs.factory.feature.api)
     implementation(libs.factory.settings)
     implementation(libs.factory.access)
+    implementation(libs.factory.safety)
+    implementation(libs.factory.scan)
     implementation(project(":feature:shortcuts"))
     implementation(project(":feature:memory"))
     implementation(project(":feature:battery"))
-    implementation(project(":feature:cache-helper"))
+    // F4: full asks Android to clear (advanced:clear-cache); play keeps the guided walk.
+    "playImplementation"(project(":feature:cache-helper"))
     implementation(project(":feature:widget"))
     // O3: "fullImplementation" here drops F5 and WRITE_SETTINGS from play.
     implementation(project(":feature:brightness"))
+    "fullImplementation"(project(":advanced:restricted-access"))
+    "fullImplementation"(project(":advanced:clear-cache"))
+    "fullImplementation"(project(":advanced:junk-scan"))
+    "fullImplementation"(project(":advanced:large-files"))
     implementation(libs.androidx.lifecycle.viewmodel.navigation3)
     implementation(libs.androidx.navigation3.runtime)
     implementation(libs.androidx.navigation3.ui)

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="clear_title">Clear cache</string>
+    <string name="clear_heading">Other apps\' temporary files</string>
+    <string name="clear_reach">Android deletes the cached files other apps keep in shared storage. Each app\'s private cache is not touched.</string>
+    <string name="clear_button">Clear cache</string>
+    <string name="clear_allow">Allow all files access</string>
+    <string name="clear_allow_usage">Allow usage access to measure what is freed</string>
+    <string name="clear_confirm_title">Clear other apps\' cache?</string>
+    <string name="clear_confirm_body">This removes cached files of other apps from shared storage. It cannot be undone. Android asks you once more.</string>
+    <string name="clear_confirm">Continue</string>
+    <string name="clear_cancel">Cancel</string>
+    <string name="clear_freed">%1$s freed (measured)</string>
+    <string name="clear_unchanged">No measurable change</string>
+    <string name="clear_unmeasured">Cleared. The amount could not be measured.</string>
+    <string name="clear_cancelled">Cancelled. Nothing was deleted.</string>
+    <string name="clear_unavailable">This phone could not open the cache dialog.</string>
+    <string name="clear_usage_title">Measure what is freed</string>
+    <string name="cache_disclosure_body">Phone Optimizer asks for \"Usage access\" to read how much cache Android reports before and after clearing. It does not read which apps you use or when.</string>
+    <string name="clear_usage_accept">Continue</string>
+    <string name="clear_usage_decline">Not now</string>
+    <string name="clear_usage_settings_note">Turn the access on in system settings.</string>
+    <string name="clear_usage_settings">Open settings</string>
+    <string name="clear_help_does_q">What does it do?</string>
+    <string name="clear_help_does_a">Asks Android to delete the cached files other apps keep in shared storage. You confirm in the app and again in Android.</string>
+    <string name="clear_help_cannot_q">What can it not do?</string>
+    <string name="clear_help_cannot_a">It cannot clear the private cache inside each app, so it frees less than the total cache Settings shows.</string>
+</resources>

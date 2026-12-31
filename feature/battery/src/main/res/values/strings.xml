@@ -60,4 +60,6 @@
     <string name="battery_help_does_a">Shows the battery level, status and temperature as the phone reports them.</string>
     <string name="battery_help_cannot_q">What can it not do?</string>
     <string name="battery_help_cannot_a">It shows only what the phone reports; a value the phone does not report is shown as not reported.</string>
+    <string name="battery_home_since">Since you opened the app</string>
+    <string name="battery_home_trend">Battery level since you opened the app, from %1$d percent to %2$d percent</string>
 </resources>

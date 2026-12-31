@@ -17,7 +17,6 @@ import dagger.multibindings.IntoSet
 import io.github.tutushubham.feature.FeatureEntry
 import io.github.tutushubham.phoneoptimizer.feature.battery.BatteryModule
 import io.github.tutushubham.phoneoptimizer.feature.brightness.BrightnessModule
-import io.github.tutushubham.phoneoptimizer.feature.cachehelper.CacheHelperModule
 import io.github.tutushubham.phoneoptimizer.feature.memory.MemoryModule
 import io.github.tutushubham.phoneoptimizer.feature.shortcuts.ShortcutsModule
 import org.junit.Assert.assertEquals
@@ -31,9 +30,17 @@ import org.robolectric.annotation.Config
 
 /** The shell through MainActivity and the real Hilt graph, with features contributed to the Hilt set. */
 @HiltAndroidTest
-@UninstallModules(ShortcutsModule::class, MemoryModule::class, BatteryModule::class, CacheHelperModule::class, BrightnessModule::class)
+@UninstallModules(
+    ShortcutsModule::class,
+    MemoryModule::class,
+    BatteryModule::class,
+    CacheFeatureModule::class,
+    BrightnessModule::class,
+    FlavorFeatureModule::class,
+    LargeFilesFeatureModule::class,
+)
 @RunWith(RobolectricTestRunner::class)
-@Config(application = HiltTestApplication::class)
+@Config(application = HiltTestApplication::class, qualifiers = "h1600dp")
 class ShellTest {
     // Installed only for this test class: two features, contributed out of their home order.
     @Module

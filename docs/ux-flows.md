@@ -116,11 +116,11 @@ flowchart LR
 - **Confirm:** a `ConfirmSheet` states verb + count + size ("Delete 12 files, 48 MB"), what is not affected, and whether undo exists. The confirm button repeats the verb. No pre-ticked "don't ask again". No countdown. The action button is not at the same spot as the cancel button's previous position (avoids accidental double tap).
 - **Progress:** determinate where counts are known, with Cancel; screen stays usable; no fake sweep.
 - **Undo:** Photos/videos use trash where available (`createTrashRequest`, Android 11+) with Snackbar "Moved 4 items to trash. Undo" and the system's trash retention stated as "about 30 days" (device-dependent). Cache clear and force stop cannot be undone: the sheet says so and force stop says "Apps may restart on their own".
-- **Result:** "Freed 312 MB (measured)" = measured before/after free space for that storage volume; if the measured number is 0 or negative (other writes occurred), the screen says "No measurable change" rather than the sum of estimates. Partial failures listed.
+- **Result:** "Freed 312 MB (measured)" = the summed size of the files actually deleted, never a change in the volume's free space, which other apps also alter. Partial failures listed.
 - **History (X10):** every action logs what, when, how many, result, locally only. Keep last 200 entries or 90 days. Clear history is a Settings action with confirm. Screen: `screens/history.md`.
 
 ## 6. Adaptive layouts, foldable postures and hinge rules
-Mechanism notes follow the official `adaptive` skill and the Android docs "Make your app fold aware"; exact Compose symbols and versions are for the Engineer to confirm. The spec is mechanism-neutral: what the user sees and what state survives. Foldable behavior is not verified on a device until an emulator or a real foldable is used (the emulator needs owner approval); see 6.6.
+Mechanism notes follow the official `adaptive` skill and the Android docs "Make your app fold aware"; exact Compose symbols and versions are for the Engineer to confirm. The spec is mechanism-neutral: what the user sees and what state survives. Foldable behavior is checked on an emulator (`testing-strategy.md`, T5) and is not verified on a real foldable; see 6.6.
 
 ### 6.1 Terms
 Width class: Compact < 600dp, Medium 600-839dp, Expanded >= 840dp. Height class: Compact < 480dp, Medium 480-899dp, Expanded >= 900dp. Posture comes from the window's `FoldingFeature` (state FLAT or HALF_OPENED, orientation HORIZONTAL or VERTICAL, occlusionType NONE or FULL, `isSeparating`, `bounds`); the hinge angle is not exposed.
@@ -182,7 +182,7 @@ Rule: anything the user did or is waiting on survives a fold/unfold, a cover/inn
 | Cache helper | selection, search text, sort, scroll, queue running flag, queue position, which apps were done or skipped | selection, queue position and done set (the user leaves for system screens during the queue) |
 | Brightness | a refused grant | previous brightness and mode (F5.2 already persists) |
 | Photo finder (`full`) | mode, scan progress (scan continues, not restarted), open group, compare index, keep/remove choices, open ConfirmSheet | mode, choices; an interrupted scan restarts with a note |
-| Large files, Junk scan, Batch cache clear, Stop apps (`full`) | selection, expanded categories, scroll, scan progress, open ConfirmSheet; an action in flight keeps running and the result screen is restored | selection; the result is in History (X10) |
+| Large files, Junk scan, Batch cache clear, Stop apps (`full`) | selection, expanded categories, scroll, scan progress, open ConfirmSheet; an action in flight keeps running and the result screen is restored | none: Junk scan and Large files start over, so nothing is deleted from an old selection; the result of a finished action is in History (X10) |
 | History | scroll, filter chips, selected entry | filter, selected entry |
 | Settings, Permission manager, Help | open section or entry, scroll | open section or entry |
 | Onboarding | current page, per-card state shown (re-read from system) | current page |
@@ -191,7 +191,7 @@ Rule: anything the user did or is waiting on survives a fold/unfold, a cover/inn
 A11y on continuity: TalkBack focus returns to the same logical element after a layout change; a layout change is not announced; selection state is announced as before.
 
 ### 6.6 Verification tiers
-| Tier | Now (A063, no foldable) | Later (emulator, needs owner approval) | Later (real foldable, owner has none yet) |
+| Tier | Now (A063, no foldable) | Emulator, foldable profile | Later (real foldable, owner has none yet) |
 |---|---|---|---|
 | Layout per posture and size | Compose previews and screenshot tests at 360, 411, 600, 840dp wide, font scale 1.0/1.3/2.0, light/dark; posture and fold bounds injected through a fake folding-feature provider; the catalog app's fold simulator (design-system.md 12) | foldable AVD with posture and hinge controls: book, tabletop, flat, cover/inner switch | real hinge, crease, cover display, ergonomics |
 | State continuity | instrumented test that recreates the activity per screen (FD3) | fold/unfold with the app running, mid-queue and mid-scan | same, plus real use |

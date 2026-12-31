@@ -32,13 +32,19 @@ Story: one tap to the system screens that save power.
 - F3.3 Widget survives reboot and app update. AC: M.
 - Permissions: none. Denied: n/a.
 
-## F4 Guided cache helper (Wave A, L0 plus optional usage access)
-Story: reduce the tapping when clearing caches app by app.
+## F4 Cache (Wave A)
+Story: clear cache with as little tapping as the phone allows.
+In `full` (All files access; usage access optional):
+- F4.5 One "Clear cache" action opens Android's `ACTION_CLEAR_APP_CACHE` dialog, only after a confirmation in the app that says cached files of other apps are removed. AC: no dialog without it (U).
+- F4.6 Freed space is the measured drop in the shared-storage cache Android reports, never a free-space difference; without usage access it is "not measured". No promise of clearing all caches. AC: (U), copy review.
+- F4.7 One History entry per run. AC: (U).
+
+In `play`, the guided helper (L0 plus optional usage access):
 - F4.1 Lists apps (launchable apps via launcher-intent query; no `QUERY_ALL_PACKAGES` in Wave A). AC: list matches the launcher on A063 (M).
 - F4.2 Shows cache size per app only if available (usage access + storage stats); otherwise lists apps without sizes. AC: no size shown when unavailable (U). [spike]
 - F4.3 Select apps, then a guided queue opens each app's App Info screen one by one with a "Next" action. AC: queue order respects selection; back/skip works (I, M).
 - F4.4 Copy states honestly: "Opens each app's storage screen. You tap Clear cache." AC: copy review.
-- Permissions: usage access (special, optional). Denied: list without sizes; queue still works.
+- Permissions (`play`): usage access (special, optional). Denied: list without sizes; queue still works.
 
 ## F5 Brightness presets (Wave A, L1)
 - F5.1 Preset buttons: auto-brightness off, brightness 20 %, restore previous values. AC: values set and restored on A063 (M, U for mapping 20 % to the 1..255 range).
@@ -110,7 +116,8 @@ Classes: **PS** Play-safe (no restricted permission, expected to pass review); *
 | F1 battery health | PS | public BatteryManager, no permission | yes |
 | F2 shortcuts (deep links) | PS | no permission | yes |
 | F3 widget (status/shortcuts) | PS | no permission | yes, no Wave B actions |
-| F4 guided cache helper (launcher-intent query) | PS | no QUERY_ALL_PACKAGES; usage access optional | yes (treat sizes as optional) |
+| F4 guided cache helper (launcher-intent query), `play` | PS | no QUERY_ALL_PACKAGES; usage access optional | yes (treat sizes as optional) |
+| F4 clear cache (Android's dialog), `full` | PP | MANAGE_EXTERNAL_STORAGE | no |
 | F5 brightness presets (WRITE_SETTINGS) | PS | user-granted special permission | yes, removable (declaration check open) |
 | F6 memory info | PS | no permission | yes |
 | F10 photo finder, picker mode | PS | Photo Picker, no broad permission | yes |
@@ -129,7 +136,7 @@ Classes: **PS** Play-safe (no restricted permission, expected to pass review); *
 - D5 The classification table is kept up to date when a feature or permission is added; a feature with no class fails CI. AC: registry test (U).
 
 ## L Libraries first
-- L1 Each reusable module is an independently consumable library with its own version, public API vs internal split, and a README of its contract. AC: a sample app depends on the module without the pilot (I).
+- L1 Each reusable module is an independently consumable library with its own artifact, public API vs internal split, and a README of its contract. AC: a sample app depends on the module without the pilot (I).
 - L2 Each module has its own unit and UI tests and passes them standalone in CI, before the pilot uses it. AC: standalone CI job per module (I).
 - L3 Modules are small and driven by feature needs; no module without a consumer in the pilot's first waves. AC: review against the build plan.
 - L4 Defects found through the pilot are fixed in the module with a regression test in the module, not patched in the app. AC: PR checklist plus a module test per fix.
@@ -142,7 +149,7 @@ Classes: **PS** Play-safe (no restricted permission, expected to pass review); *
 - FD3 State continuity across fold/unfold and rotation: selection, scroll position, in-progress scan, open dialog survive configuration and posture change. AC: instrumented test recreating the activity (I) and manual check on the emulator or foldable later (M).
 - FD4 Nothing is placed across the hinge/fold area; essential controls stay reachable in every posture. AC: design spec review plus screenshots with a simulated fold (U).
 - FD5 Ad slots (section AD) adapt to posture and width without shifting controls. AC: screenshots (U).
-- FD6 Test plan: previews, screenshot tests and window-size tests on A063 now; later an emulator (needs owner approval to install) and a real foldable. The plan lists what each tier cannot cover. AC: plan in `testing-strategy.md` (owner of the doc: QA/Architect); tiers in `architecture.md` 7.2.
+- FD6 Test plan: previews, screenshot tests and window-size tests on A063, and an emulator with a foldable profile; later a real foldable. The plan lists what each tier cannot cover. AC: plan in `testing-strategy.md` (owner of the doc: QA/Architect); tiers in `architecture.md` 7.2.
 
 ## AD Ads-ready
 Applies to the `play` flavor; `full` shows no ads and has no ad code path.

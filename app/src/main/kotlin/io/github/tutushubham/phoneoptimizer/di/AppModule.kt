@@ -9,6 +9,7 @@ import dagger.hilt.components.SingletonComponent
 import io.github.tutushubham.access.AccessManager
 import io.github.tutushubham.access.usageAccess
 import io.github.tutushubham.access.writeSettingsAccess
+import io.github.tutushubham.phoneoptimizer.FlavorAccess
 import io.github.tutushubham.prefs.SettingsRepository
 import javax.inject.Singleton
 
@@ -22,10 +23,13 @@ object AppModule {
         @ApplicationContext context: Context,
     ): SettingsRepository = SettingsRepository(context)
 
-    /** Display settings and usage access: the two the features here ask for. A manifest without the permission reads as unavailable. */
+    /** Display settings and usage access for the features here, plus the flavor's own. A manifest without the permission reads as unavailable. */
     @Provides
     @Singleton
     fun accessManager(
         @ApplicationContext context: Context,
-    ): AccessManager = AccessManager(listOf(writeSettingsAccess(context), usageAccess(context)))
+    ): AccessManager =
+        AccessManager(
+            listOf(writeSettingsAccess(context), usageAccess(context)) + FlavorAccess.providers(context),
+        )
 }

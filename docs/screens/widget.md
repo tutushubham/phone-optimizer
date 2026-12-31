@@ -4,7 +4,7 @@ Req: F3.1-F3.3 | Access: L0 | Surface: Jetpack Glance app widget
 Battery level/status at a glance plus shortcut buttons: Battery saver screen, Display settings, Open app. No "boost" or "clean" control.
 ## Layout
 - Resizable, default 4x2 cells; min 2x1. 4x2: level, then `<state> · <temperature>` and `Updated <time>`, row of 3 icon buttons with labels. 2x1: level, state line, one button (Open app). 4x1: level and 3 icon-only buttons (no state or time). The layout is widgetkit's `StatusWidgetContent`; large text drops lines, then labels, before buttons.
-- Colors follow wallpaper (dynamic color, Android 12+) with a static fallback; rounded corners from system widget radius; text from system font scale.
+- Colors follow the app palette, or the wallpaper when "Use wallpaper colors" is on; rounded corners from system widget radius; text from system font scale.
 - Wave B actions may be added only when the feature is available and L2 is active (F3.2). Default: none.
 ## States
 | State | Behavior |

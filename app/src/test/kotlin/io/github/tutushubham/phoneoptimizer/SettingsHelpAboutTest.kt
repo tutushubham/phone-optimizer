@@ -2,6 +2,7 @@ package io.github.tutushubham.phoneoptimizer
 
 import android.content.pm.PackageManager
 import androidx.activity.ComponentActivity
+import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.clickable
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -27,6 +28,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import androidx.test.core.app.ApplicationProvider
@@ -41,7 +43,6 @@ import io.github.tutushubham.model.AccessId
 import io.github.tutushubham.model.AccessState
 import io.github.tutushubham.model.FeatureId
 import io.github.tutushubham.phoneoptimizer.feature.brightness.BrightnessFeature
-import io.github.tutushubham.phoneoptimizer.feature.cachehelper.CacheHelperFeature
 import io.github.tutushubham.prefs.SettingsRepository
 import io.github.tutushubham.prefs.ThemeMode
 import io.github.tutushubham.settings.License
@@ -139,7 +140,19 @@ class SettingsHelpAboutTest {
         launch(InMemorySettingsRepository())
         tapButton("Settings")
 
-        listOf("Appearance", "Theme", "Feedback", "Haptics", "Sound", "Access", "Permission manager", "Info", "Help", "About").forEach {
+        listOf(
+            "Appearance",
+            "Theme",
+            "Use wallpaper colors",
+            "Feedback",
+            "Haptics",
+            "Sound",
+            "Access",
+            "Permission manager",
+            "Info",
+            "Help",
+            "About",
+        ).forEach {
             rule.onNodeWithText(it).assertExists()
         }
         // Granted: the usage fake; not granted: the display settings fake.
@@ -170,6 +183,37 @@ class SettingsHelpAboutTest {
         rule.onNodeWithText("Dark true").assertExists()
         tapButton("Settings")
         rule.onNodeWithText("Dark").assertExists()
+    }
+
+    private fun assertSystemBarIcons(dark: Boolean) =
+        rule.runOnIdle {
+            val bars = WindowInsetsControllerCompat(rule.activity.window, rule.activity.window.decorView)
+            // "Light bars" means dark icons, readable only on a light theme.
+            assertEquals(!dark, bars.isAppearanceLightStatusBars)
+            assertEquals(!dark, bars.isAppearanceLightNavigationBars)
+        }
+
+    private fun launchTheme(mode: ThemeMode) {
+        val stored =
+            io.github.tutushubham.prefs
+                .Settings(themeMode = mode)
+        // As MainActivity does: the bars start out following the system.
+        rule.runOnUiThread { rule.activity.enableEdgeToEdge() }
+        launch(InMemorySettingsRepository(stored), stored)
+    }
+
+    @Test
+    @Config(qualifiers = "+notnight")
+    fun aDarkThemeOnALightSystemHasLightSystemBarIcons() {
+        launchTheme(ThemeMode.Dark)
+        assertSystemBarIcons(dark = true)
+    }
+
+    @Test
+    @Config(qualifiers = "+night")
+    fun aLightThemeOnADarkSystemHasDarkSystemBarIcons() {
+        launchTheme(ThemeMode.Light)
+        assertSystemBarIcons(dark = false)
     }
 
     @Test
@@ -229,9 +273,9 @@ class SettingsHelpAboutTest {
     // The real features' own declarations, not the probe's.
     @Test
     fun permissionManagerNamesTheRealFeatureThatUsesEachAccess() {
-        rule.setContent { PermissionsScreen(access, FeatureRegistry(listOf(CacheHelperFeature(), BrightnessFeature()))) }
+        rule.setContent { PermissionsScreen(access, FeatureRegistry(listOf(CacheFeature(), BrightnessFeature()))) }
 
-        listOf(CacheHelperFeature(), BrightnessFeature()).forEach {
+        listOf(CacheFeature(), BrightnessFeature()).forEach {
             rule.onNodeWithText("Used by: ${context.getString(it.title)}").assertExists()
         }
         rule.onNodeWithText("No feature in this build uses it").assertDoesNotExist()
@@ -309,7 +353,7 @@ class SettingsHelpAboutTest {
     }
 
     private fun androidx.compose.ui.test.junit4.AndroidComposeTestRule<*, *>.onAllFlavorLine() =
-        onAllNodes(hasText("Advanced tools: not included")).fetchSemanticsNodes().isNotEmpty()
+        onAllNodes(hasText("Advanced tools: included")).fetchSemanticsNodes().isNotEmpty()
 
     // X8: the text on screen is true of this flavor's merged manifest.
     @Test

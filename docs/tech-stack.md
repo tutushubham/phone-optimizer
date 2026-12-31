@@ -18,14 +18,14 @@ Status: the owner approved the layout and the plan. Versions checked 2026-11-27 
 | Elevated access | Shizuku API client (`dev.rikka.shizuku:api` + `provider`) | 13.1.5 (Maven Central) | app (`advanced:elevated`), spike first | See vetting below. Spike-only approval given 2026-11-27 |
 | Ads | **No SDK now.** `ads-api`/`ads-ui`/`ads-fake` contracts and providers. Later `ads-admob` library: AdMob SDK + User Messaging Platform (UMP) for consent | not chosen | libs; app `playImplementation` later | Vet licence, size and privacy before adding; AdMob account needed; PRD non-goal until then |
 | Billing | **None.** `Entitlements` no-op in `feature-api` | | libs | Billing module only when a paywall exists |
-| SDKs | compileSdk 37.2 (template), **targetSdk 36**, **minSdk 31** (approved 2026-11-27) | | both | Material You dynamic color, no legacy branches; `EXTRA_CYCLE_COUNT` is API 34, guard it |
+| SDKs | compileSdk 37.2 (template), **targetSdk 36**, **minSdk 33** (Android 12 dropped, owner 2026-12-25) | | both | Material You dynamic color, no legacy branches; `EXTRA_CYCLE_COUNT` is API 34, guard it |
 | Build | Gradle 9.9.2, AGP 9.5.3, version catalog, `build-logic` convention plugins in each repo (libraries: library, compose, publish, explicit API, test; app: app, feature, hilt, test, distribution guards) | | both | Standard "Now in Android" pattern. Kotlin `explicitApi()` on all libraries |
 | Flavors | dimension `distribution`: `full` and `play` (`architecture.md` section 5) | | app | D1-D5; libraries have no flavors |
 
 ## Library publishing
 | Topic | Choice | Notes |
 |---|---|---|
-| Publishing plugin | Gradle `maven-publish` (built in), AGP `singleVariant` publishing; tag `<module>/vX.Y.Z` triggers the release workflow | No new tooling |
+| Publishing plugin | Gradle `maven-publish` (built in), AGP `singleVariant` publishing; tag `vX.Y.Z` triggers the release workflow for every module | No new tooling |
 | ABI check | Kotlin Gradle plugin ABI validation (built in): `model` now; Android libraries from 1.0 | With AGP built-in Kotlin it produces no dump for Android libraries |
 | Standalone test | Per-module CI job, `catalog` sample app, screenshot gallery | `architecture.md` 2.5 |
 
@@ -37,7 +37,7 @@ Status: the owner approved the layout and the plan. Versions checked 2026-11-27 
 | Compose UI + adaptive on JVM | Robolectric + `compose-ui-test-junit4` with `@Config(qualifiers=...)`, `window-testing` (`FoldingFeature` test factories; its publisher rule delivers nothing under Robolectric) (Apache-2.0, vet at first use) | Runs without emulator; size qualifiers and injected `AdaptiveInfo` |
 | Screenshot tests | **Compose Preview Screenshot Testing (official)** 0.0.1-alpha17, AGP test suite | Chosen in LIB-2; applied to apps only (`catalog`, app features) |
 | Preview rendering | `android preview list/render` (Android CLI; PNG without a device or IDE) | Always `--no-metrics` |
-| Instrumented | AndroidX Test + Compose UI test on the physical A063 (adb, USB) | Emulator only for foldable verification (owner approval, about 1-2 GB) |
+| Instrumented | AndroidX Test + Compose UI test on the physical A063 (adb, USB) | Or on the emulator (`testing-strategy.md`, T5) |
 | CI | GitHub Actions, one workflow per repo: `build test lint ktlintCheck` (libraries: per-module matrix; app: `full` and `play`) plus the guards in `architecture.md` section 8 | Same as template |
 
 ## Official Android skills per repo (candidates: install each when first needed and read its SKILL.md once; each repo's `docs/tech-stack.md` records what is installed)

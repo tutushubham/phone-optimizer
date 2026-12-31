@@ -5,10 +5,10 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Card
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -25,6 +25,8 @@ import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
 import io.github.tutushubham.designsystem.DsTokens
+import io.github.tutushubham.designsystem.Sparkline
+import io.github.tutushubham.designsystem.Tile
 import io.github.tutushubham.device.BatteryHealth
 import io.github.tutushubham.device.BatteryStatus
 import io.github.tutushubham.device.ChargingState
@@ -35,17 +37,17 @@ internal const val CHARGING_ICON = "battery-charging-icon"
 @Composable
 internal fun BatteryHomeCard(
     reading: BatteryReading?,
+    levels: List<Float?> = emptyList(),
     onOpen: () -> Unit,
 ) {
     Box {
-        Card(onClick = onOpen, modifier = Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.large) {
-            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(stringResource(R.string.battery_title), style = MaterialTheme.typography.titleMedium)
-                if (reading == null) {
-                    Text(stringResource(R.string.battery_reading), style = MaterialTheme.typography.titleLarge)
-                } else {
-                    Values(reading.status)
-                }
+        Tile(modifier = Modifier.fillMaxWidth().fillMaxHeight(), onClick = onOpen) {
+            Text(stringResource(R.string.battery_title), style = MaterialTheme.typography.titleMedium)
+            if (reading == null) {
+                Text(stringResource(R.string.battery_reading), style = MaterialTheme.typography.titleLarge)
+            } else {
+                Values(reading.status)
+                Levels(levels)
             }
         }
         if (reading != null) Announcement(reading.status)
@@ -58,7 +60,7 @@ private fun Values(status: BatteryStatus) {
         if (it == null) {
             Text(stringResource(R.string.battery_home_missing), style = MaterialTheme.typography.titleLarge)
         } else {
-            Text(stringResource(R.string.battery_level, it), style = MaterialTheme.typography.displaySmall)
+            Text(stringResource(R.string.battery_level, it), style = DsTokens.numbers.large)
         }
     }
     StatusLine(status)
@@ -68,13 +70,27 @@ private fun Values(status: BatteryStatus) {
     if (status.health == BatteryHealth.Overheat) Hot()
 }
 
+// Drawn only once there is something to compare: one reading is not a trend.
+@Composable
+private fun Levels(levels: List<Float?>) {
+    val seen = levels.filterNotNull()
+    if (seen.size < 2) return
+    Sparkline(
+        levels,
+        contentDescription = stringResource(R.string.battery_home_trend, seen.first().toInt(), seen.last().toInt()),
+        color = MaterialTheme.colorScheme.tertiary,
+    )
+    Text(stringResource(R.string.battery_home_since), style = MaterialTheme.typography.labelSmall)
+}
+
 @Composable
 private fun StatusLine(status: BatteryStatus) {
     val locale = LocalConfiguration.current.locales[0]
     val charging = statusText(status.charging)
     val degrees = status.temperatureCelsius?.value?.let { String.format(locale, "%.1f", it) }
     val missing = stringResource(R.string.battery_home_no_temperature)
-    val shown = degrees?.let { stringResource(R.string.battery_celsius, it) } ?: missing
+    // A half-width tile wraps the line: the number keeps its unit.
+    val shown = degrees?.let { stringResource(R.string.battery_celsius, it).replace(' ', '\u00a0') } ?: missing
     val spoken = degrees?.let { stringResource(R.string.battery_celsius_spoken, it) } ?: missing
     val line = stringResource(R.string.battery_home_status, charging, shown)
     val words = stringResource(R.string.battery_home_status, charging, spoken)

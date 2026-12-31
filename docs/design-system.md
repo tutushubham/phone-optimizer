@@ -16,7 +16,7 @@ Sources (accessed 2026-11-27):
 | Still experimental in 1.5.0 | `LoadingIndicator`, `ContainedLoadingIndicator`, `MaterialShapes` (+ `toShape`/`toPath`), `AppBarWithSearch`, `carouselParallaxScrollEffect`, standalone static `BottomSheet` |
 | Opt-in annotation | `Material3ExpressiveApi` (no `OptIn` needed) since 1.5.0-alpha18; remaining experimental APIs still need `ExperimentalMaterial3Api` / `ExperimentalMaterial3ExpressiveApi` opt-in |
 | Adaptive library | `material3-adaptive` stable **1.3.0**; latest alpha 1.4.0-alpha03 (2026-10-07). `material3-window-size-class` 1.5.0 |
-| Dynamic color | Android 12+; `dynamicLightColorScheme/dynamicDarkColorScheme`; fall back to static light/dark scheme |
+| Dynamic color | `dynamicLightColorScheme/dynamicDarkColorScheme`; fall back to static light/dark scheme |
 | Docs statement | "M3 Expressive complements the Android 16 visual style"; the device is Android 15, so system UI will not match Expressive and the app carries the style itself |
 
 **Verdict:** Material 3 Expressive is usable in production Compose as of 1.5.0 stable. Core theming, motion scheme and the buttons/toolbar components are stable; a few visuals are still experimental.
@@ -34,9 +34,9 @@ Sources (accessed 2026-11-27):
 Version rule: pin the exact Material3 version in `tech-stack.md` (Architect). Use 1.5.0; a 1.4.x pin is acceptable but loses the expressive APIs.
 
 ## 2. Color
-- **Dynamic color** (Android 12+, device is API 35): default ON, from the wallpaper. Settings toggle "Use wallpaper colors" (an extension of X3).
-- **Static fallback** (API under 31, or toggle off): original scheme generated from the seed colors below with Material Theme Builder (https://material-foundation.github.io/material-theme-builder/, a web tool, no dependency). Light and dark both defined. Full tonal roles are produced at build time; the Engineer pastes generated roles, the Designer then checks the contrast table.
-- Seeds: primary `#2F6F73` (deep teal), secondary `#5B6B6C` (slate), tertiary `#8A5A44` (clay), error from M3 default. Neutral surface roles from the generator.
+- **App palette is the default** (the static scheme below). **Wallpaper colors** (dynamic color) are opt-in through the Settings switch "Use wallpaper colors" (an extension of X3).
+- **App scheme:** generated from the seed colors below with Material Theme Builder (https://material-foundation.github.io/material-theme-builder/, a web tool, no dependency). Light and dark both defined, with the same layout. Full tonal roles are produced at build time; the Engineer pastes generated roles, the Designer then checks the contrast table.
+- Seeds: primary `#2F6F73` (deep teal), secondary `#5E4FA8` (violet), tertiary `#9A4F12` (clay), error from M3 default. Neutral surface roles from the generator. The roles in `Theme.kt` are set by hand from these seeds and their contrast is tested; in dark the accents are light (teal, violet, orange) on a near-black teal. Home's rings are primary (storage), secondary (memory) and tertiary (battery).
 - Rule: use role pairs only (on-primary on primary, on-container on container). No hard-coded hex in feature code.
 - **Status colors (custom, 3 roles, each with on-color and container):** `statusOk`, `statusCaution`, `statusBlocked`. Always paired with an icon and a text label (never color alone). In dynamic mode they are fixed harmonized hues, not wallpaper-derived. Contrast must be at least 4.5:1 text, 3:1 icon, checked in both themes.
 - Dark: system/light/dark setting (X3); default follows system. No true-black option.
@@ -57,11 +57,20 @@ Version rule: pin the exact Material3 version in `tech-stack.md` (Architect). Us
 ## 5. Motion
 - Use `MaterialTheme.motionScheme` (expressive scheme): spatial specs (spring) for size/position changes, effects specs for color/alpha.
 - Allowed motion: shared-axis/fade between screens, list item placement, progress changes, expanding a card to detail, completion check morph (single, under 400 ms).
-- Forbidden: looping decorative animation, fake scanning sweeps, counters that count up to a number that is already known, anything implying work that is not happening.
+- Forbidden: looping decorative animation, fake scanning sweeps, counters that count up to a number that is already known, anything implying work that is not happening. A loop is allowed only while the state it shows is live (the battery surface while charging) and stops with it.
+- Gauges and charts fill once on arrival. After a real delete, the deleted tiles shrink into the measured result, once.
 - Reduced motion (A5): when system animation scale is 0 (Developer options or Remove animations), replace spring/slide with instant or 100 ms fade; progress still updates.
 - Progress honesty: determinate bar only when real counts exist ("Checked 1,200 of 5,000 photos"); otherwise indeterminate with a text of what is being read. Never an animated percentage that is not tied to counts.
 
-## 6. Haptics and sound (X7)
+## 5a. Visual language: living instrument
+Agreed by the owner 2026-12-24; mockups in `design/directions.png`, research in `research/design-2026.md`.
+- The chart is the screen: each main screen has one hero visual with a large thin number (tabular figures), then contained tiles. Dark: deep teal gradient background and luminous accents; light: the same layout.
+- **Honest visuals:** every area, angle and height is a reported or measured number. Missing data draws nothing and says "Not reported". No score.
+- Charts over time cover only what the app saw while open ("since you opened this screen"); no background collection.
+- Charts are Compose `Canvas` components in the library (ring gauge, sparkline, bar chart, treemap, fill cell); no chart dependency, no image or font assets.
+- Each chart is one focus stop with a spoken summary and keeps its labels; the storage map also has a list view; at 200% text gauges give way to rows.
+
+## 6. Haptics and sound
 Haptics (use platform constants via `HapticFeedback`/`View.performHapticFeedback`, never raw `Vibrator` patterns; this honors the system "Touch feedback/vibration" setting automatically):
 | Moment | Constant (Compose type / View constant) | Min API |
 |---|---|---|
@@ -168,18 +177,18 @@ Feature specs name the pattern; the library component has no app meaning.
 | Ad slot | `AdSlotFrame` | `label` (default "Ad"), content slot; draws frame, label and the 24dp top clearance of `ux-flows.md` AS3 when an ad is loaded; the frame is one focus target (AS9), a clickable creative stays its own stop; collapses to zero height, with no clearance, when content is empty. Callers place it last and outside `spacedBy`; gutters and the fold come from the pane (AS4) |
 | Posture layout | `HingeSafe`, `TabletopLayout(top, bottom)`, `TwoPane(first, second)` | section 13 |
 
-## 12. Catalog / sample app for the library (screens to specify and later build)
+## 12. Catalog / sample app for the library
 A small app inside the library repo, used for standalone tests (L1, L2), screenshot tests and the owner's design review. It contains no Phone Optimizer content. Screen list:
 | # | Screen | Shows | Checks |
 |---|---|---|---|
-| 1 | Index | list of the screens below, version, build info | navigation, TalkBack order |
-| 2 | Tokens | color roles light/dark, dynamic vs static, contrast pairs with measured ratios, type scale, spacing, shape, elevation, motion specs | contrast table (A2), 200% font |
-| 3 | Components | every component in every state (default, disabled, locked, error, long text, RTL) incl. `StateCard` four states, `SelectableList`, `ConfirmSheet`, `ResultCard`, `SourceLabel`, `EmptyState` | A1-A6, screenshot tests |
-| 4 | Ad slot | `AdSlotFrame` with a fake creative, no creative, long label, 200% font; spacing guides drawn | AS1-AS4, collapse to zero |
-| 5 | Adaptive shell | nav bar, rail, list-detail with placeholder, two-pane, supporting pane | no back arrow in two-pane, placeholder |
+| 1 | Index | one row per library or screen | navigation, TalkBack order |
+| 2 | Tokens | color roles light/dark, contrast pairs with measured ratios, type scale, spacing, shape | contrast table (A2) |
+| 3 | Components and lists | `StateCard` states, `SourceLabel`, `ResultCard`, `LockedBadge`, `EmptyState`; on the lists screen `SelectableList` (locked, read-only, long text) and the `ConfirmSheet` body, inline | A1-A6, screenshot tests |
+| 4 | Ad slot | `AdSlotFrame` with a fake creative, no creative, long label; spacing guides drawn | AS1-AS4, collapse to zero |
+| 5 | Adaptive shell | nav bar or rail; a list alone on a compact window, beside a placeholder where two panes fit | bar or rail by width, placeholder |
 | 6 | Posture lab | **fold simulator**: width presets 360/411/600/840dp, posture selector (closed, flat, book, tabletop), draggable fold bounds and occlusion toggle, safe-zone overlay | H1-H5 without hardware; also the injection harness for screenshot tests |
-| 7 | Brand swap | two unrelated brand schemes (not the Phone Optimizer teal) applied live | proves no app branding in the library |
-| 8 | Accessibility | toggles for font scale (1.0 to 2.0), RTL, reduced motion, high contrast text, dark mode | A4, A5, RTL |
+Each remaining library has its own row and screen. Large font, RTL and dark are checked with screenshot and Compose tests and the system settings, so there is no in-app accessibility or brand-swap screen: the library ships no brand, and the app passes its scheme to the theme.
+
 The posture lab is a test aid, not a user feature. It is how FD1, FD3 and FD4 are checked before any emulator or foldable is used.
 
 ## 13. Posture and hinge components (specified here, built in the library)
