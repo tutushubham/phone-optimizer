@@ -3,9 +3,12 @@ Req: F9.1-F9.4 | Access: L1 (All-files) and/or L2; fallback SAF folder | Route: 
 ## Purpose
 Find real junk files: own cache, empty folders, temp and log files, installer files. Delete only after preview and confirm.
 ## Layout
-Scope card (what will be scanned, which access is on) + `Scan` button. During scan: real counters ("Checked 12,400 files, found 37"), Cancel. Results: categories (This app's cache, Empty folders, Temp and log files (.tmp, .log), Installer files (.apk)), each collapsible, per-item and per-category checkbox, path and size on every row, nothing preselected. `Review` -> `ConfirmSheet`.
+Scope card (what will be scanned, which access is on) + `Scan` button. During scan: real counters ("Checked 12,400 files, found 37"), Cancel. Results: a storage map, or the same findings as a list (below), in categories (This app's cache, Empty folders, Temp and log files (.tmp, .log), Installer files (.apk)), each collapsible, per-item and per-category checkbox, path and size on every row, nothing preselected. `Review` -> `ConfirmSheet`.
 
 Thumbnail caches are not a category: `scan`'s `PathPolicy` protects them with the user's media (they are image files, most of them in media folders). Leftovers of removed apps are not one either: Android does not tell this build which apps are removed. Both are named in the "Not searched" line.
+## Storage map
+Results open as the library `Treemap`: one group per category with files in it, its area the summed size the scan read, with its size and file count ("2 files, estimate"). Tapping a group zooms in: one entry per file, with name, size and path. Empty folders have no size, so no area: they are rows under the map. `Show as list` / `Show as map` switches to the grouped list, which shows the path and size on every row. Above 1.3 font scale there is only the list. Selection is one set for both views; `Review`, the question and the deletion are the same from either. Back leaves the zoom, a fold change keeps it, a new scan starts at the top. In the map view "Not searched" is under the buttons.
+
 ## Access states
 | State | Behavior |
 |---|---|

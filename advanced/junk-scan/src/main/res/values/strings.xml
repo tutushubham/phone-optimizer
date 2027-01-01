@@ -36,6 +36,12 @@
     <string name="junk_category_temp">Temp and log files (.tmp, .log)</string>
     <string name="junk_category_installers">Installer files (.apk)</string>
     <string name="junk_folder_row">Empty folder</string>
+    <string name="junk_show_list">Show as list</string>
+    <string name="junk_show_map">Show as map</string>
+    <plurals name="junk_map_files">
+        <item quantity="one">%1$d file, estimate</item>
+        <item quantity="other">%1$d files, estimate</item>
+    </plurals>
     <string name="junk_select_hint">Nothing is selected. Tick what you want to delete.</string>
     <string name="junk_selected">Selected %1$d, %2$s (estimate)</string>
     <string name="junk_review">Review</string>
